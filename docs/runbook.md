@@ -102,6 +102,19 @@ uv run --frozen python tools/with_pg.py python -m pytest -q
 uv run --frozen python tools/with_pg.py python tools/exercise.py
 ```
 
+### Repeat the delivery test behind Caddy
+
+With `caddy` on PATH, pass `--caddy` to exercise the [example proxy](Caddyfile.example). The test selects two temporary loopback ports and runs the relay over HTTP behind Caddy. It sets an explicit one-day test certificate, disables automatic HTTPS and the admin listener, and stores the proxy state in the temporary directory. The test client verifies this certificate. It never needs a public hostname or a change to the system trust store.
+
+```sh
+uv run --frozen python tools/exercise.py --caddy
+uv run --frozen python tools/with_pg.py python tools/exercise.py --caddy
+```
+
+Check the output for 24 verified byte ranges, 24 distinct delivery IDs and 24 withdrawals in each run. A partial response crosses an upload boundary. The client checks its bytes, status, content range and cache policy.
+
+### Other clients and the matching engine
+
 To run the two optional interoperability cases, first build and test Android as described in [Android setup](../android/README.md). Use JDK 17 with `java` and `javac` on PATH and the same `GRADLE_USER_HOME` that built the debug classes. On Linux the following command launches a local JVM peer and a browser. The test verifies both transfer directions on each store. It needs no device.
 
 ```sh

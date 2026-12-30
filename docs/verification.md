@@ -38,6 +38,12 @@ The test checks the APK media against the browser assets and uses host FFmpeg fo
 
 The same silent Artemis I H.264 export was reused with a separate reference request to isolate transport. These are local integration trials. They do not measure carrier performance or unique real users. The [browser recovery test](../tests/browser/test_recovery.py) separately creates the actual export, drops its first write acknowledgement, reloads the tab and checks the next write begins at byte 131,072. The [two-profile test](../tests/browser/test_exchange.py) checks that no guest video leaves before approval. The [walkthrough](interview.md) samples both browser views, then shows the received VAB roof clip at liftoff. The browser test checks the pixels in both views against the source shots at 2.34 seconds.
 
+## Reverse proxy
+
+A [separate run behind Caddy](runbook.md#repeat-the-delivery-test-behind-caddy) repeated the 24-room scenario on each database with TLS ending at Caddy 2.6.2. The proxy used the example’s body limit and forwarding rules with two loopback ports and a temporary certificate. All 48 transfers resumed at the committed offset, returned one distinct delivery per room and matched the original bytes. Every partial response returned status 206 and exactly the requested bytes spanning the first upload boundary. Each withdrawal stopped further reads.
+
+This repeats the same workload through a second network path. The counts are separate from the direct TLS table and the container replacements below.
+
 ## Container recovery
 
 The [Compose test](../tools/compose_check.py) built the app and started a PostgreSQL 17.12 database with rootless Docker. Both containers were replaced after the server committed byte 131,071. Replaying room creation recovered the same roles and the current upload state. The guest resumed from offset 131,072. After finalization, both containers were replaced again. The delivery ID survived. The requester received all 1,968,207 bytes unchanged, the guest could not fetch the file, and withdrawal closed access.
@@ -66,4 +72,4 @@ A clean extraction of each distribution, in a path containing spaces, passed all
 
 ## Limits
 
-No physical Android device was available. The [instrumentation](../android/app/src/androidTest/) and two-device capture scenarios still need hardware. No participants were contacted and no field-study results exist. The Caddy example passed configuration parsing. The Compose stack ran locally with its port bound to loopback. No public deployment, app-store release, security audit or production performance test is implied.
+No physical Android device was available. The [instrumentation](../android/app/src/androidTest/) and two-device capture scenarios still need hardware. No participants were contacted and no field-study results exist. The proxy and Compose checks ran on loopback. DNS, certificate renewal and carrier networks remain untested. No public deployment, app-store release, security audit or production performance test is implied.
