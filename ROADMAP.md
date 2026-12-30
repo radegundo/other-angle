@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**17 of 21 build tasks verified** · 2026-12-30T16:54:12Z · [Interactive Gantt](planning/roadmap.html)
+**18 of 21 build tasks verified** · 2026-12-30T17:05:07Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -136,19 +136,21 @@ Depends on W3.
 
 Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task.
 
-### D1 · Footage and direction · working
+### D1 · Footage and direction · done
 
 Review professional multicam editors, document the chosen visual direction and verify the source, rights and timing of two real camera views.
 
 Depends on P1.
 
-Final Cut is the selected reference. Review real footage and build the comparison around a visible playhead, familiar transport controls and two cameras.
+DESIGN.md and docs/footage.md record the reference, camera IDs, source, credit and edit points. The compiled matcher recovered 7.34 s, 7.54 s after shifting A, two repeated peaks and no overlap on the short file.
 
-### D2 · Edit and compare · queued
+### D2 · Edit and compare · working
 
 Open on real footage. Provide direct, precise controls, accessible focus and quiet dark surfaces across the web app, Android and roadmap.
 
 Depends on D1, W3, A3.
+
+Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language.
 
 ### D3 · Picture review · queued
 

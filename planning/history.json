@@ -274,5 +274,17 @@
     "at": "2026-12-30T16:54:12Z",
     "state": "working",
     "detail": "Final Cut is the selected reference. Review real footage and build the comparison around a visible playhead, familiar transport controls and two cameras."
+  },
+  {
+    "id": "D1",
+    "at": "2026-12-30T17:05:07Z",
+    "state": "done",
+    "detail": "DESIGN.md and docs/footage.md record the reference, camera IDs, source, credit and edit points. The compiled matcher recovered 7.34 s, 7.54 s after shifting A, two repeated peaks and no overlap on the short file."
+  },
+  {
+    "id": "D2",
+    "at": "2026-12-30T17:05:07Z",
+    "state": "working",
+    "detail": "Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language."
   }
 ]
