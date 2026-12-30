@@ -76,3 +76,57 @@ def test_silent_default_and_background_reset(pages):
     expect(button(p, "Hear original")).to_be_visible()
     expect(button(p, "Play")).to_be_enabled()
     assert videos.evaluate_all("vs => vs.every(v => v.paused && v.muted)")
+
+
+def test_selection_drag_preserves_grab_point_and_fine_adjustment(pages):
+    p = pages()
+    open_editor(p)
+    click(p, "Edit selection")
+    slider = p.get_by_label("Start of five-second moment")
+    expect(slider).to_be_enabled()
+    rect = slider.bounding_box()
+    # The window is 5/6 of the sample. Grab near its right edge, then drag
+    # one tenth of the entire six-second waveform to move it by 600 ms.
+    p.mouse.move(rect["x"] + rect["width"] * 0.73, rect["y"] + rect["height"] * 0.5)
+    p.mouse.down()
+    expect(slider).to_have_value("0")
+    p.mouse.move(rect["x"] + rect["width"] * 0.83, rect["y"] + rect["height"] * 0.5, steps=7)
+    p.mouse.up()
+    expect(slider).to_have_value("0.6")
+    slider.press("ArrowRight")
+    expect(slider).to_have_value("0.62")
+    assert times(p) == pytest.approx([0.62], abs=0.001)
+    click(p, "Start 0.1 seconds earlier")
+    expect(slider).to_have_value("0.52")
+    expect(p.locator(".timecode")).to_contain_text("00:00.52")
+    slider.press("End")
+    expect(slider).to_have_value("1")
+    expect(button(p, "Start 0.1 seconds later")).to_be_disabled()
+
+
+def test_touch_drag_and_seek_outside_selection(pages):
+    p = pages(390, 844)
+    open_editor(p)
+    click(p, "Edit selection")
+    slider = p.get_by_label("Start of five-second moment")
+    expect(slider).to_be_enabled()
+    rect = slider.bounding_box()
+    cdp = p.context.new_cdp_session(p)
+
+    def touch(action, frac):
+        points = (
+            []
+            if frac is None
+            else [{"x": rect["x"] + frac * rect["width"], "y": rect["y"] + rect["height"] / 2}]
+        )
+        cdp.send("Input.dispatchTouchEvent", {"type": action, "touchPoints": points})
+
+    touch("touchStart", 0.4)
+    touch("touchMove", 0.46)
+    touch("touchMove", 0.525)
+    touch("touchEnd", None)
+    assert float(slider.input_value()) == pytest.approx(0.75, abs=0.022)
+    p.touchscreen.tap(rect["x"] + 3, rect["y"] + rect["height"] / 2)
+    expect(slider).to_have_value("0")
+    p.touchscreen.tap(rect["x"] + rect["width"] - 3, rect["y"] + rect["height"] / 2)
+    expect(slider).to_have_value("1")

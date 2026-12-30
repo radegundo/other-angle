@@ -399,8 +399,21 @@
   background: transparent;
   border: 0;
 }
-.wave-edit input:disabled {
+.wave-edit {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.wave-edit:active {
+  cursor: grabbing;
+}
+.wave-edit:has(:disabled) {
   cursor: default;
+}
+.wave-edit > * {
+  pointer-events: none;
+}
+.wave-edit:focus-within .clip-window {
+  background: #ffcc3210;
 }
 .viewer.expanded,
 .viewer:fullscreen {

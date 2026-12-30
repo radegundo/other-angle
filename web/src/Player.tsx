@@ -431,6 +431,11 @@ export function Trimmer({
 }) {
   const max = Math.floor((source.seconds - LENGTH) * 50) / 50
   const next = (n: number) => change(Math.max(0, Math.min(max, Math.round(n * 50) / 50)))
+  const grab = useRef(0)
+  function secondsAt(input: HTMLElement, x: number) {
+    const box = input.getBoundingClientRect()
+    return ((x - box.left) * source.seconds) / box.width
+  }
   const left = (100 * start) / source.seconds
   const width = (100 * LENGTH) / source.seconds
   return (
@@ -443,6 +448,23 @@ export function Trimmer({
       </div>
       <div
         className="wave-edit"
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0 || !max) return
+          // Pointer coordinates cover the whole recording, including the last five seconds.
+          // Keep the part the user grabbed under their finger. A tap outside centers the cut.
+          e.preventDefault()
+          const wave = e.currentTarget
+          wave.querySelector('input')?.focus({ preventScroll: true })
+          wave.setPointerCapture(e.pointerId)
+          const t = secondsAt(wave, e.clientX)
+          const inside = t >= start && t <= start + LENGTH
+          grab.current = inside ? t - start : LENGTH / 2
+          if (!inside) next(t - grab.current)
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId) && e.isPrimary && max)
+            next(secondsAt(e.currentTarget, e.clientX) - grab.current)
+        }}
         style={{ '--start': left + '%', '--length': width + '%' } as CSSProperties}
       >
         <svg viewBox="0 0 720 64" preserveAspectRatio="none" aria-hidden="true">
