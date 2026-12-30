@@ -182,27 +182,53 @@ def test_revised_request_invalidates_open_review(pages, site):
     expect(stranger.get_by_role("alert")).to_contain_text("unavailable")
 
 
-def test_reconnect_after_owner_reload_and_reject_wrong_original(pages, site):
-    owner, guest = pages(), pages()
+def test_reconnect_after_owner_reload_and_reject_wrong_original(pages, site, tmp_path):
+    # Drive both file pickers as ordinary users would. The sample shortcuts start at zero.
+    owner, guest = pages(), pages(390, 844)
+    source = tmp_path / "owner-private-name.mp4"
+    alternate = tmp_path / "guest-private-name.mp4"
+    source.write_bytes((DEMO / "launch_a.mp4").read_bytes())
+    alternate.write_bytes((DEMO / "launch_b.mp4").read_bytes())
+    leaks = []
+
+    def trace(req):
+        if not req.url.startswith(site):
+            return
+        fields = (req.url.encode(), str(req.headers).encode(), req.post_data_buffer or b"")
+        if any(f.name.encode() in part for f in (source, alternate) for part in fields):
+            leaks.append(req.method)
+
+    owner.on("request", trace)
+    guest.on("request", trace)
     owner.goto(site)
-    owner.locator("#source-picker").set_input_files(DEMO / "launch_a.mp4")
+    owner.locator("#source-picker").set_input_files(source)
+    owner.get_by_label("Start of five-second moment").fill("0.2")
     click(owner, "Create invite")
     link = read_link(owner)
     owner.reload()
     reconnect = owner.locator("#reconnect-picker")
     reconnect.set_input_files(DEMO / "miss.mp4")
     expect(owner.get_by_role("alert")).to_contain_text("does not reproduce")
-    reconnect.set_input_files(DEMO / "launch_a.mp4")
+    reconnect.set_input_files(source)
     see(owner, ".caption-line")
     assert not owner.get_by_role("alert").count()
     join(guest, link)
-    review(guest)
+    guest.locator("#candidate-picker").set_input_files([DEMO / "miss.mp4", alternate])
+    expect(guest.locator(".found")).to_contain_text("00:07.54")
+    expect(guest.locator(".match-info strong")).to_have_text(alternate.name)
+    click(guest, "Prepare clip for review")
+    expect(button(guest, "Approve and send")).to_be_enabled(timeout=25000)
+    assert not site.patches and not guest.get_by_role("checkbox", name="Pause after 128 KiB").count()
     sent = video_hash(guest)
     click(guest, "Approve and send")
     click(owner, "Verify and open clip")
     see(owner, ".verified")
     assert decode(save(owner)) == sent
     assert owner.locator("video").count() == 2
+    expect(owner.locator(".view-b .cam-label")).to_contain_text("Shared clip")
+    a, b = scrub(owner)
+    assert abs(a - 2.54) < 0.005 and abs(b - 2.34) < 0.005
+    assert not leaks
 
 
 def test_offline_app_cache_excludes_private_routes(pages, site):
