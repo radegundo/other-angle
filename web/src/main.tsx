@@ -168,12 +168,11 @@ function Result({ studio: c }: { studio: Studio }) {
   const other = hit && {
     file: hit.recording.file,
     start: hit.seconds,
-    name:
-      s.practiceVideo || s.demo
-        ? hit.recording.file.name.replace(/\.mp4$/i, '')
-        : s.source
-          ? 'Other angle'
-          : 'Matched moment',
+    name: s.practiceVideo
+      ? hit.recording.file.name.replace(/\.mp4$/i, '')
+      : s.source
+        ? 'Other angle'
+        : 'Matched moment',
     pcm: hit.recording.pcm,
   }
   const original = s.source && {
@@ -182,9 +181,10 @@ function Result({ studio: c }: { studio: Studio }) {
     name: s.demo ? 'Pad 933' : 'Your angle',
     pcm: s.source.pcm,
   }
+  const samplePair = s.demo && s.practiceVideo
   const title = hit
     ? original
-      ? s.demo
+      ? samplePair
         ? 'Artemis I'
         : 'Compare angles'
       : 'Review the match'
@@ -205,7 +205,19 @@ function Result({ studio: c }: { studio: Studio }) {
                 ? 'Your video'
                 : 'Search'
         }
-        heading={hit && <Stamp>{s.demo ? 'Sample · Footage by NASA' : 'Local match'}</Stamp>}
+        heading={
+          hit && (
+            <Stamp>
+              {samplePair
+                ? 'Sample · Footage by NASA'
+                : s.demo
+                  ? 'Camera A · NASA'
+                  : s.practiceVideo
+                    ? 'Camera B · NASA'
+                    : 'Local match'}
+            </Stamp>
+          )
+        }
       >
         {hit && other ? (
           <Player

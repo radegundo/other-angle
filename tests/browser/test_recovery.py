@@ -89,6 +89,7 @@ def test_lost_patch_ack_across_reload(pages, site):
     see(owner, ".verified")
     assert video_hash(owner) == preview
     check_practice_view(owner)
+    expect(owner.locator(".view-b .cam-label")).to_contain_text("Shared clip")
     snap(owner, "walk-replay")
     snap(guest, "walk-delivered")
     if folder := os.getenv("OA_SCREENSHOTS"):

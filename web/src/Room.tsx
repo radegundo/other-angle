@@ -167,9 +167,8 @@ function RoomContent({ studio: c }: { studio: Studio }) {
         pcm: s.source.pcm,
       }
     : null
-  const other = s.delivered
-    ? { file: s.delivered, start: 0, name: session.demo ? 'VAB roof' : 'Shared clip' }
-    : null
+  // Room metadata identifies the request, never which file a guest chose.
+  const other = s.delivered ? { file: s.delivered, start: 0, name: 'Shared clip' } : null
   const expiredAt = new Date(session.expires).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',

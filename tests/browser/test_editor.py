@@ -215,3 +215,14 @@ def test_vertical_variable_rate_footage(pages, tmp_path):
     expect(p.get_by_role("heading", level=1)).to_have_text("Review the exact clip", timeout=25000)
     expect(button(p, "Next frame")).to_be_enabled()
     assert p.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.muted]") == [180, 320, True]
+
+
+def test_imported_shot_is_not_mislabeled_as_a_sample(pages):
+    p = pages()
+    open_editor(p)
+    click(p, "Edit selection")
+    p.locator("#local-picker").set_input_files(DEMO / "launch_b.mp4")
+    expect(p.locator(".found")).to_contain_text("00:07.34")
+    expect(p.locator(".work-nav .stamp")).to_have_text("Camera A · NASA")
+    expect(p.locator(".view-b .cam-label")).to_contain_text("Other angle")
+    expect(p.locator(".practice [aria-pressed=true]")).to_have_count(0)
