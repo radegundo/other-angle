@@ -3,7 +3,12 @@ package dev.otherangle.mobile
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import java.io.File
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.media3.common.C
+import androidx.media3.exoplayer.ExoPlayer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -84,6 +89,64 @@ class StudioUiTest {
         ui.onAllNodesWithText(CAMERA_B).assertCountEquals(2)
         ui.onNodeWithText("Join room").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Open .angle").assertExists()
+    }
+
+    @Test fun sourceSoundStartsOffAndResetsWhenTheAppLeavesTheForeground() {
+        val off=ui.onNodeWithContentDescription("Unmute original audio")
+        off.assertIsOff().assertWidthIsAtLeast(48.dp).performClick()
+        ui.onNodeWithContentDescription("Mute original audio").assertIsOn().performClick()
+        off.assertIsOff().performClick()
+        ui.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        off.assertIsOff()
+    }
+
+    @Test fun receivedAndReviewWindowsStaySilentAndAngleSwitchPreservesTheCursor() {
+        val studio=ViewModelProvider(ui.activity)[Studio::class.java]
+        val copy=File(ui.activity.cacheDir,"test-delivery.mp4")
+        // Deliberately use an audio-bearing file in the delivery role.
+        ui.activity.resources.openRawResource(R.raw.launch_b).use { input -> copy.outputStream().use { input.copyTo(it) } }
+        ui.runOnIdle {
+            val a=assetAngle(ui.activity,"launch_a")
+            val b=assetAngle(ui.activity,"launch_b")
+            studio.source=Recording(a,CAMERA_A,6000)
+            studio.demoTarget=b
+            studio.delivered=copy
+            studio.recordings=listOf(Recording(b,CAMERA_B,14000))
+            studio.hit=AudioMatch.Hit(0,7340,.95000980)
+            studio.page=Page.REPLAY
+        }
+        try {
+            ui.onNodeWithContentDescription("Unmute original audio").performClick()
+            ui.onNodeWithContentDescription("Timeline playhead").performSemanticsAction(SemanticsActions.SetProgress){it(1200f)}
+            ui.onNodeWithText("B  Other angle").performClick()
+            ui.onNodeWithText("00:01.200").assertIsDisplayed()
+            ui.onNodeWithContentDescription("Unmute original audio").assertDoesNotExist()
+            ui.onNodeWithContentDescription("Mute original audio").assertDoesNotExist()
+            ui.onNodeWithText("A  $CAMERA_A").performClick()
+            ui.onNodeWithText("00:01.200").assertIsDisplayed()
+            ui.onNodeWithContentDescription("Unmute original audio").assertIsOff()
+            ui.runOnIdle { studio.page=Page.REVIEW }
+            ui.onNodeWithContentDescription("Unmute original audio").assertDoesNotExist()
+            ui.onNodeWithContentDescription("Mute original audio").assertDoesNotExist()
+            ui.runOnIdle { studio.export=copy }
+            ui.onNodeWithText("Review the export").assertIsDisplayed()
+            ui.onNodeWithContentDescription("Unmute original audio").assertDoesNotExist()
+        } finally { copy.delete() }
+    }
+
+    @Test fun media3SilencesBothTheTrackAndOutputWhenSoundIsDisabled() {
+        ui.runOnIdle {
+            val player=ExoPlayer.Builder(ui.activity).build()
+            try {
+                for (enable in listOf(false,true,false)) {
+                    player.originalSound(enable)
+                    assertEquals(if(enable) 1f else 0f,player.volume,0f)
+                    assertEquals(!enable,C.TRACK_TYPE_AUDIO in player.trackSelectionParameters.disabledTrackTypes)
+                    assertFalse(player.playWhenReady)
+                }
+            } finally { player.release() }
+        }
     }
 
     @Test fun timelineHandlesBothTapsAndHorizontalDrags() {

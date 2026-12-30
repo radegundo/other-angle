@@ -43,7 +43,8 @@ import java.io.File
 import kotlinx.coroutines.*
 import kotlin.math.*
 
-data class ViewAngle(val uri: Uri, val startMs: Int, val label: String, val track: Char = 'A')
+data class ViewAngle(val uri: Uri, val startMs: Int, val label: String, val track: Char = 'A',
+                     val originalAudio: Boolean = false)
 
 internal fun assetAngle(context: Context, key: String) = Uri.parse("android.resource://${context.packageName}/raw/$key")
 
@@ -82,6 +83,44 @@ private fun frames(view: ViewAngle, baked: String?): MediaFrames {
         }
     }
     return result
+}
+
+@Composable
+private fun hasOriginalSound(view: ViewAngle, baked: String?): Boolean {
+    if (!view.originalAudio) return false
+    // These three shipped windows have a measured audible NASA countdown.
+    if (baked != null) return true
+    val context = LocalContext.current
+    val audible by produceState(false, view) {
+        value = false
+        value = withContext(Dispatchers.IO) {
+            val scope = this
+            LocalMedia.hasAudibleExcerpt(context, view.uri, view.startMs) { scope.ensureActive() }
+        }
+    }
+    return audible
+}
+
+private val playbackAudio = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build()
+
+@UnstableApi
+internal fun ExoPlayer.originalSound(enabled: Boolean) {
+    if (!enabled) volume = 0f
+    trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO,!enabled).build()
+    setAudioAttributes(playbackAudio, enabled)
+    if (enabled) volume = 1f
+}
+
+@Composable
+private fun SoundButton(enabled: Boolean, toggle: (Boolean) -> Unit) {
+    IconToggleButton(checked=enabled, onCheckedChange=toggle,
+        modifier=Modifier.size(48.dp).semantics {
+            contentDescription = if(enabled) "Mute original audio" else "Unmute original audio"
+            stateDescription = if(enabled) "Original audio on" else "Original audio off"
+        }) {
+        Icon(painterResource(if(enabled) R.drawable.ic_sound_on else R.drawable.ic_sound_off),
+            contentDescription=null,modifier=Modifier.size(19.dp),tint=if(enabled) Yellow else Soft)
+    }
 }
 
 private enum class Symbol { PREVIOUS, PLAY, PAUSE, NEXT }
@@ -197,7 +236,9 @@ private fun EditorViewer(angles: List<ViewAngle>, modifier: Modifier, initialMs:
     var position by rememberSaveable { mutableIntStateOf(initialMs) }
     val baked = remember(angles){ angles.map { bakedPrefix(context,it) } }
     val inspected = angles.mapIndexed { i, a -> key(a) { frames(a,baked[i]) } }
+    val audible=angles.mapIndexed { i,a -> key(a) { hasOriginalSound(a,baked[i]) } }
     val angle = angles[selected]
+    var soundOn by remember { mutableStateOf(false) }
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
     var firstFrame by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
@@ -214,9 +255,8 @@ private fun EditorViewer(angles: List<ViewAngle>, modifier: Modifier, initialMs:
     }
     fun transport(): ExoPlayer {
         player?.let { return it }
-        return ExoPlayer.Builder(context).build().also { p ->
-            p.volume=0f
-            p.trackSelectionParameters=p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO,true).build()
+        return ExoPlayer.Builder(context).setHandleAudioBecomingNoisy(true).build().also { p ->
+            p.originalSound(soundOn && audible[selected])
             p.setSeekParameters(SeekParameters.EXACT)
             p.addListener(object:Player.Listener {
                 override fun onRenderedFirstFrame() { firstFrame=true }
@@ -238,13 +278,34 @@ private fun EditorViewer(angles: List<ViewAngle>, modifier: Modifier, initialMs:
     fun switch(i: Int) {
         if (i==selected) return
         val p=player
-        if (p?.isPlaying==true) position=p.currentPosition.toInt().coerceIn(0,CUT_MS)
+        val resume=p?.playWhenReady==true && p.playbackState!=Player.STATE_ENDED
+        if (p!=null) {
+            // currentPosition is relative to the clipped item even while paused
+            // or buffering. Snapshot it before resetting the renderer or item.
+            position=p.currentPosition.toInt().coerceIn(0,CUT_MS)
+            p.originalSound(false)
+            p.pause()
+        }
         selected=i
-        if (p!=null) load(p,i,position) else firstFrame=false
+        if (!audible[i]) soundOn=false
+        if (p==null) firstFrame=false else {
+            load(p,i,position)
+            p.originalSound(soundOn && audible[i])
+            if (resume) p.play()
+        }
     }
     DisposableEffect(player,lifecycle) {
         val p=player
-        val observer=LifecycleEventObserver { _, e -> if(e==Lifecycle.Event.ON_STOP) p?.pause() }
+        val observer=LifecycleEventObserver { _, event ->
+            if(event==Lifecycle.Event.ON_PAUSE || event==Lifecycle.Event.ON_STOP) {
+                soundOn=false
+                p?.let {
+                    position=it.currentPosition.toInt().coerceIn(0,CUT_MS)
+                    it.originalSound(false)
+                    it.pause()
+                }
+            }
+        }
         lifecycle.lifecycle.addObserver(observer)
         onDispose { lifecycle.lifecycle.removeObserver(observer); p?.release() }
     }
@@ -302,6 +363,10 @@ private fun EditorViewer(angles: List<ViewAngle>, modifier: Modifier, initialMs:
         Row(Modifier.fillMaxWidth().padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically) {
             Text(timecode(position),modifier=Modifier.weight(1f),fontFamily=FontFamily.Monospace,color=Pale,fontSize=15.sp,
                 fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Clip)
+            if (audible[selected]) SoundButton(soundOn) { enabled ->
+                soundOn=enabled && lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                player?.originalSound(soundOn)
+            }
             val exact=data.stops.size>1
             TransportButton(Symbol.PREVIOUS, if(exact) "Previous frame" else "Back 100 milliseconds") { seek(adjacentFrame(data.stops,position,false)) }
             TransportButton(if(requestedPlay) Symbol.PAUSE else Symbol.PLAY, if(requestedPlay) "Pause" else "Play excerpt") {

@@ -221,7 +221,7 @@ fun StudioApp(s: Studio) {
                 }
                 val sampleA=remember(context){assetAngle(context,"launch_a")}
                 val sampleB=remember(context){assetAngle(context,"launch_b")}
-                ClipPlayer(listOf(if(preview==0)ViewAngle(sampleA,0,CAMERA_A) else ViewAngle(sampleB,0,CAMERA_B,'B')), initialMs=2334) {
+                ClipPlayer(listOf(if(preview==0)ViewAngle(sampleA,0,CAMERA_A,originalAudio=true) else ViewAngle(sampleB,0,CAMERA_B,'B',originalAudio=true)), initialMs=2334) {
                     Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             Action("Match by sound",{s.demo(match=true)},true,ok,Icons.Filled.Search,Modifier.weight(1f))
@@ -245,7 +245,7 @@ fun StudioApp(s: Studio) {
             Page.SOURCE -> {
                 val rec=s.source ?: return@Column
                 Headline(rec.name, "Set the start of your five-second selection.")
-                ClipPlayer(listOf(ViewAngle(rec.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source")))
+                ClipPlayer(listOf(ViewAngle(rec.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source",originalAudio=true)))
                 Section {
                     Text("Excerpt start", color=Pale,fontWeight=FontWeight.SemiBold)
                     var slider by remember(s.startMs) { mutableFloatStateOf(s.startMs.toFloat()) }
@@ -319,9 +319,9 @@ fun StudioApp(s: Studio) {
             }
             Page.REPLAY -> {
                 val views=buildList {
-                    s.source?.let { add(ViewAngle(it.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source")) }
+                    s.source?.let { add(ViewAngle(it.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source",originalAudio=true)) }
                     s.delivered?.let { add(ViewAngle(Uri.fromFile(it),0,"Other angle",'B')) } ?: s.hit?.let {
-                        add(ViewAngle(s.recordings[it.source].uri,it.startMs,if(s.demoTarget!=null) CAMERA_B else "Matched angle",'B'))
+                        add(ViewAngle(s.recordings[it.source].uri,it.startMs,if(s.demoTarget!=null) CAMERA_B else "Matched angle",'B',originalAudio=true))
                     }
                 }
                 Headline(if(s.demoTarget!=null) "Artemis I" else "Matched angles",

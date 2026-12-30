@@ -4,6 +4,8 @@ The native Kotlin editor opens on two shots from NASA’s Artemis I launch. Use 
 
 Scrub the filmstrip or use the frame transport to inspect the cut. For imported videos, the app reads frame presentation timestamps and samples thumbnails from that recording. If a container has no readable frame index, the controls change to 100-millisecond steps. The timeline and frame controls also support Android accessibility actions.
 
+Original audio starts muted. The speaker control appears when the selected original excerpt has audible sound. Turning it on lets you hear the cue while playing or switching between audible originals. Returning from a silent view or the background requires opting in again. Review, exported and received excerpts always play silently.
+
 ## Use your own recordings
 
 **Import my video** opens Android’s document picker. Select the five seconds to find, then search up to 12 videos of five seconds to five minutes each. The app reads their audio locally. A low score yields no match. Close scores expose the plausible moments for manual review. **Save offline request** writes a 7,144-byte OAF1 sound description that another phone can open with **Open .angle**. Treat this file as private.

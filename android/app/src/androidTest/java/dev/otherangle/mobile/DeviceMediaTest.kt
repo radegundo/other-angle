@@ -33,6 +33,9 @@ class DeviceMediaTest {
         try {
             val a = LocalMedia.inspect(ctx,Uri.fromFile(files[0]))
             val b = LocalMedia.inspect(ctx,Uri.fromFile(files[1]))
+            assertTrue(LocalMedia.hasAudibleExcerpt(ctx, a.uri, 0) {})
+            assertTrue(LocalMedia.hasAudibleExcerpt(ctx, b.uri, 0) {})
+            assertTrue(LocalMedia.hasAudibleExcerpt(ctx, b.uri, 7340) {})
             val target = LocalMedia.decode(ctx,b.uri,0,b.durationMs) {}
             for (start in listOf(0,200)) {
                 val packet = AudioMatch.packet(LocalMedia.decode(ctx,a.uri,start,5000) {})
@@ -68,6 +71,7 @@ class DeviceMediaTest {
             assertEquals(AudioMatch.Verdict.FOUND, match.verdict)
             assertTrue(kotlin.math.abs(match.options.first().startMs - 2400) <= 60)
             Excerpt.render(context, rec, 2400, output)
+            assertFalse(LocalMedia.hasAudibleExcerpt(context, Uri.fromFile(output), 0) {})
             val ex = MediaExtractor()
             try { ex.setDataSource(output.absolutePath); assertEquals(1, ex.trackCount) }
             finally { ex.release() }

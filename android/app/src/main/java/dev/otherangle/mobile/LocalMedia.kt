@@ -8,6 +8,7 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
+import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.*
 
@@ -34,9 +35,72 @@ object LocalMedia {
      * intervals remain silent; repeated/overlapping decoder frames replace the same bins. */
     fun decode(context: Context, uri: Uri, fromMs: Int, durationMs: Int, check: () -> Unit): FloatArray {
         require(durationMs in 5000..SEARCH_LIMIT_MS)
-        val startUs = fromMs.toLong() * 1000
-        val endUs = startUs + durationMs.toLong() * 1000
         val out = FloatArray(durationMs * 8)
+        var kernel: PcmSampler? = null
+        readPcm(context, uri, fromMs, durationMs, check) { data ->
+            val mono = FloatArray(data.frames)
+            for (i in mono.indices) {
+                var sum = 0f
+                repeat(data.channels) { sum += data.sample() }
+                mono[i] = sum / data.channels
+            }
+            val sampler = kernel?.takeIf { it.rate == data.rate } ?: PcmSampler(data.rate).also { kernel = it }
+            sampler.write(mono, data.offsetUs, out)
+            false
+        }
+        return out
+    }
+
+    /** Test original channels before downmixing. Opposite-polarity stereo can be
+     * clearly audible in headphones while cancelling entirely in the mono packet. */
+    fun hasAudibleExcerpt(context: Context, uri: Uri, startMs: Int, check: () -> Unit): Boolean {
+        var meter: AudibleWindow? = null
+        var audible = false
+        try {
+            readPcm(context, uri, startMs, CUT_MS, check) { data ->
+                val level = meter?.takeIf { it.rate == data.rate && it.channels == data.channels }
+                    ?: AudibleWindow(data.rate, data.channels).also { meter = it }
+                fun frameAt(us: Long) = ceil((us - data.offsetUs) * data.rate / 1_000_000.0).toInt().coerceIn(0,data.frames)
+                val first = frameAt(0)
+                val end = frameAt(CUT_MS * 1000L)
+                data.skip(first)
+                for (frame in first until end) {
+                    for (ch in 0 until data.channels) level.add(ch, data.sample())
+                    if (level.audible) { audible = true; break }
+                }
+                audible
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { return false }
+        return audible || meter?.present() == true
+    }
+
+    private class PcmBlock(private val data: ByteBuffer, val rate: Int, val channels: Int, val encoding: Int, val offsetUs: Long) {
+        private val bytes = when(encoding) {
+            AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_32BIT -> 4
+            AudioFormat.ENCODING_PCM_24BIT_PACKED -> 3
+            AudioFormat.ENCODING_PCM_16BIT -> 2
+            AudioFormat.ENCODING_PCM_8BIT -> 1
+            else -> error("Unsupported audio sample encoding.")
+        }
+        val frames = data.remaining() / (channels * bytes)
+        fun skip(frames: Int) { data.position(data.position() + frames * channels * bytes) }
+        fun sample(): Float = when(encoding) {
+            AudioFormat.ENCODING_PCM_FLOAT -> data.float
+            AudioFormat.ENCODING_PCM_32BIT -> data.int / 2147483648f
+            AudioFormat.ENCODING_PCM_24BIT_PACKED -> {
+                val lo = data.get().toInt() and 255
+                val mid = data.get().toInt() and 255
+                (lo or (mid shl 8) or (data.get().toInt() shl 16)) / 8388608f
+            }
+            AudioFormat.ENCODING_PCM_8BIT -> ((data.get().toInt() and 255) - 128) / 128f
+            else -> data.short / 32768f
+        }
+    }
+
+    private fun readPcm(context: Context, uri: Uri, fromMs: Int, durationMs: Int, check: () -> Unit, consume: (PcmBlock) -> Boolean) {
+        val startUs = fromMs * 1000L
+        val endUs = startUs + durationMs * 1000L
         val extractor = MediaExtractor()
         var decoder: MediaCodec? = null
         try {
@@ -56,7 +120,6 @@ object LocalMedia {
             var complete = false
             var readFrames = 0
             val info = MediaCodec.BufferInfo()
-            var kernel: PcmSampler? = null
             var lastProgress = android.os.SystemClock.elapsedRealtime()
             while (!complete) {
                 check()
@@ -87,43 +150,17 @@ object LocalMedia {
                             val channels = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                             val encoding = if (outputFormat.containsKey(MediaFormat.KEY_PCM_ENCODING))
                                 outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) else AudioFormat.ENCODING_PCM_16BIT
-                            val bytes = when (encoding) {
-                                AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_32BIT -> 4
-                                AudioFormat.ENCODING_PCM_24BIT_PACKED -> 3
-                                AudioFormat.ENCODING_PCM_16BIT -> 2
-                                AudioFormat.ENCODING_PCM_8BIT -> 1
-                                else -> error("Unsupported audio sample encoding.")
-                            }
                             require(channels in 1..32 && rate in 6000..384000)
-                            val mono = FloatArray(info.size / (channels * bytes))
-                            for (i in mono.indices) {
-                                var sum = 0f
-                                repeat(channels) {
-                                    sum += when (encoding) {
-                                        AudioFormat.ENCODING_PCM_FLOAT -> data.float
-                                        AudioFormat.ENCODING_PCM_32BIT -> data.int / 2147483648f
-                                        AudioFormat.ENCODING_PCM_24BIT_PACKED -> {
-                                            val lo = data.get().toInt() and 255
-                                            val mid = data.get().toInt() and 255
-                                            (lo or (mid shl 8) or (data.get().toInt() shl 16)) / 8388608f
-                                        }
-                                        AudioFormat.ENCODING_PCM_8BIT -> ((data.get().toInt() and 255) - 128) / 128f
-                                        else -> data.short / 32768f
-                                    }
-                                }
-                                mono[i] = sum / channels
-                            }
-                            if (kernel?.rate != rate) kernel = PcmSampler(rate)
-                            kernel.write(mono, info.presentationTimeUs - startUs, out)
-                            readFrames += mono.size
+                            val pcm = PcmBlock(data, rate, channels, encoding, info.presentationTimeUs - startUs)
+                            readFrames += pcm.frames
+                            complete = consume(pcm)
                         }
-                        complete = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0 || info.presentationTimeUs >= endUs
+                        complete = complete || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0 || info.presentationTimeUs >= endUs
                     } finally { codec.releaseOutputBuffer(idx, false) }
                     lastProgress = android.os.SystemClock.elapsedRealtime()
                 }
             }
             require(readFrames > 0) { "There is no readable audio in this portion of the video." }
-            return out
         } finally {
             try { decoder?.release() } finally { extractor.release() }
         }
@@ -156,5 +193,30 @@ object LocalMedia {
                 out[j] = v
             }
         }
+    }
+}
+
+/** A 20 ms window exceeds -60 dBFS AC RMS on at least one original channel. */
+internal class AudibleWindow(val rate: Int, val channels: Int) {
+    private val width = (rate / 50).coerceAtLeast(2)
+    private val sums = DoubleArray(channels)
+    private val squares = DoubleArray(channels)
+    private var count = 0
+    var audible = false
+        private set
+
+    fun add(channel: Int, sample: Float) {
+        val value = if (sample.isFinite()) sample.toDouble() else 0.0
+        sums[channel] += value
+        squares[channel] += value * value
+        if (channel == channels - 1 && ++count == width) {
+            audible = audible || present()
+            count = 0
+            sums.fill(0.0)
+            squares.fill(0.0)
+        }
+    }
+    fun present(): Boolean = count >= 2 && sums.indices.any { ch ->
+        squares[ch] / count - (sums[ch] / count).let { it * it } >= 0.000001
     }
 }
