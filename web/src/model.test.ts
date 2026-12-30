@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { levels, peaks, rank, time, type Recording } from './model'
+import { audioPadding, levels, peaks, rank, time, type Recording } from './model'
 
 const video = {
   levels: [],
@@ -53,5 +53,17 @@ describe('timeline labels', () => {
     const waveform = levels(new Float32Array(40000))
     expect(waveform).toHaveLength(240)
     expect(waveform.every(Number.isFinite)).toBe(true)
+  })
+})
+
+describe('mapping samples onto the video clock', () => {
+  it('pads a late track without double-counting silence added by the decoder', () => {
+    expect(audioPadding(0.8, 14.8, 14)).toBe(6400)
+    expect(audioPadding(0.8, 14.8, 14.8)).toBe(0)
+    expect(audioPadding(0.8, 14.8, 14.3)).toBe(4000)
+  })
+  it('ignores negative AAC priming and longer decoded tracks', () => {
+    expect(audioPadding(-0.021, 14, 14)).toBe(0)
+    expect(audioPadding(0.05, 14.05, 14.06)).toBe(0)
   })
 })

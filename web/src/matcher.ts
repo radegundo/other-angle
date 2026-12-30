@@ -1,3 +1,4 @@
+import { BlobSource, Input, MP4, QTFF, WEBM, MATROSKA } from 'mediabunny'
 import Engine from './engine.worker.ts?worker&inline'
 import type { Job } from './engine.worker'
 import { asset } from './assets'
@@ -8,6 +9,7 @@ import {
   PACKET_BYTES,
   RATE,
   levels,
+  audioPadding,
   peaks,
   rank,
   type Hit,
@@ -99,9 +101,35 @@ export async function probeVideo(file: Blob, signal: AbortSignal) {
   }
 }
 
+async function trackTimes(file: File) {
+  const input = new Input({ source: new BlobSource(file), formats: [MP4, QTFF, WEBM, MATROSKA] })
+  try {
+    const [video, audio] = await Promise.all([
+      input.getPrimaryVideoTrack(),
+      input.getPrimaryAudioTrack(),
+    ])
+    if (!video || !audio) return null
+    const [first, end, videoEnd] = await Promise.all([
+      audio.getFirstTimestamp(),
+      audio.computeDuration(),
+      video.computeDuration(),
+    ])
+    return [first, end, videoEnd].every(Number.isFinite) ? { first, end, videoEnd } : null
+  } catch {
+    // The local player may still understand a container outside the export formats.
+    return null
+  } finally {
+    input.dispose()
+  }
+}
+
 export async function recording(file: File, signal: AbortSignal): Promise<Recording> {
   const seconds = await probeVideo(file, signal)
   signal.throwIfAborted()
+  const timing = await trackTimes(file)
+  signal.throwIfAborted()
+  const commonEnd = timing ? Math.min(seconds, timing.videoEnd) : seconds
+  if (commonEnd < LENGTH - 0.001) throw Error('This recording needs five seconds of video.')
   const context = new OfflineAudioContext(1, RATE, RATE)
   const data = await file.arrayBuffer()
   signal.throwIfAborted()
@@ -111,13 +139,15 @@ export async function recording(file: File, signal: AbortSignal): Promise<Record
   signal.throwIfAborted()
   if (decoded.duration < LENGTH - 0.08 || !decoded.numberOfChannels)
     throw Error('This clip needs at least five seconds of audio.')
-  // Cap the common timeline at the shorter track. Codec padding may leave a single short frame.
-  const length = Math.max(RATE * LENGTH, Math.min(Math.round(seconds * RATE), decoded.length))
+  // decodeAudioData returns samples, not their positions on the video's presentation clock.
+  const pad = timing ? audioPadding(timing.first, timing.end, decoded.duration) : 0
+  if (pad > commonEnd * RATE) throw Error('The audio starts after the end of the video.')
+  const length = Math.max(RATE * LENGTH, Math.min(Math.round(commonEnd * RATE), decoded.length + pad))
   const pcm = new Float32Array(length)
   for (let c = 0; c < decoded.numberOfChannels; c++) {
     const channel = decoded.getChannelData(c)
-    for (let i = 0; i < Math.min(channel.length, length); i++)
-      pcm[i] += channel[i] / decoded.numberOfChannels
+    for (let i = 0; i < Math.min(channel.length, length - pad); i++)
+      pcm[i + pad] += channel[i] / decoded.numberOfChannels
   }
   return { file, seconds: length / RATE, pcm, levels: levels(pcm) }
 }

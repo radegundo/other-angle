@@ -17,6 +17,13 @@ export type Outcome = {
 export type Clip = { file: Blob; start: number; name: string }
 export type Tick = (label: string, progress?: number) => void
 
+// Some decoders already pad positive timestamps. A negative AAC priming packet
+// is not a request to shift the presentation time of decoded samples.
+export function audioPadding(first: number, end: number, decodedSeconds: number) {
+  const missing = end - decodedSeconds
+  if (first <= 0 || missing <= 0 || !Number.isFinite(first + missing)) return 0
+  return Math.round(Math.min(missing, first) * RATE)
+}
 export function time(seconds: number) {
   const n = Math.max(Math.round(seconds * 100), 0)
   return (

@@ -1,5 +1,7 @@
+import subprocess
 from urllib.parse import urlparse
 
+import imageio_ffmpeg
 import pytest
 from playwright.sync_api import expect
 
@@ -140,3 +142,45 @@ def test_responsive_keyboard_and_dialog(pages, width):
     p.keyboard.press("Enter")
     see(p, ".match-info")
     snap(p, "result-" + str(width))
+
+
+def test_delayed_microphone_uses_video_timestamps(pages, tmp_path):
+    # Rewrap one unmodified AAC stream 800 ms later in the same container.
+    # This retains the exact audio samples and the encoder's priming packet.
+    target = tmp_path / "late.mp4"
+    source = DEMO / "court_b.mp4"
+    subprocess.run(
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-loglevel",
+            "error",
+            "-i",
+            source,
+            "-itsoffset",
+            "0.800",
+            "-i",
+            source,
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c",
+            "copy",
+            target,
+        ],
+        check=True,
+    )
+    page = pages()
+    outbound = local(page)
+    page.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    page.locator("#local-picker").set_input_files(target)
+    expect(page.locator(".found")).to_contain_text("00:08.14")
+    a, b = scrub(page)
+    assert abs(b - a - 8.14) < 0.005
+    click(page, "Your video")
+    click(page, "Home")
+    page.locator("#source-picker").set_input_files(target)
+    page.get_by_label("Start of five-second moment").fill("8.14")
+    page.locator("#local-picker").set_input_files(DEMO / "court_a.mp4")
+    expect(page.locator(".found")).to_contain_text("00:00.00")
+    assert not outbound
