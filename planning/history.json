@@ -322,5 +322,23 @@
     "at": "2026-12-30T17:59:12Z",
     "state": "working",
     "detail": "Review phone and desktop captures, including the lost acknowledgement and recovered upload. Use the actual verified guest export in the walkthrough."
+  },
+  {
+    "id": "T1",
+    "at": "2026-12-30T18:04:31Z",
+    "state": "done",
+    "detail": "Two browser profiles matched and verified the requested NASA frames. Chromium and the Android Kotlin matcher and network client also exchanged files in both directions using SQLite and PostgreSQL. The native peer used host decoding."
+  },
+  {
+    "id": "T2",
+    "at": "2026-12-30T18:04:31Z",
+    "state": "done",
+    "detail": "All 99 Python, Chromium and roadmap cases passed. Tests include a lost reply after 131,072 bytes, reload, stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone."
+  },
+  {
+    "id": "T3",
+    "at": "2026-12-30T18:04:31Z",
+    "state": "done",
+    "detail": "Eleven offline cases and eight editor cases passed, including frame stepping, direct time entry, portrait video and keyboard use. Checked seven screens with axe on each store and layout widths from 320 to 1,440 px."
   }
 ]

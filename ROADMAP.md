@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**20 of 22 build tasks verified** · 2026-12-30T17:59:12Z · [Interactive Gantt](planning/roadmap.html)
+**20 of 22 build tasks verified** · 2026-12-30T18:04:31Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -118,7 +118,7 @@ Run independent client contexts against the real service. Validate the selected 
 
 Depends on W3, B3.
 
-Browser peers exchanged clips and verified the ball in frame. A JVM peer running the Android matcher and network code also exchanged clips in both directions with Chromium on SQLite and PostgreSQL. Host decoding leaves phone hardware unverified.
+Two browser profiles matched and verified the requested NASA frames. Chromium and the Android Kotlin matcher and network client also exchanged files in both directions using SQLite and PostgreSQL. The native peer used host decoding.
 
 ### T2 · Reliability and privacy · done
 
@@ -126,7 +126,7 @@ Exercise a lost response, repeat completion, revocation, stale invites, ambiguou
 
 Depends on T1.
 
-Dropped a response after 131,072 bytes, reloaded and resumed without repeats. Checked stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone. All 89 Python and browser cases passed across both stores.
+All 99 Python, Chromium and roadmap cases passed. Tests include a lost reply after 131,072 bytes, reload, stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone.
 
 ### T3 · Layout and usability · done
 
@@ -134,7 +134,7 @@ Verify narrow and desktop screens, keyboard navigation, loading and error states
 
 Depends on W3.
 
-Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task.
+Eleven offline cases and eight editor cases passed, including frame stepping, direct time entry, portrait video and keyboard use. Checked seven screens with axe on each store and layout widths from 320 to 1,440 px.
 
 ### D1 · Footage and direction · done
 
