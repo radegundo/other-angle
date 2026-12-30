@@ -12,6 +12,7 @@ type State = {
   view: Route
   source?: Recording
   start: number
+  replayAt?: number
   packet?: Bytes
   demo?: boolean
   practiceVideo?: boolean
@@ -168,10 +169,16 @@ export function useStudio() {
       })
     })
   }
-  function demo() {
+  function demo(replayAt: number, loaded?: Recording, edit = false) {
     if (s.session) return navigate('room')
-    return run('Opening the practice recordings', async (signal, tick) => {
-      const original = await recording(await example('a'), signal)
+    return run('Opening the sample clips', async (signal, tick) => {
+      const original = loaded ?? (await recording(await example('a'), signal))
+      signal.throwIfAborted()
+      if (edit) {
+        createKey.current = net.nonce()
+        set({ ...fresh, source: original, demo: true, view: 'source' })
+        return
+      }
       const packet = await makePacket(original, 0, signal)
       const outcome = await search([await example('b')], packet, signal, tick)
       signal.throwIfAborted()
@@ -179,6 +186,7 @@ export function useStudio() {
       set({
         ...fresh,
         source: original,
+        replayAt,
         packet,
         demo: true,
         view: 'result',

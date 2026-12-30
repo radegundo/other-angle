@@ -8,28 +8,23 @@ import {
   ChevronRight,
   CircleHelp,
   Copy,
-  FileAudio2,
   Film,
-  Link2,
   Pause,
-  Play,
   QrCode,
-  RotateCcw,
-  ShieldCheck,
   SlidersHorizontal,
-  Video,
   X,
 } from 'lucide-react'
 import QRCode from 'qrcode'
-import { asset, portable } from './assets'
-import { canShare, localHost } from './relay'
+import { localHost } from './relay'
 import { bytes, fileRange, time, type Hit } from './model'
 
 export function Brand() {
   return (
     <span className="brand">
-      <svg width="35" height="32" viewBox="0 0 42 39" aria-hidden="true">
-        <path fill="currentColor" d="M1 30 22 1l8 6-21 29zM18 32 33 11l8 6-15 21z" />
+      <svg width="27" height="23" viewBox="0 0 46 39" aria-hidden="true">
+        <path d="M3 4h32v24H3z" fill="none" stroke="#f5f5f6" strokeWidth="2.6" />
+        <path d="M11 11h32v24H11z" fill="var(--bar)" />
+        <path d="M11 11h32v24H11zm3.5 3.5v17h25v-17z" fill="var(--selection)" fillRule="evenodd" />
       </svg>
       Other Angle
     </span>
@@ -39,16 +34,19 @@ export function Header({
   home,
   help,
   room,
+  children,
 }: {
   home: () => void
   help: () => void
   room?: () => void
+  children?: ReactNode
 }) {
   return (
     <header className="site-header">
       <button onClick={home} aria-label="Other Angle home">
         <Brand />
       </button>
+      {children}
       <div className="head-tools">
         {room && (
           <button className="resume" onClick={room}>
@@ -99,115 +97,6 @@ export function FileButton({
         {children}
       </button>
     </>
-  )
-}
-
-export function Court({ play, resuming }: { play: () => void; resuming?: boolean }) {
-  return (
-    <button className="court" onClick={play}>
-      <span aria-hidden="true" className="court-side near">
-        <img alt="" width="720" height="526" src={asset('/demo/court_a.webp')} />
-        <span className="cam-label">
-          <i>A</i>Near sideline
-        </span>
-      </span>
-      <span aria-hidden="true" className="court-side far">
-        <img alt="" width="720" height="526" src={asset('/demo/court_b.webp')} />
-        <span className="cam-label">
-          <i>B</i>Far sideline
-        </span>
-      </span>
-      <span className="divider" />
-      <span className="court-bottom">
-        <span className="court-cta">
-          <span className="go">
-            <Play fill="currentColor" size={20} />
-          </span>
-          <span>
-            {resuming ? 'Resume room' : 'Try the demo'}
-            <small aria-hidden="true">
-              {resuming ? 'Your exchange is still open' : 'One shot, two cameras'}
-            </small>
-          </span>
-        </span>
-        <span className="court-time" aria-hidden="true">
-          00:05
-        </span>
-      </span>
-    </button>
-  )
-}
-export function Home({
-  choose,
-  demo,
-  join,
-  load,
-  resume,
-}: {
-  choose: (file: File) => void
-  demo: () => void
-  join: () => void
-  load: (file: File) => void
-  resume?: () => void
-}) {
-  return (
-    <div className="home">
-      <div className="intro">
-        <h1>
-          Find the shot
-          <br className="desktop" /> you missed<span className="lime">.</span>
-        </h1>
-        <p className="lead">
-          Pick five seconds from your video. Someone who filmed the same moment can find it by sound.
-        </p>
-      </div>
-      <Court play={resume ?? demo} resuming={!!resume} />
-      <div className="home-actions actions">
-        {resume ? (
-          <button className="button primary" onClick={resume}>
-            <RotateCcw />
-            Return to my room
-            <ChevronRight className="push" />
-          </button>
-        ) : (
-          <FileButton id="source-picker" open={(files) => choose(files[0])}>
-            <Video />
-            Choose my video
-            <ChevronRight className="push" />
-          </FileButton>
-        )}
-        {!resume && canShare && (
-          <button className="button secondary" onClick={join}>
-            <Link2 />
-            Join with a link
-            <ChevronRight className="push" />
-          </button>
-        )}
-        {!resume && (
-          <FileButton
-            id="request-picker"
-            kind={canShare ? 'text' : 'secondary'}
-            packet
-            open={(f) => load(f[0])}
-          >
-            <FileAudio2 />
-            Open an .angle file{!canShare && <ChevronRight className="push" />}
-          </FileButton>
-        )}
-        {!canShare && (
-          <p className="hint">
-            {portable
-              ? 'Offline edition. Use request files to exchange sound matches.'
-              : 'Invitations and export need a secure connection. Use HTTPS or localhost.'}
-          </p>
-        )}
-        {resume && <p className="hint">Return to your room to close it or check the transfer.</p>}
-      </div>
-      <div className="privacy-line">
-        <ShieldCheck size={17} />
-        Original videos stay on your device.
-      </div>
-    </div>
   )
 }
 
@@ -290,6 +179,23 @@ export function Guide({ close }: { close: () => void }) {
         Use videos with audio, from 5 seconds to 5 minutes, up to 200 MiB each. Try an H.264 MP4 or
         WebM. Export depends on browser codec support.
       </p>
+      <p className="hint">
+        The Artemis I sample uses two NASA cameras with a shared launch soundtrack. Your videos are
+        searched on this device.
+      </p>
+      <div className="keys">
+        <h3>Playback shortcuts</h3>
+        <dl>
+          <dt>Play or pause</dt>
+          <dd>Space</dd>
+          <dt>Step one frame</dt>
+          <dd>← / →</dd>
+          <dt>Camera A, B or split</dt>
+          <dd>1 / 2 / 3</dd>
+          <dt>Sound · Full screen</dt>
+          <dd>M · F</dd>
+        </dl>
+      </div>
       <button className="button primary" onClick={close}>
         Got it
       </button>
@@ -317,9 +223,9 @@ export function Workspace({
           <ArrowLeft size={17} />
           {label ?? 'Back'}
         </button>
+        <h1>{title}</h1>
         {heading}
       </div>
-      <h1>{title}</h1>
       <div className="work-grid">{children}</div>
     </section>
   )
@@ -449,7 +355,7 @@ export function MatchInfo({ hit, count }: { hit: Hit; count: number }) {
                 width={2.2}
                 height={h}
                 rx={1}
-                fill={active ? 'var(--lime)' : 'var(--lavender)'}
+                fill={active ? 'var(--selection)' : 'var(--audio)'}
               />
             )
           })}
@@ -500,12 +406,8 @@ export function Busy({
         cancel()
       }}
     >
-      <div className="pulse" aria-hidden="true">
-        {Array.from({ length: 11 }, (_, i) => (
-          <i key={i} style={{ animationDelay: -i * 0.11 + 's' }} />
-        ))}
-      </div>
       <h2 role="status">{message}</h2>
+      {progress === undefined && <progress aria-label="Working" />}
       {progress !== undefined && <progress value={progress} max="1" aria-label="Progress" />}
       <button className="button secondary" onClick={cancel}>
         <Pause size={17} />

@@ -160,9 +160,16 @@ function RoomContent({ studio: c }: { studio: Studio }) {
   const waiting = room.state === 'waiting'
   const sending = room.state === 'uploading' || !!s.pending
   const original = s.source
-    ? { file: s.source.file, start: session.start, name: 'Your recording' }
+    ? {
+        file: s.source.file,
+        start: session.start,
+        name: session.demo ? 'Pad 933' : 'Your recording',
+        pcm: s.source.pcm,
+      }
     : null
-  const other = s.delivered ? { file: s.delivered, start: 0, name: 'Shared clip' } : null
+  const other = s.delivered
+    ? { file: s.delivered, start: 0, name: session.demo ? 'Wide 907' : 'Shared clip' }
+    : null
   const expiredAt = new Date(session.expires).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -208,12 +215,12 @@ function RoomContent({ studio: c }: { studio: Studio }) {
           : Film
   return (
     <>
-      <div>
+      <div className="viewer-column">
         {owner && original ? (
           <Player
             first={original}
             second={other ?? undefined}
-            auto={!!other}
+            startAt={session.demo ? 70 / 30 : 0}
             silent={false}
             key={'owner-' + (room.delivery_id ?? 'wait') + '-' + !!other}
           />
@@ -423,7 +430,7 @@ export function Preview({ studio: c }: { studio: Studio }) {
     <Workspace title="Review the exact clip" back={() => c.navigate('result')}>
       <Player
         first={{ file: blob, start: 0, name: 'Silent export' }}
-        auto
+        startAt={c.s.practiceVideo || c.s.demo ? 70 / 30 : 0}
         onReady={() => setReady(true)}
       />
       <section className="panel actions">

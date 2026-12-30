@@ -22,7 +22,8 @@ import {
   X,
 } from 'lucide-react'
 import { Player, Trimmer } from './Player'
-import { Busy, FileButton, Guide, Header, Home, MatchInfo, Options, Stamp, Workspace } from './Widgets'
+import { Home, OpenMedia } from './Home'
+import { Busy, FileButton, Guide, Header, MatchInfo, Options, Stamp, Workspace } from './Widgets'
 import { Join, PickTargets, Preview, Room } from './Room'
 import { useStudio, type Studio } from './useStudio'
 import { fileRange, readyToEncode, time } from './model'
@@ -34,14 +35,19 @@ function Source({ studio: c }: { studio: Studio }) {
   const { s } = c
   const source = s.source!
   const editing = s.session?.role === 'owner'
-  const original = { file: source.file, start: s.start, name: 'Your recording' }
+  const original = {
+    file: source.file,
+    start: s.start,
+    name: s.demo ? 'Pad 933' : source.file.name,
+    pcm: source.pcm,
+  }
   return (
     <Workspace
-      title="Pick your five seconds"
+      title="Select five seconds"
       back={() => (editing ? c.refresh() : c.navigate('home'))}
       label={editing ? 'Room' : 'Home'}
     >
-      <div>
+      <div className="viewer-column">
         <Player first={original} silent={false} />
         <Trimmer source={source} start={s.start} change={c.moment} />
       </div>
@@ -132,7 +138,7 @@ function Practice({ studio: c }: { studio: Studio }) {
   if (!c.s.demo) return null
   return (
     <div className="practice">
-      <span>Try another case</span>
+      <span>Sample cases</span>
       <div>
         <button onClick={() => c.find('b')}>Clear match</button>
         <button onClick={() => c.find('repeat')}>Repeated sound</button>
@@ -153,12 +159,25 @@ function Result({ studio: c }: { studio: Studio }) {
   const other = hit && {
     file: hit.recording.file,
     start: hit.seconds,
-    name: s.source ? 'Other angle' : 'Matched moment',
+    name:
+      s.practiceVideo || s.demo
+        ? hit.recording.file.name.replace(/\.mp4$/i, '')
+        : s.source
+          ? 'Other angle'
+          : 'Matched moment',
+    pcm: hit.recording.pcm,
   }
-  const original = s.source && { file: s.source.file, start: s.start, name: 'Your angle' }
+  const original = s.source && {
+    file: s.source.file,
+    start: s.start,
+    name: s.demo ? 'Pad 933' : 'Your angle',
+    pcm: s.source.pcm,
+  }
   const title = hit
     ? original
-      ? 'Same moment. Two angles.'
+      ? s.demo
+        ? 'Artemis I'
+        : 'Compare angles'
       : 'Review the match'
     : outcome.state === 'ambiguous'
       ? 'Which moment is yours?'
@@ -177,14 +196,14 @@ function Result({ studio: c }: { studio: Studio }) {
                 ? 'Your video'
                 : 'Search'
         }
-        heading={hit && <Stamp>{s.demo ? 'Practice recordings' : 'Local match'}</Stamp>}
+        heading={hit && <Stamp>{s.demo ? 'Sample · Footage by NASA' : 'Local match'}</Stamp>}
       >
         {hit && other ? (
           <Player
             first={original ?? other}
             second={original ? other : undefined}
             key={hit.recording.file.name + hit.seconds}
-            auto
+            startAt={s.demo ? (s.replayAt ?? 70 / 30) : s.practiceVideo ? 70 / 30 : 0}
             silent={!original}
           />
         ) : (
@@ -278,10 +297,10 @@ function Result({ studio: c }: { studio: Studio }) {
               ))}
             </details>
           )}
-          {hit && <p className="hint mono">Selected range · {fileRange(hit.seconds)}</p>}
+          {hit && <p className="hint mono">In / Out {fileRange(hit.seconds)}</p>}
+          <Practice studio={c} />
         </section>
       </Workspace>
-      <Practice studio={c} />
     </>
   )
 }
@@ -316,15 +335,7 @@ function Content({ studio: c }: { studio: Studio }) {
         </section>
       )
     default:
-      return (
-        <Home
-          choose={c.source}
-          demo={c.demo}
-          load={c.loadRequest}
-          resume={s.session ? c.refresh : undefined}
-          join={() => c.navigate('join')}
-        />
-      )
+      return <Home studio={c} />
   }
 }
 
@@ -349,7 +360,9 @@ function App() {
         home={() => c.navigate('home')}
         help={() => setHelp(true)}
         room={s.session && s.view !== 'room' ? c.refresh : undefined}
-      />
+      >
+        {s.view === 'home' && !s.session && <OpenMedia studio={c} />}
+      </Header>
       <main ref={main} tabIndex={-1}>
         {s.error && (
           <section className="alert" role="alert">
@@ -379,8 +392,10 @@ function App() {
       </main>
       <footer>
         <span>
-          <span className="footer-dot" />
-          {portable ? 'Offline edition' : 'On-device matching'}
+          <ShieldCheck size={14} />
+          {portable
+            ? 'Offline · Original videos stay on this device'
+            : 'Original videos stay on this device'}
         </span>
         <button onClick={() => setHelp(true)}>Privacy &amp; limits</button>
       </footer>
