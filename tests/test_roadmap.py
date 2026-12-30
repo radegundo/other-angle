@@ -87,6 +87,13 @@ def test_task_selection_survives_reload(chromium):
     page.reload()
     assert chosen.get_attribute("aria-pressed") == "true"
     assert page.locator("#mode").get_attribute("aria-pressed") == "true"
-    assert "3f61e8b" in page.locator("#detail").inner_text()
+    history = json.loads((plan / "history.json").read_text())
+    evidence = [entry["detail"] for entry in history if entry["id"] == "R3"]
+    detail = page.locator("#detail")
+    assert evidence[-1] in detail.inner_text()
+    if len(evidence) > 1:
+        assert evidence[-2] not in detail.inner_text()
+        detail.locator("summary").click()
+        assert evidence[-2] in detail.inner_text()
     assert chosen.evaluate("e => e.nextElementSibling.id==='detail'")
     page.close()
