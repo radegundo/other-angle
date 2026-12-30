@@ -1,0 +1,29 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.2589332",
+  "credit": "Audio Research Group at Tampere University of Technology",
+  "subset": "Same paired recordings as the location holdout, reused for an offline browser check",
+  "chromium_major": 156,
+  "trials": 223,
+  "pool_seed": 30122028,
+  "candidates_per_search": 8,
+  "request_refused": 0,
+  "searches_per_condition": 223,
+  "present": {
+    "correct_suggestions": 199,
+    "incorrect_suggestions": 0,
+    "ambiguous": 0,
+    "no_match": 24
+  },
+  "missing": {
+    "false_suggestions": 0,
+    "ambiguous": 0,
+    "no_match": 223
+  },
+  "correct_suggestions_within_50_ms": 199,
+  "correct_suggestions_within_100_ms": 199,
+  "absolute_start_error_ms": {
+    "median": 0.0,
+    "p90": 20.0,
+    "max": 40
+  }
+}
