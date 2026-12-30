@@ -135,7 +135,9 @@ def search(browser, packet, files):
         p.locator("#request-picker").set_input_files(packet)
         p.locator("#candidate-picker").set_input_files(files)
         p.locator("#retry-picker").wait_for(state="attached")
-        assert not p.locator("summary", has_text="skipped").count()
+        skipped = p.locator("details").filter(has=p.locator("summary", has_text="skipped"))
+        if skipped.count():
+            raise RuntimeError("Incomplete eight-file check: " + skipped.text_content())
         if p.locator(".found").count():
             match = re.fullmatch(r"Matched at 00:(\d{2}\.\d{2})", p.locator(".found").inner_text())
             assert match and p.locator(".match-info dd").first.text_content() == "8"
@@ -236,13 +238,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("corpus", type=Path)
     parser.add_argument("--check", type=Path)
+    parser.add_argument("--scratch", type=Path, help="Existing local directory for temporary video files")
     parser.add_argument("--limit", type=int, help="Use a prefix only for a quick smoke test")
     args = parser.parse_args()
     if args.limit is not None and not 1 <= args.limit <= 223:
         parser.error("--limit must be 1–223")
     if not PORTABLE.is_file():
         parser.error("Build the offline editor with python tools/build_web.py first.")
-    with tempfile.TemporaryDirectory(dir=os.getenv("SAPO_BULK"), prefix="angle-compressed-") as tmp:
+    with tempfile.TemporaryDirectory(dir=args.scratch, prefix="angle-compressed-") as tmp:
         result = evaluate(args.corpus, Path(tmp), args.limit)
     print(json.dumps(result, indent=2))
     if args.check and json.loads(args.check.read_text()) != result:
