@@ -715,3 +715,110 @@ progress::-webkit-progress-value {
     display: none;
   }
 }
+
+/* A portrait tablet has room for two full-width tracks, then a short inspector. */
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: portrait) {
+  .work-grid:has(.viewer, .frame-loading) {
+    display: flex;
+    flex-direction: column;
+  }
+  .work-grid > .viewer-column {
+    flex: 1;
+  }
+  .work-grid:has(.viewer, .frame-loading) > .panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .project-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .project-panel .bin {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-block: 8px;
+  }
+  .project-panel .source-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .source-row img {
+    width: 100%;
+  }
+  .source-name {
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .source-name span,
+  .drop-tip {
+    display: none;
+  }
+  .project-match {
+    grid-area: 1 / 2 / span 2;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    justify-content: center;
+  }
+  .panel:has(> .found) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 30px;
+    align-content: start;
+  }
+  .panel:has(> .found) > * {
+    grid-column: 2;
+  }
+  .panel:has(> .found) > .found {
+    grid-area: 1 / 1;
+  }
+  .panel:has(> .found) > .match-info {
+    grid-area: 2 / 1 / span 6;
+    margin-top: 0;
+  }
+  .panel:has(> .found) > .button:first-of-type {
+    grid-row: 1;
+  }
+  .panel:has(> .found) > .button {
+    align-self: start;
+  }
+  .practice > div {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .match-wave svg {
+    height: 47px;
+  }
+  .panel:has(> .item) {
+    display: grid;
+    grid-auto-flow: row dense;
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 30px;
+  }
+  .panel:has(> .item) > * {
+    grid-column: 2;
+  }
+  .panel:has(> .item) > :is(.item, h2, p) {
+    grid-column: 1;
+  }
+  .panel:has(> .item) > .button:first-of-type {
+    grid-row: 1;
+  }
+}
+@media (max-width: 520px) {
+  .project-match {
+    padding-block: 12px;
+  }
+  .project-panel .bin {
+    padding-block: 7px;
+  }
+  .mobile-open {
+    padding-bottom: 10px;
+  }
+  footer {
+    padding-block: 4px max(4px, env(safe-area-inset-bottom));
+  }
+}

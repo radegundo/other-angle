@@ -151,6 +151,13 @@ def test_responsive_keyboard_and_dialog(pages, width):
     p.keyboard.press("Enter")
     see(p, ".match-info")
     snap(p, "result-" + str(width))
+    if 761 <= width <= 1024:
+        # Keep the inspector below both pictures on portrait tablets.
+        screen = p.locator(".screens").bounding_box()
+        assert screen["width"] >= width - 2
+        assert p.locator(".panel").bounding_box()["y"] >= screen["y"] + screen["height"]
+        for view in p.locator(".screens video").all():
+            assert view.bounding_box()["width"] >= width / 2 - 2
 
 
 def test_delayed_microphone_uses_video_timestamps(pages, tmp_path):

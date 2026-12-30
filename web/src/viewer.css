@@ -683,3 +683,21 @@
     --track-height: 32px;
   }
 }
+
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: portrait) {
+  .screens,
+  .frame-loading {
+    min-height: min(56.25vw, 40svh);
+  }
+  .screens.dual.both {
+    min-height: 28.125vw;
+  }
+  .timeline {
+    --track-height: 60px;
+    --ruler: 31px;
+    padding-block: 4px 14px;
+  }
+  .timeline:has(.lane:nth-of-type(3)) {
+    --track-height: 51px;
+  }
+}
