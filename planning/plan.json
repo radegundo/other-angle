@@ -1,0 +1,27 @@
+{
+  "project":"Other Angle",
+  "baseline":"2026-12-30T15:25:49Z",
+  "description":"A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.",
+  "tasks":[
+    ["P1","Foundation","Roadmap and recovery",0,15,[],"Persist a Gantt baseline, dependencies, status history and restart instructions. Regenerate the same views from saved records."],
+    ["P2","Foundation","Exchange contract",0,15,[],"Document the two roles, packet, expiry, versioning, approval and retry protocol. Supply identical audio fixtures for each client."],
+    ["M1","Search","Rust audio engine",15,55,["P2"],"Native and WebAssembly builds emit 7,144 bytes, recover a known offset, reject silence and identify competing peaks."],
+    ["M2","Search","Real recording benchmark",55,85,["M1"],"Re-evaluate the 100 selected cross-device pairs and withheld-match cases. Publish reproducible aggregate results and limitations."],
+    ["B1","Backend","Rooms and permissions",25,80,["P2"],"Scope access by role. Rotate request revisions. Expire rooms. Retain no original media, filenames or plaintext capability tokens."],
+    ["B2","Backend","Resumable clip delivery",80,120,["B1"],"Bind approval to the excerpt and revision. Accept offset-checked chunks and finalize once, even after a retry."],
+    ["B3","Backend","Database and failure tests",120,165,["B2"],"Exercise PostgreSQL and SQLite, competing writes, invalid inputs, authorization, restarts, expiry and cancellation."],
+    ["A1","Android","Native match and picker",10,95,["P2"],"Select local media, compute and import portable requests, synchronize a preview and test reference offsets on the JVM."],
+    ["A2","Android","Approval and transfer",95,210,["A1"],"Create or join a room, preview a real export before consent, resume interrupted delivery and play the returned excerpt."],
+    ["A3","Android","Build and verify APK",210,260,["A2"],"Produce an installable signed development APK, verify its manifest and signature, and record JVM checks. Track device testing separately."],
+    ["W1","Web","Local search and replay",90,170,["M1"],"Choose recordings, find a match across multiple candidates, handle ties and no result, compare angles and exchange request files locally."],
+    ["W2","Web","Invite and approval",170,210,["W1","B1"],"Share a guest link or QR. A second client reads only the sound request. No source footage is uploaded before approval."],
+    ["W3","Web","Export and recovery",210,270,["W2","B2"],"Re-encode the requested window on the responder device. Preview, approve, resume from the confirmed byte and sync the delivered angle."],
+    ["T1","Integration","Two-client walkthrough",270,305,["W3","B3"],"Run independent client contexts against the real service. Validate the selected range, media preview, private uploads and playback."],
+    ["T2","Integration","Reliability and privacy",305,345,["T1"],"Exercise a lost response, repeat completion, revocation, stale invites, ambiguous sound and a clean restart. Check clip boundaries."],
+    ["T3","Integration","Layout and usability",290,340,["W3"],"Verify narrow and desktop screens, keyboard navigation, loading and error states. Supply a self-contained practice case."],
+    ["R1","Release","Reproducible launch",335,380,["M2","B3","W3"],"Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention."],
+    ["R2","Release","Private release bundle",380,420,["P1","A3","T1","T2","T3","R1"],"Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private."],
+    ["F1","Field checks","Two physical phones",420,480,["R2"],"Observe real Android playback, consent and interrupted transfer with independent recordings, without using a browser test as a substitute."],
+    ["F2","Field checks","Creator field study",480,600,["F1"],"Compare manual discovery with app-assisted recovery in five consenting pairs. Requires participants and separate outreach approval."]
+  ]
+}

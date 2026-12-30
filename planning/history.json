@@ -1,0 +1,56 @@
+[
+  {
+    "id": "P1",
+    "at": "2026-12-30T15:25:49Z",
+    "state": "working",
+    "detail": "Set up persistent tracking in the private project repository."
+  },
+  {
+    "id": "P2",
+    "at": "2026-12-30T15:27:04Z",
+    "state": "working",
+    "detail": "Wire protocol and common fixture design."
+  },
+  {
+    "id": "A1",
+    "at": "2026-12-30T15:27:21Z",
+    "state": "working",
+    "detail": "Local Android toolchain preparation and Kotlin source."
+  },
+  {
+    "id": "P2",
+    "at": "2026-12-30T15:29:11Z",
+    "state": "done",
+    "detail": "docs/protocol.md and engine/vectors. Reference identifies the 2.40 s fixture at a score of 0.783."
+  },
+  {
+    "id": "F1",
+    "at": "2026-12-30T15:29:12Z",
+    "state": "waiting",
+    "detail": "Device panel has no Android device. Native behavior remains unverified until hardware is available."
+  },
+  {
+    "id": "F2",
+    "at": "2026-12-30T15:29:13Z",
+    "state": "waiting",
+    "detail": "Requires volunteer recordings and permission for outreach. No one has been contacted."
+  },
+  {
+    "id": "M1",
+    "at": "2026-12-30T15:31:53Z",
+    "state": "working",
+    "detail": "Building the local signal processor and independent check of the OAF1 vectors."
+  },
+  {
+    "id": "B1",
+    "at": "2026-12-30T15:31:53Z",
+    "state": "working",
+    "detail": "Setting up isolated database and API dependencies."
+  },
+  {
+    "id": "P1",
+    "at": "2026-12-30T15:32:08Z",
+    "state": "done",
+    "detail": "The JSON event history regenerates the interactive Gantt and Markdown roadmap. Desktop and mobile checks covered 56 selections each."
+  }
+]

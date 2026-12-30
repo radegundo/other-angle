@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other Angle · Delivery roadmap</title>
+<style>
+#oa-plan{color-scheme:light dark;--ink:var(--foreground,light-dark(#192136,#f5f4fa));--soft:var(--muted-foreground,light-dark(#5c6373,#bbbdd0));--line:var(--border,light-dark(#dce0e7,#383a49));--panel:var(--secondary,light-dark(#f4f6fb,#202430));--done:var(--success,light-dark(#08785d,#62dcac));--working:var(--chart-1,light-dark(#6146cc,#b399ff));--waiting:var(--warning,light-dark(#a9520a,#f3b762));--queued:light-dark(#8993a8,#8893b3);color:var(--ink);font:14px/1.45 var(--font-sans,system-ui),sans-serif;font-variant-numeric:tabular-nums;max-width:1020px;margin:auto;container-type:inline-size}
+#oa-plan *{box-sizing:border-box}
+#oa-plan h1,#oa-plan h2,#oa-plan p{margin:0}
+#oa-plan h1{font-size:clamp(20px,4.4cqw,26px);font-weight:710;line-height:1.15;letter-spacing:-.7px}
+#oa-plan h2{font-size:15px;font-weight:650}
+#oa-plan .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#oa-plan small,#oa-plan .sub{color:var(--soft);font-size:12px}
+#oa-plan .hdr{margin:6px 0 15px}
+#oa-plan .meter{height:6px;background:var(--panel);overflow:hidden;border-radius:4px;margin:9px 0 8px}
+#oa-plan #progress{background:var(--done);height:100%}
+#oa-plan .toolbar{margin:16px 0 10px}
+#oa-plan button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;text-align:left;padding:0}
+#oa-plan button:focus-visible{outline:2px solid var(--working);outline-offset:-2px}
+#oa-plan .tool{border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;font-weight:560}
+#oa-plan .tool[aria-pressed=true],#oa-plan .task:hover{background:var(--panel)}
+#oa-plan .legend{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+#oa-plan .key{display:inline-flex;gap:6px;align-items:center}
+#oa-plan .square{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--tone);flex-shrink:0}
+#oa-plan .timeline{--lhs:clamp(164px,34cqw,272px);display:grid;grid-template-columns:var(--lhs) minmax(0,1fr);gap:10px;align-items:center;width:100%}
+#oa-plan .axis{font-size:11.5px;color:var(--soft);padding:6px 0;border-bottom:1px solid var(--line)}
+#oa-plan .scale{position:relative;height:18px}
+#oa-plan .scale span{position:absolute;top:0;transform:translateX(-50%)}
+#oa-plan .scale span:first-child{transform:none}
+#oa-plan .scale span:last-child{transform:translateX(-100%)}
+#oa-plan .task{width:100%;border-bottom:1px solid var(--line)}
+#oa-plan .task.selected .name{font-weight:700}
+#oa-plan .task.selected{background:color-mix(in srgb,var(--working) 6%,transparent)}
+#oa-plan .name{padding:9px 4px;display:flex;gap:7px;align-items:center;line-height:1.32;font-size:13px;font-weight:550;min-height:44px}
+#oa-plan .caption{flex:1}
+#oa-plan .name small{font-size:11px;white-space:nowrap}
+#oa-plan .track{position:relative;align-self:stretch;background:linear-gradient(to right,var(--line) 1px, transparent 1px) left center/20% 100%}
+#oa-plan .bar{position:absolute;height:14px;min-width:3px;top:50%;transform:translateY(-50%);background:var(--tone);border-radius:4px}
+#oa-plan .bar.queued{background:color-mix(in srgb,var(--tone) 40%,transparent)}
+#oa-plan .bar.waiting{background:repeating-linear-gradient(-50deg,var(--tone),var(--tone) 3px,transparent 3px,transparent 6px)}
+#oa-plan .track small{position:absolute;inset:0;display:grid;place-items:center}
+#oa-plan .detail{padding:13px 15px;margin-top:12px;border-radius:12px;background:var(--panel)}
+#oa-plan .detail p{font-size:13px;line-height:1.48;margin:5px 0}
+#oa-plan .detail small{display:block;margin-top:6px}
+#oa-plan .group{font-size:12px;color:var(--soft);font-weight:650;padding:11px 0 5px}
+#oa-plan .foot{font-size:11.5px;color:var(--soft);padding:9px 0 4px}
+@container(max-width:515px){
+ #oa-plan .timeline{--lhs:42%;gap:6px}
+ #oa-plan .name{font-size:12px;gap:4px;padding:8px 2px;min-height:48px}
+ #oa-plan .name small{font-size:10px}
+ #oa-plan .caption{overflow-wrap:anywhere}
+ #oa-plan .legend{font-size:11.5px;gap:5px 12px}
+ #oa-plan .axis{font-size:10.5px}
+ #oa-plan .row{gap:7px}
+ #oa-plan .detail{padding:11px}
+ #oa-plan .tool{padding:10px;font-size:12px}
+ #oa-plan .axis .mid{display:none}
+}
+</style></head>
+<body><main id="oa-plan">
+ <div class="hdr"><div class="row"><h1>Other Angle</h1><small id="stamp"></small></div>
+ <div class="meter" role="progressbar" aria-label="Verified build tasks"><div id="progress"></div></div>
+ <div class="row"><strong id="summary"></strong><small id="checks"></small></div></div>
+ <div class="row toolbar">
+  <div class="legend" id="legend"></div>
+  <div class="row"><button id="mode" class="tool" aria-pressed="false">Actual times</button><button id="level" class="tool" aria-pressed="false">Show tasks</button></div>
+ </div>
+ <div id="chart" aria-label="Gantt timeline"></div>
+ <section class="detail" aria-live="polite" id="detail"></section>
+ <div class="foot" id="foot"></div>
+</main>
+<script>
+(()=>{
+const data={"project":"Other Angle","baseline":"2026-12-30T15:25:49Z","description":"A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.","tasks":[{"id":"P1","group":"Foundation","title":"Roadmap and recovery","from":0,"to":15,"needs":[],"acceptance":"Persist a Gantt baseline, dependencies, status history and restart instructions. Regenerate the same views from saved records.","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Desktop and mobile checks covered 56 selections each.","start":"2026-12-30T15:25:49Z","end":"2026-12-30T15:32:08Z"},{"id":"P2","group":"Foundation","title":"Exchange contract","from":0,"to":15,"needs":[],"acceptance":"Document the two roles, packet, expiry, versioning, approval and retry protocol. Supply identical audio fixtures for each client.","state":"done","detail":"docs/protocol.md and engine/vectors. Reference identifies the 2.40 s fixture at a score of 0.783.","start":"2026-12-30T15:27:04Z","end":"2026-12-30T15:29:11Z"},{"id":"M1","group":"Search","title":"Rust audio engine","from":15,"to":55,"needs":["P2"],"acceptance":"Native and WebAssembly builds emit 7,144 bytes, recover a known offset, reject silence and identify competing peaks.","state":"working","detail":"Building the local signal processor and independent check of the OAF1 vectors.","start":"2026-12-30T15:31:53Z","end":null},{"id":"M2","group":"Search","title":"Real recording benchmark","from":55,"to":85,"needs":["M1"],"acceptance":"Re-evaluate the 100 selected cross-device pairs and withheld-match cases. Publish reproducible aggregate results and limitations.","state":"queued","detail":"","start":null,"end":null},{"id":"B1","group":"Backend","title":"Rooms and permissions","from":25,"to":80,"needs":["P2"],"acceptance":"Scope access by role. Rotate request revisions. Expire rooms. Retain no original media, filenames or plaintext capability tokens.","state":"working","detail":"Setting up isolated database and API dependencies.","start":"2026-12-30T15:31:53Z","end":null},{"id":"B2","group":"Backend","title":"Resumable clip delivery","from":80,"to":120,"needs":["B1"],"acceptance":"Bind approval to the excerpt and revision. Accept offset-checked chunks and finalize once, even after a retry.","state":"queued","detail":"","start":null,"end":null},{"id":"B3","group":"Backend","title":"Database and failure tests","from":120,"to":165,"needs":["B2"],"acceptance":"Exercise PostgreSQL and SQLite, competing writes, invalid inputs, authorization, restarts, expiry and cancellation.","state":"queued","detail":"","start":null,"end":null},{"id":"A1","group":"Android","title":"Native match and picker","from":10,"to":95,"needs":["P2"],"acceptance":"Select local media, compute and import portable requests, synchronize a preview and test reference offsets on the JVM.","state":"working","detail":"Local Android toolchain preparation and Kotlin source.","start":"2026-12-30T15:27:21Z","end":null},{"id":"A2","group":"Android","title":"Approval and transfer","from":95,"to":210,"needs":["A1"],"acceptance":"Create or join a room, preview a real export before consent, resume interrupted delivery and play the returned excerpt.","state":"queued","detail":"","start":null,"end":null},{"id":"A3","group":"Android","title":"Build and verify APK","from":210,"to":260,"needs":["A2"],"acceptance":"Produce an installable signed development APK, verify its manifest and signature, and record JVM checks. Track device testing separately.","state":"queued","detail":"","start":null,"end":null},{"id":"W1","group":"Web","title":"Local search and replay","from":90,"to":170,"needs":["M1"],"acceptance":"Choose recordings, find a match across multiple candidates, handle ties and no result, compare angles and exchange request files locally.","state":"queued","detail":"","start":null,"end":null},{"id":"W2","group":"Web","title":"Invite and approval","from":170,"to":210,"needs":["W1","B1"],"acceptance":"Share a guest link or QR. A second client reads only the sound request. No source footage is uploaded before approval.","state":"queued","detail":"","start":null,"end":null},{"id":"W3","group":"Web","title":"Export and recovery","from":210,"to":270,"needs":["W2","B2"],"acceptance":"Re-encode the requested window on the responder device. Preview, approve, resume from the confirmed byte and sync the delivered angle.","state":"queued","detail":"","start":null,"end":null},{"id":"T1","group":"Integration","title":"Two-client walkthrough","from":270,"to":305,"needs":["W3","B3"],"acceptance":"Run independent client contexts against the real service. Validate the selected range, media preview, private uploads and playback.","state":"queued","detail":"","start":null,"end":null},{"id":"T2","group":"Integration","title":"Reliability and privacy","from":305,"to":345,"needs":["T1"],"acceptance":"Exercise a lost response, repeat completion, revocation, stale invites, ambiguous sound and a clean restart. Check clip boundaries.","state":"queued","detail":"","start":null,"end":null},{"id":"T3","group":"Integration","title":"Layout and usability","from":290,"to":340,"needs":["W3"],"acceptance":"Verify narrow and desktop screens, keyboard navigation, loading and error states. Supply a self-contained practice case.","state":"queued","detail":"","start":null,"end":null},{"id":"R1","group":"Release","title":"Reproducible launch","from":335,"to":380,"needs":["M2","B3","W3"],"acceptance":"Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention.","state":"queued","detail":"","start":null,"end":null},{"id":"R2","group":"Release","title":"Private release bundle","from":380,"to":420,"needs":["P1","A3","T1","T2","T3","R1"],"acceptance":"Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private.","state":"queued","detail":"","start":null,"end":null},{"id":"F1","group":"Field checks","title":"Two physical phones","from":420,"to":480,"needs":["R2"],"acceptance":"Observe real Android playback, consent and interrupted transfer with independent recordings, without using a browser test as a substitute.","state":"waiting","detail":"Device panel has no Android device. Native behavior remains unverified until hardware is available.","start":null,"end":null},{"id":"F2","group":"Field checks","title":"Creator field study","from":480,"to":600,"needs":["F1"],"acceptance":"Compare manual discovery with app-assisted recovery in five consenting pairs. Requires participants and separate outreach approval.","state":"waiting","detail":"Requires volunteer recordings and permission for outreach. No one has been contacted.","start":null,"end":null}],"updated":"2026-12-30T15:32:08Z","history":[{"id":"P1","at":"2026-12-30T15:25:49Z","state":"working","detail":"Set up persistent tracking in the private project repository."},{"id":"P2","at":"2026-12-30T15:27:04Z","state":"working","detail":"Wire protocol and common fixture design."},{"id":"A1","at":"2026-12-30T15:27:21Z","state":"working","detail":"Local Android toolchain preparation and Kotlin source."},{"id":"P2","at":"2026-12-30T15:29:11Z","state":"done","detail":"docs/protocol.md and engine/vectors. Reference identifies the 2.40 s fixture at a score of 0.783."},{"id":"F1","at":"2026-12-30T15:29:12Z","state":"waiting","detail":"Device panel has no Android device. Native behavior remains unverified until hardware is available."},{"id":"F2","at":"2026-12-30T15:29:13Z","state":"waiting","detail":"Requires volunteer recordings and permission for outreach. No one has been contacted."},{"id":"M1","at":"2026-12-30T15:31:53Z","state":"working","detail":"Building the local signal processor and independent check of the OAF1 vectors."},{"id":"B1","at":"2026-12-30T15:31:53Z","state":"working","detail":"Setting up isolated database and API dependencies."},{"id":"P1","at":"2026-12-30T15:32:08Z","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Desktop and mobile checks covered 56 selections each."}]};
+const root=document.getElementById('oa-plan'), by=id=>root.querySelector('#'+id);
+const groups=Array.from(new Set(data.tasks.map(t=>t.group)));
+const statuses={done:'Verified',working:'In progress',queued:'Planned',waiting:'Waiting'};
+const delta=t=>(Date.parse(t)-Date.parse(data.baseline))/60000;
+const stamp=t=>new Date(t).toLocaleString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' UTC';
+const el=(tag,cls,label)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(label!==undefined)a.textContent=label;return a};
+const tone=(a,state)=>a.style.setProperty('--tone','var(--'+state+')');
+const count=tasks=>tasks.filter(t=>t.state==='done').length;
+const build=data.tasks.filter(t=>t.group!=='Field checks'),field=data.tasks.filter(t=>t.group==='Field checks');
+by('stamp').textContent=stamp(data.updated);
+by('summary').textContent=count(build)+' / '+build.length+' build tasks verified';
+by('checks').textContent=count(field)+' / '+field.length+' field checks verified';
+const prog=by('progress');prog.style.width=(100*count(build)/build.length)+'%';
+prog.parentElement.setAttribute('aria-valuenow',count(build));prog.parentElement.setAttribute('aria-valuemax',build.length);
+for(const [state,title] of Object.entries(statuses)){
+ const key=el('span','key');tone(key,state);key.append(el('span','square'),el('span','',title));by('legend').append(key)
+}
+let actual=false,expanded=false,selected=build.find(t=>t.state==='working')||build.find(t=>t.state!=='done')||build.at(-1);
+function detail(task){
+ const holder=by('detail');holder.replaceChildren();const r=el('div','row');
+ r.append(el('h2','',task.id+' · '+task.title),el('small','',statuses[task.state]));holder.append(r,el('p','',task.acceptance));
+ if(task.detail)holder.append(el('p','',task.detail));
+ const notes=[];
+ if(task.needs.length)notes.push('Requires '+task.needs.join(', '));
+ if(task.start)notes.push('Started '+stamp(task.start));
+ if(task.end)notes.push('Verified '+stamp(task.end));
+ if(notes.length)holder.append(el('small','',notes.join(' · ')))
+}
+function render(){
+ const chart=by('chart');chart.replaceChildren();
+ const max=actual?Math.max(5,Math.ceil(delta(data.updated)/5)*5):Math.max(...data.tasks.map(t=>t.to));
+ const axis=el('div','timeline axis'),scale=el('div','scale');
+ for(let i=0;i<6;i++){scale.append(el('span',i%2===1&&i!==5?'mid':'',max>180?(+(i*max/300).toFixed(1))+'h':Math.round(max*i/5)+'m'));scale.lastElementChild.style.left=(i*20)+'%'}
+ axis.append(el('span','',actual?'Elapsed time':'Planned hours'),scale);chart.append(axis);
+ function bar(list,summary){
+  const rep=list.find(t=>t.state==='working')||list.find(t=>t.state==='waiting')||list.find(t=>t.state!=='done')||list.at(-1);
+  const title=summary?rep.group:rep.title,state=rep.state, btn=el('button','timeline task'),name=el('span','name'),track=el('span','track');
+  tone(btn,state);btn.type='button';
+  btn.setAttribute('aria-label',title+', '+statuses[state]+', '+count(list)+' of '+list.length+' verified');
+  name.append(el('span','square'),el('span','caption',title),el('small','',summary?count(list)+'/'+list.length:rep.id));
+  const items=actual?list.filter(t=>t.start):list;
+  if(items.length){
+   const start=Math.min(...items.map(t=>actual?delta(t.start):t.from)),end=Math.max(...items.map(t=>actual?delta(t.end||data.updated):t.to));
+   const b=el('span','bar '+state);b.style.left=(100*start/max)+'%';b.style.width=(100*(end-start)/max)+'%';track.append(b);
+  }else track.append(el('small','',state==='waiting'?'Waiting':'Pending'));
+  if(list.includes(selected)){btn.classList.add('selected');btn.setAttribute('aria-pressed','true')}else btn.setAttribute('aria-pressed','false');
+  btn.append(name,track);
+  btn.onclick=()=>{
+   selected=rep;
+   for(const x of chart.querySelectorAll('button')){x.classList.toggle('selected',x===btn);x.setAttribute('aria-pressed',String(x===btn))}
+   detail(selected)
+  };
+  chart.append(btn)
+ }
+ for(const group of groups){
+  const tasks=data.tasks.filter(t=>t.group===group);
+  if(expanded){chart.append(el('div','group',group));tasks.forEach(t=>bar([t],false))}
+  else bar(tasks,true)
+ }
+ detail(selected);by('level').textContent=expanded?'Show phases':'Show tasks';by('level').setAttribute('aria-pressed',String(expanded));
+ by('mode').textContent=actual?'Show plan':'Actual times';by('mode').setAttribute('aria-pressed',String(actual));
+ by('foot').textContent=(actual?'Start to verification or latest checkpoint. ':'Estimates from kickoff. ')+'Kickoff '+stamp(data.baseline)+'. Select a row for evidence.'
+}
+by('mode').onclick=()=>{actual=!actual;render()};by('level').onclick=()=>{expanded=!expanded;render()};render()
+})();
+</script></body></html>
