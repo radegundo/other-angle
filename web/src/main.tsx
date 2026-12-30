@@ -140,9 +140,18 @@ function Practice({ studio: c }: { studio: Studio }) {
     <div className="practice">
       <span>Sample cases</span>
       <div>
-        <button onClick={() => c.find('b')}>Clear match</button>
-        <button onClick={() => c.find('repeat')}>Repeated sound</button>
-        <button onClick={() => c.find('miss')}>No overlap</button>
+        {(
+          [
+            ['b', 'Clear match'],
+            ['repeat', 'Repeated sound'],
+            ['miss', 'No overlap'],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} aria-pressed={c.s.practiceVideo === id} onClick={() => c.find(id)}>
+            <Check aria-hidden="true" size={14} />
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   )

@@ -15,7 +15,7 @@ type State = {
   replayAt?: number
   packet?: Bytes
   demo?: boolean
-  practiceVideo?: boolean
+  practiceVideo?: Demo
   outcome?: Outcome
   selected?: Hit
   preview?: Blob
@@ -163,7 +163,7 @@ export function useStudio() {
       patch({
         ...clearResult,
         view: 'result',
-        practiceVideo: typeof files === 'string',
+        practiceVideo: typeof files === 'string' ? files : undefined,
         outcome,
         selected: outcome.state === 'found' ? outcome.hits[0] : undefined,
       })
@@ -187,6 +187,7 @@ export function useStudio() {
         ...fresh,
         source: original,
         replayAt,
+        practiceVideo: 'b',
         packet,
         demo: true,
         view: 'result',

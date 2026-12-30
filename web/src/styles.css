@@ -277,6 +277,19 @@ code {
   color: #d7d7da;
   border-bottom: 1px solid #343438;
 }
+.practice button {
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 480;
+}
+.practice button:not([aria-pressed='true']) svg {
+  visibility: hidden;
+}
+.practice button[aria-pressed='true'] {
+  color: var(--selection);
+}
 .practice button:hover,
 .choices button:hover,
 .practice button:focus-visible {
@@ -669,10 +682,21 @@ progress::-webkit-progress-value {
     height: 40px;
   }
   .practice > div {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    column-gap: 6px;
+  }
+  .practice button {
+    justify-content: center;
+    font-size: 11.5px;
+    gap: 4px;
+    text-align: center;
+  }
+  .practice button[aria-pressed='true'] {
+    border-bottom: 2px solid currentColor;
+  }
+  .practice button svg {
+    display: none;
   }
   .practice button,
   .choices button,
@@ -787,6 +811,9 @@ progress::-webkit-progress-value {
   .practice > div {
     flex-direction: row;
     justify-content: space-between;
+  }
+  .practice button:not([aria-pressed='true']) svg {
+    display: none;
   }
   .match-wave svg {
     height: 47px;

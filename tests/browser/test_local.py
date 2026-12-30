@@ -40,6 +40,7 @@ def test_portable_and_practice_cases(pages):
     out = local(page)
     snap(page, "offline-home")
     play_demo(page)
+    expect(button(page, "Clear match")).to_have_attribute("aria-pressed", "true")
     a, b = scrub(page)
     assert abs(a - 2.34) < 0.005 and abs((b - a) - 7.34) < 0.005
     click(page, "Camera B")
@@ -50,6 +51,7 @@ def test_portable_and_practice_cases(pages):
     snap(page, "offline-demo")
     click(page, "Repeated sound")
     see(page, ".choices")
+    expect(button(page, "Repeated sound")).to_have_attribute("aria-pressed", "true")
     assert page.locator(".choices button").count() == 2
     assert not page.locator(".found").count()
     options = page.locator(".choices small").all_inner_texts()
@@ -58,6 +60,7 @@ def test_portable_and_practice_cases(pages):
     expect(page.locator(".found")).to_contain_text("Your selection")
     click(page, "No overlap")
     expect(page.locator("h1")).to_have_text("No clear match")
+    expect(button(page, "No overlap")).to_have_attribute("aria-pressed", "true")
     assert not page.locator("video").count()
     assert not button(page, "Export five seconds").count()
     click(page, "Clear match")
