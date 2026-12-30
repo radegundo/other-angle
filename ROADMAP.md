@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**5 of 18 build tasks verified** · 2026-12-30T15:42:09Z · [Interactive Gantt](planning/roadmap.html)
+**6 of 18 build tasks verified** · 2026-12-30T15:46:02Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -40,19 +40,21 @@ Depends on M1.
 
 Rust benchmark on 100 TAU Mobile pairs. 87 correct suggestions, 13 withheld, zero incorrect suggestions, zero accepted when the true recording was removed. Median accepted error 11.293 ms. See docs/benchmark.md.
 
-### B1 · Rooms and permissions · working
+### B1 · Rooms and permissions · done
 
 Scope access by role. Rotate request revisions. Expire rooms. Retain no original media, filenames or plaintext capability tokens.
 
 Depends on P2.
 
-Setting up isolated database and API dependencies.
+30 room checks across SQLite and PostgreSQL 17 passed. Tests cover token scope, private responses, revision conflicts, expiry, creation quotas, restart and five simultaneous create retries.
 
-### B2 · Resumable clip delivery · queued
+### B2 · Resumable clip delivery · working
 
 Bind approval to the excerpt and revision. Accept offset-checked chunks and finalize once, even after a retry.
 
 Depends on B1.
+
+Implementing atomic offset checks, issued approval keys, silent media validation and authenticated byte ranges.
 
 ### B3 · Database and failure tests · queued
 

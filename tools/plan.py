@@ -5,8 +5,8 @@ import datetime as dt
 import fcntl
 import json
 import os
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "planning"
@@ -15,7 +15,7 @@ KEYS = ("id", "group", "title", "from", "to", "needs", "acceptance")
 
 
 def clock():
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 def atomic(path, text):
@@ -185,7 +185,7 @@ def main():
         if args.command == "set":
             if not (args.id and args.state and args.detail):
                 parser.error("set requires ID, state, detail")
-            log.append(dict(id=args.id, at=clock(), state=args.state, detail=args.detail))
+            log.append({"id": args.id, "at": clock(), "state": args.state, "detail": args.detail})
         model = state(log)
         if args.command == "status":
             for t in model["tasks"]:
