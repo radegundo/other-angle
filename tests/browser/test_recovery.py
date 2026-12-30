@@ -1,0 +1,175 @@
+from hashlib import sha256
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect
+
+from tests.browser.ui import (
+    DEMO,
+    button,
+    click,
+    create_demo,
+    decode,
+    join,
+    play_demo,
+    read_link,
+    review,
+    save,
+    see,
+    snap,
+    video_hash,
+)
+
+
+def drop_once(page, method):
+    # Still sends the real request and allows the database transaction to commit.
+    # Discard one response before the application can inspect its status or body.
+    page.evaluate(
+        """method=>{
+        const original=window.fetch.bind(window)
+        let lost=false
+        window.fetch=async (url,options)=>{
+          const response=await original(url,options)
+          if(!lost&&options?.method===method&&response.ok){
+            lost=true
+            await response.arrayBuffer()
+            throw new TypeError("Synthetic lost acknowledgement")
+          }
+          return response
+        }
+    }""",
+        method,
+    )
+
+
+def test_lost_patch_ack_across_reload(pages, site):
+    owner, guest = pages(), pages(390, 844)
+    offsets = []
+    headers = []
+
+    def record(req):
+        if req.method == "PATCH":
+            offsets.append(int(req.headers["upload-offset"]))
+        if req.method == "POST" and urlparse(req.url).path.endswith("/uploads"):
+            headers.append(sha256(req.headers["idempotency-key"].encode()).hexdigest())
+
+    guest.on("request", record)
+    join(guest, create_demo(owner, site))
+    review(guest)
+    preview = video_hash(guest)
+    drop_once(guest, "PATCH")
+    click(guest, "Approve and send")
+    expect(button(guest, "Resume transfer")).to_be_visible(timeout=12000)
+    expect(guest.get_by_role("alert")).to_contain_text("interrupted")
+    assert offsets == [0] and sum(map(len, site.patches)) == 131072
+    snap(guest, "paused")
+    guest.reload()
+    expect(button(guest, "Resume transfer")).to_be_visible(timeout=12000)
+    assert video_hash(guest) == preview
+    click(guest, "Resume transfer")
+    expect(guest.get_by_text("Clip delivered", exact=True)).to_be_visible(timeout=16000)
+    assert len(headers) == 2 and len(set(headers)) == 1
+    assert offsets[1] == 131072 and sorted(set(offsets)) == offsets
+    sent = b"".join(site.patches)
+    assert sha256(sent).hexdigest() == preview
+    click(owner, "Verify and open clip")
+    see(owner, ".verified")
+    assert video_hash(owner) == preview
+    # Recovery file no longer exists after completion, including after reload.
+    guest.reload()
+    expect(guest.get_by_text("Clip delivered", exact=True)).to_be_visible(timeout=12000)
+    assert not guest.locator("video").count()
+    assert (
+        guest.evaluate("""async()=>await new Promise((ok,no)=>{
+        const req=indexedDB.open('other-angle-recovery')
+        req.onerror=no
+        req.onsuccess=()=>{const db=req.result;const count=db.transaction('pending').objectStore('pending').count()
+          count.onsuccess=()=>{db.close();ok(count.result)}}
+    })""")
+        == 0
+    )
+
+
+def test_discard_interrupted_delivery(pages, site):
+    owner, guest = pages(), pages()
+    join(guest, create_demo(owner, site))
+    review(guest)
+    drop_once(guest, "PATCH")
+    click(guest, "Approve and send")
+    click(guest, "Discard transfer")
+    expect(button(guest, "Check my videos")).to_be_visible()
+    click(guest, "Decline request")
+    expect(guest.get_by_text("The request was declined", exact=True)).to_be_visible()
+    expect(owner.get_by_text("The request was declined", exact=True)).to_be_visible(timeout=9000)
+    assert not button(owner, "Verify and open clip").count()
+
+
+def test_revised_request_invalidates_open_review(pages, site):
+    owner, guest = pages(), pages()
+    link = create_demo(owner, site)
+    join(guest, link)
+    review(guest)
+    click(owner, "Change moment")
+    owner.get_by_label("Start of five-second moment").fill("0.2")
+    click(owner, "Update moment")
+    expect(owner.locator(".stamp")).to_contain_text("v2")
+    expect(guest.locator(".stamp")).to_contain_text("v2", timeout=10000)
+    assert not button(guest, "Approve and send").count()
+    assert not site.patches
+    assert read_link(owner) == link
+    click(guest, "Check demo video")
+    expect(guest.locator(".found")).to_contain_text("00:07.54")
+    click(guest, "Decline request")
+    expect(owner.get_by_text("The request was declined", exact=True)).to_be_visible(timeout=9000)
+    click(owner, "Close room")
+    click(owner, "Delete for both people")
+    see(owner, ".finished")
+    see(guest, ".finished")
+    stranger = pages()
+    stranger.goto(link)
+    click(stranger, "Open request")
+    expect(stranger.get_by_role("alert")).to_contain_text("unavailable")
+
+
+def test_reconnect_after_owner_reload_and_reject_wrong_original(pages, site):
+    owner, guest = pages(), pages()
+    owner.goto(site)
+    owner.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    click(owner, "Create invite")
+    link = read_link(owner)
+    owner.reload()
+    reconnect = owner.locator("#reconnect-picker")
+    reconnect.set_input_files(DEMO / "miss.mp4")
+    expect(owner.get_by_role("alert")).to_contain_text("does not reproduce")
+    reconnect.set_input_files(DEMO / "court_a.mp4")
+    see(owner, ".caption-line")
+    assert not owner.get_by_role("alert").count()
+    join(guest, link)
+    review(guest)
+    sent = video_hash(guest)
+    click(guest, "Approve and send")
+    click(owner, "Verify and open clip")
+    see(owner, ".verified")
+    assert decode(save(owner)) == sent
+    assert owner.locator("video").count() == 2
+
+
+def test_offline_app_cache_excludes_private_routes(pages, site):
+    page = pages(service_workers="allow")
+    page.goto(site)
+    page.evaluate("""() => Promise.race([navigator.serviceWorker.ready.then(()=>true),
+      new Promise((_,no)=>setTimeout(()=>no(Error('Installation timeout')),12000))])""")
+    play_demo(page)
+    click(page, "Try with a friend")
+    see(page, ".share")
+    click(page, "Close room")
+    click(page, "Delete for both people")
+    see(page, ".finished")
+    urls = page.evaluate("""async ()=>(await Promise.all((await caches.keys()).map(async key=>{
+        const c=await caches.open(key)
+        return (await c.keys()).map(r=>new URL(r.url).pathname)
+    }))).flat()""")
+    assert "/angle.wasm" in urls and "/demo/court_b.mp4" in urls
+    assert not any(path.startswith("/api") for path in urls)
+    page.context.set_offline(True)
+    page.reload()
+    play_demo(page)

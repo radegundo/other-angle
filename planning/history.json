@@ -154,5 +154,71 @@
     "at": "2026-12-30T15:59:07Z",
     "state": "done",
     "detail": "Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware."
+  },
+  {
+    "id": "T1",
+    "at": "2026-12-30T16:07:42Z",
+    "state": "working",
+    "detail": "Driving two independent Chromium profiles through a real service and comparing network bytes with the approved preview."
+  },
+  {
+    "id": "T2",
+    "at": "2026-12-30T16:07:42Z",
+    "state": "working",
+    "detail": "Simulating lost responses, interrupted uploads, reloads, changed requests and withdrawal at the browser boundary."
+  },
+  {
+    "id": "T3",
+    "at": "2026-12-30T16:07:42Z",
+    "state": "working",
+    "detail": "Checked the practice recordings at desktop, tablet and phone sizes. Verifying keyboard use, error states and offline behavior."
+  },
+  {
+    "id": "W1",
+    "at": "2026-12-30T16:10:26Z",
+    "state": "done",
+    "detail": "Opened the compiled app offline. Saved and reimported a .angle request across tabs. Two candidates returned the right 7.54 s offset for a 0.20 s crop. Repeated, absent and invalid cases passed."
+  },
+  {
+    "id": "W2",
+    "at": "2026-12-30T16:10:26Z",
+    "state": "done",
+    "detail": "A guest opened the private link and reviewed the export. An independent server-side capture received no media before explicit approval. The requester could share by link or QR and withdraw."
+  },
+  {
+    "id": "W3",
+    "at": "2026-12-30T16:12:34Z",
+    "state": "done",
+    "detail": "Five browser recovery checks passed, including a lost response after 131,072 bytes. Reload reused the approval key, resumed at the next byte and cleared the cached export after verification."
+  },
+  {
+    "id": "T1",
+    "at": "2026-12-30T16:12:34Z",
+    "state": "done",
+    "detail": "Two independent browser profiles exchanged the demo on SQLite. The approved preview, received blocks and reopened file matched byte for byte. Closing the room removed access from both tabs."
+  },
+  {
+    "id": "T2",
+    "at": "2026-12-30T16:12:35Z",
+    "state": "done",
+    "detail": "Passed interrupted-retry and discard paths, revised an open review, rejected the wrong original after reload, and confirmed the offline cache holds no private routes. The color-boundary test verified all 150 frames."
+  },
+  {
+    "id": "R1",
+    "at": "2026-12-30T16:12:35Z",
+    "state": "working",
+    "detail": "Preparing local launch, configuration, deployment examples and an interview guide with reproducible tests."
+  },
+  {
+    "id": "T3",
+    "at": "2026-12-30T16:14:40Z",
+    "state": "done",
+    "detail": "Keyboard and narrow-layout checks passed at 320, 390, 768, 820 and 1,280 px. Automated accessibility checks covered six screens. The self-contained HTML passed eight browser journeys plus five viewport checks across the suite."
+  },
+  {
+    "id": "T3",
+    "at": "2026-12-30T16:14:47Z",
+    "state": "done",
+    "detail": "Test count clarified. Nine offline cases passed, including five viewport and keyboard runs at 320, 390, 768, 820 and 1,280 px. A separate automated accessibility check covered six screens."
   }
 ]

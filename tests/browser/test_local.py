@@ -1,0 +1,142 @@
+from urllib.parse import urlparse
+
+import pytest
+from playwright.sync_api import expect
+
+from tests.browser.ui import (
+    DEMO,
+    FIXTURE,
+    PORTABLE,
+    ROOT,
+    button,
+    click,
+    decode,
+    play_demo,
+    save,
+    scrub,
+    see,
+    snap,
+)
+
+
+def local(page):
+    external = []
+    page.on(
+        "request",
+        lambda r: (
+            external.append(urlparse(r.url).scheme) if r.url.startswith(("http:", "https:")) else None
+        ),
+    )
+    page.context.set_offline(True)
+    page.goto(PORTABLE.as_uri())
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Find the shot")
+    return external
+
+
+def test_portable_and_practice_cases(pages):
+    page = pages(390, 844)
+    out = local(page)
+    snap(page, "offline-home")
+    play_demo(page)
+    a, b = scrub(page)
+    assert abs(a - 2.34) < 0.005 and abs((b - a) - 7.34) < 0.005
+    click(page, "Camera B")
+    assert button(page, "Camera B").get_attribute("aria-pressed") == "true"
+    assert abs(page.locator("video").last.evaluate("v=>v.currentTime") - b) < 0.005
+    click(page, "Camera A")
+    click(page, "Split")
+    snap(page, "offline-demo")
+    click(page, "Repeated sound")
+    see(page, ".choices")
+    assert page.locator(".choices button").count() == 2
+    assert not page.locator(".found").count()
+    options = page.locator(".choices small").all_inner_texts()
+    assert sorted(x.split(" ")[0] for x in options) == ["00:02.34", "00:16.34"]
+    page.locator(".choices button").last.click()
+    expect(page.locator(".found")).to_contain_text("Your selection")
+    click(page, "No overlap")
+    expect(page.locator("h1")).to_have_text("No clear match")
+    assert not page.locator("video").count()
+    assert not button(page, "Export five seconds").count()
+    click(page, "Clear match")
+    see(page, ".match-info")
+    assert not out
+
+
+def test_request_file_round_trip_and_multiple_candidates(pages):
+    p1, p2 = pages(), pages()
+    outbound = [local(p1), local(p2)]
+    p1.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    see(p1, ".trimmer")
+    p1.get_by_label("Start of five-second moment").fill("0.2")
+    expect(p1.locator(".timecode")).to_contain_text("00:00.20")
+    with p1.expect_download() as grab:
+        click(p1, "Save .angle request")
+    data = grab.value.path().read_bytes()
+    assert len(data) == 7144 and data[:8] == b"OAF1\xdf\x00 \x00"
+    p2.locator("#request-picker").set_input_files(
+        {"name": "moment.angle", "mimeType": "application/octet-stream", "buffer": data}
+    )
+    expect(button(p2, "Check my videos")).to_be_visible()
+    p2.locator("#candidate-picker").set_input_files([DEMO / "miss.mp4", DEMO / "court_b.mp4"])
+    expect(p2.locator(".found")).to_contain_text("00:07.54")
+    p2.locator("summary").click()
+    expect(p2.locator("dd").first).to_have_text("2")
+    assert outbound == [[], []]
+
+
+def test_cross_language_packet_and_export_boundaries(pages):
+    p = pages()
+    outbound = local(p)
+    p.locator("#request-picker").set_input_files(ROOT / "engine/vectors/seed.angle")
+    expect(button(p, "Check my videos")).to_be_visible()
+    p.locator("#candidate-picker").set_input_files(FIXTURE)
+    expect(p.locator(".found")).to_contain_text("00:02.40")
+    click(p, "Export five seconds")
+    expect(p.locator("h1")).to_have_text("Review the exact clip", timeout=20000)
+    decode(save(p), green=True)
+    assert not outbound
+
+
+def test_unreadable_inputs_and_local_recovery(pages):
+    p = pages(320, 680, motion="reduce")
+    local(p)
+    p.locator("#request-picker").set_input_files(
+        {"name": "bad.angle", "mimeType": "application/octet-stream", "buffer": b"bad"}
+    )
+    expect(p.get_by_role("alert")).to_contain_text("7,144")
+    snap(p, "bad-packet")
+    click(p, "Dismiss error")
+    p.locator("#source-picker").set_input_files(
+        {"name": "bad.mp4", "mimeType": "video/mp4", "buffer": b"invalid video"}
+    )
+    expect(p.get_by_role("alert")).to_contain_text("cannot open")
+    click(p, "Dismiss error")
+    p.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    see(p, ".trimmer")
+    p.locator("#local-picker").set_input_files([DEMO / "court_b.mp4", DEMO / "court_b.mp4"])
+    see(p, ".choices")
+    assert p.locator(".choices button").count() == 2
+    p.locator(".choices button").first.click()
+    see(p, ".match-info")
+    assert p.locator("video").first.evaluate("v=>v.paused")
+
+
+@pytest.mark.parametrize("width", [320, 390, 768, 820, 1280])
+def test_responsive_keyboard_and_dialog(pages, width):
+    p = pages(width, 820)
+    local(p)
+    snap(p, "home-" + str(width))
+    p.keyboard.press("Tab")
+    expect(button(p, "Other Angle home")).to_be_focused()
+    p.keyboard.press("Tab")
+    expect(button(p, "How it works")).to_be_focused()
+    p.keyboard.press("Enter")
+    expect(p.get_by_role("dialog")).to_be_visible()
+    p.keyboard.press("Escape")
+    expect(p.get_by_role("dialog")).to_have_count(0)
+    p.keyboard.press("Tab")
+    expect(button(p, "Try the demo")).to_be_focused()
+    p.keyboard.press("Enter")
+    see(p, ".match-info")
+    snap(p, "result-" + str(width))

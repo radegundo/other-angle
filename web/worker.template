@@ -1,0 +1,21 @@
+/* Only the published application shell is eligible. No room traffic or selected files. */
+const version = "__CACHE_VERSION__";
+const entries = __ASSETS__;
+const allow = new Set(entries);
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(version).then(cache => cache.addAll(entries)));
+});
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith("other-angle-shell-") && k !== version).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      url.search || request.headers.has("Authorization") || request.headers.has("Range") || !allow.has(url.pathname)) return;
+  event.respondWith(caches.open(version).then(async cache => (await cache.match(url.pathname)) || fetch(request)));
+});

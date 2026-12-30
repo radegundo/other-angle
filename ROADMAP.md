@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**10 of 18 build tasks verified** · 2026-12-30T15:59:07Z · [Interactive Gantt](planning/roadmap.html)
+**16 of 18 build tasks verified** · 2026-12-30T16:14:47Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -88,53 +88,61 @@ Depends on A2.
 
 Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware.
 
-### W1 · Local search and replay · working
+### W1 · Local search and replay · done
 
 Choose recordings, find a match across multiple candidates, handle ties and no result, compare angles and exchange request files locally.
 
 Depends on M1.
 
-Preparing two original MP4 recordings with independent camera geometry, synthetic audio and a known 7.34 s offset.
+Opened the compiled app offline. Saved and reimported a .angle request across tabs. Two candidates returned the right 7.54 s offset for a 0.20 s crop. Repeated, absent and invalid cases passed.
 
-### W2 · Invite and approval · working
+### W2 · Invite and approval · done
 
 Share a guest link or QR. A second client reads only the sound request. No source footage is uploaded before approval.
 
 Depends on W1, B1.
 
-The browser client validates invitation fragments, handles room revisions and contacts only its own server. Building the join, consent and withdrawal screens.
+A guest opened the private link and reviewed the export. An independent server-side capture received no media before explicit approval. The requester could share by link or QR and withdraw.
 
-### W3 · Export and recovery · working
+### W3 · Export and recovery · done
 
 Re-encode the requested window on the responder device. Preview, approve, resume from the confirmed byte and sync the delivered angle.
 
 Depends on W2, B2.
 
-A real browser export encoded 150 frames in 5.000 seconds. All selected frames passed the color-boundary check with no source audio or location metadata. Connecting verified downloads and resume.
+Five browser recovery checks passed, including a lost response after 131,072 bytes. Reload reused the approval key, resumed at the next byte and cleared the cached export after verification.
 
-### T1 · Two-client walkthrough · queued
+### T1 · Two-client walkthrough · done
 
 Run independent client contexts against the real service. Validate the selected range, media preview, private uploads and playback.
 
 Depends on W3, B3.
 
-### T2 · Reliability and privacy · queued
+Two independent browser profiles exchanged the demo on SQLite. The approved preview, received blocks and reopened file matched byte for byte. Closing the room removed access from both tabs.
+
+### T2 · Reliability and privacy · done
 
 Exercise a lost response, repeat completion, revocation, stale invites, ambiguous sound and a clean restart. Check clip boundaries.
 
 Depends on T1.
 
-### T3 · Layout and usability · queued
+Passed interrupted-retry and discard paths, revised an open review, rejected the wrong original after reload, and confirmed the offline cache holds no private routes. The color-boundary test verified all 150 frames.
+
+### T3 · Layout and usability · done
 
 Verify narrow and desktop screens, keyboard navigation, loading and error states. Supply a self-contained practice case.
 
 Depends on W3.
 
-### R1 · Reproducible launch · queued
+Test count clarified. Nine offline cases passed, including five viewport and keyboard runs at 320, 390, 768, 820 and 1,280 px. A separate automated accessibility check covered six screens.
+
+### R1 · Reproducible launch · working
 
 Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention.
 
 Depends on M2, B3, W3.
+
+Preparing local launch, configuration, deployment examples and an interview guide with reproducible tests.
 
 ### R2 · Private release bundle · queued
 
