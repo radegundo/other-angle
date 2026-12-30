@@ -46,6 +46,19 @@ def drop_once(page, method):
     )
 
 
+def capture_motion(page, name, frames):
+    """Sample the two real browser windows for the optional walkthrough edit."""
+    if os.getenv("OA_FILM_FRAMES") != "1":
+        return
+    assert os.getenv("OA_SCREENSHOTS")
+    for frame in frames:
+        # Round up to the nearest millisecond so a seek always reaches this frame.
+        at = ((frame * 1000 + 29) // 30) / 1000
+        positions = scrub(page, at)
+        assert positions and all(abs(t - at) < 0.005 for t in positions)
+        snap(page, f"{name}-{frame:03d}")
+
+
 def test_lost_patch_ack_across_reload(pages, site):
     owner, guest = pages(1440, 810), pages(390, 844)
     offsets = []
@@ -74,6 +87,7 @@ def test_lost_patch_ack_across_reload(pages, site):
     expect(button(guest, "Approve and send")).to_be_enabled(timeout=25000)
     scrub(guest)
     snap(guest, "walk-review")
+    capture_motion(guest, "review", range(30, 130))
     preview = video_hash(guest)
     drop_once(guest, "PATCH")
     click(guest, "Approve and send")
@@ -98,9 +112,12 @@ def test_lost_patch_ack_across_reload(pages, site):
     check_practice_view(owner)
     expect(owner.locator(".view-b .cam-label")).to_contain_text("Shared clip")
     snap(owner, "walk-replay")
+    capture_motion(owner, "replay", range(70))
+    scrub(owner)
     click(owner, "Camera B")
     assert abs(owner.locator("video").last.evaluate("v=>v.currentTime") - 2.34) < 0.005
     snap(owner, "walk-wide")
+    capture_motion(owner, "replay", range(70, 90))
     snap(guest, "walk-delivered")
     if folder := os.getenv("OA_SCREENSHOTS"):
         # Save only the verified NASA sample export, sizes and offsets for the local film.
