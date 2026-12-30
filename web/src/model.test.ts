@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { audioPadding, levels, peaks, rank, time, type Recording } from './model'
+import {
+  currentFrame,
+  frameStops,
+  audioPadding,
+  levels,
+  peaks,
+  rank,
+  time,
+  type Recording,
+} from './model'
 
 const video = {
   levels: [],
@@ -65,5 +74,26 @@ describe('mapping samples onto the video clock', () => {
   it('ignores negative AAC priming and longer decoded tracks', () => {
     expect(audioPadding(-0.021, 14, 14)).toBe(0)
     expect(audioPadding(0.05, 14.05, 14.06)).toBe(0)
+  })
+})
+
+describe('picture transport', () => {
+  it('jogs over presentation timestamps, including a partial first frame and nonuniform intervals', () => {
+    const input = [0, 0.04, 0.08, 0.101, 0.101, 0.15, 0.31, 0.35, 0.47]
+    const stops = frameStops(input, 0.05, 0.3)
+    expect(stops.map((t) => Math.round(t * 1000))).toEqual([0, 30, 51, 100, 260])
+    expect([0, 0.029, 0.03, 0.09, 0.1, 0.259, 0.27, 0.3].map((p) => currentFrame(stops, p))).toEqual([
+      0, 0, 1, 2, 3, 3, 4, 4,
+    ])
+  })
+  it('keeps the first and last frame inside a five second clip', () => {
+    const stops = frameStops(
+      Array.from({ length: 450 }, (_, i) => i / 30),
+      0,
+      5,
+    )
+    expect(stops).toHaveLength(150)
+    expect(currentFrame(stops, 70 / 30)).toBe(70)
+    expect(currentFrame(stops, 5)).toBe(149)
   })
 })

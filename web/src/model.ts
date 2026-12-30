@@ -14,7 +14,7 @@ export type Outcome = {
   checked: number
   skipped: string[]
 }
-export type Clip = { file: Blob; start: number; name: string }
+export type Clip = { file: Blob; start: number; name: string; pcm?: Audio; poster?: string }
 export type Tick = (label: string, progress?: number) => void
 
 // Some decoders already pad positive timestamps. A negative AAC priming packet
@@ -88,4 +88,27 @@ export function saveFile(blob: Blob, name: string) {
 }
 export function readyToEncode() {
   return isSecureContext && typeof VideoDecoder !== 'undefined' && typeof VideoEncoder !== 'undefined'
+}
+
+// Use presentation timestamps rather than a nominal frame rate. A trimmed window can
+// begin inside a frame. Its partial first frame is reachable at position zero.
+export function frameStops(pts: readonly number[], start: number, duration: number) {
+  const relative = [0]
+  for (const t of pts) {
+    const value = t - start
+    if (value >= duration - 1e-6) break
+    if (value > relative[relative.length - 1] + 1e-6) relative.push(value)
+  }
+  return relative
+}
+
+export function currentFrame(stops: readonly number[], position: number) {
+  let lo = 0,
+    hi = stops.length
+  while (lo + 1 < hi) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (stops[mid] <= position + 1e-6) lo = mid
+    else hi = mid
+  }
+  return lo
 }
