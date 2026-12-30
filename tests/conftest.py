@@ -1,10 +1,12 @@
 import os
 import secrets
+import shutil
 from pathlib import Path
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from playwright.sync_api import sync_playwright
 from psycopg import sql
 
 from api.main import Settings, create_app
@@ -53,3 +55,13 @@ def clock():
 def client(config, clock):
     with TestClient(create_app(config, clock)) as c:
         yield c
+
+
+@pytest.fixture(scope="session")
+def chromium():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
+        try:
+            yield browser
+        finally:
+            browser.close()

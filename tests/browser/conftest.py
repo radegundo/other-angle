@@ -1,7 +1,5 @@
 """Private, ephemeral loopback server and real browser contexts."""
 
-import os
-import shutil
 import socket
 import threading
 import time
@@ -9,7 +7,6 @@ from pathlib import Path
 
 import pytest
 import uvicorn
-from playwright.sync_api import sync_playwright
 
 from api.main import create_app
 
@@ -17,18 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="session")
-def browser():
+def browser(chromium):
     if (
         not (ROOT / "web/dist/index.html").is_file()
         or not (ROOT / "artifacts/OtherAngle-offline.html").is_file()
     ):
         pytest.fail("Build the browser client first with python tools/build_web.py")
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
-        try:
-            yield browser
-        finally:
-            browser.close()
+    return chromium
 
 
 class Site(str):
