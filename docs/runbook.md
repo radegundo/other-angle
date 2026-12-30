@@ -71,7 +71,13 @@ docker compose ps
 docker compose down
 ```
 
-The local release check parsed the configuration and tested direct PostgreSQL and HTTPS. The Docker daemon was inaccessible on the build host, so container start and volume permissions still need a Docker host. See [Compose dependency health](https://docs.docker.com/compose/how-tos/startup-order/) and [uv in Docker](https://docs.astral.sh/uv/guides/integration/docker/).
+To test recovery on a local Docker Engine, leave loopback port 8765 free and run the [isolated Compose check](../tools/compose_check.py) from the project root. It creates a randomly named project and its own database password. It replaces both containers after a write and again after delivery, keeping the volumes each time. It checks the recovered offset, guest access, delivery ID and file bytes, then removes its own test containers, image and volumes.
+
+```sh
+uv run --frozen python -m tools.compose_check
+```
+
+The local check passed on rootless Docker with PostgreSQL 17.12. This exercise uses the published loopback HTTP port. The separate HTTPS exercise uses a temporary certificate. See [Compose dependency health](https://docs.docker.com/compose/how-tos/startup-order/) and [uv in Docker](https://docs.astral.sh/uv/guides/integration/docker/).
 
 ## Repeat the checks
 
