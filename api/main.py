@@ -15,7 +15,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from . import rooms
+from . import rooms, uploads
 from .config import Settings
 from .database import Database
 from .schema import SEGMENT
@@ -28,6 +28,7 @@ class Boundaries:
 
     def __init__(self, app: ASGIApp):
         self.app = app
+        self.downloads = asyncio.Semaphore(3)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
         if scope["type"] != "http":
@@ -85,6 +86,10 @@ class Boundaries:
                 return {"type": "http.request", "body": bytes(data), "more_body": False}
 
             return await self.app(scope, limited, wrapped)
+        if api and scope["path"].endswith("/delivery"):
+            # Cap simultaneous in-memory responses, including slow recipients.
+            async with self.downloads:
+                return await self.app(scope, receive, wrapped)
         return await self.app(scope, receive, wrapped)
 
 
@@ -153,6 +158,7 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
         return {"status": "ok", "protocol": 1}
 
     app.include_router(rooms.router)
+    app.include_router(uploads.router)
     if config.web_dir.is_dir():
         app.mount("/", StaticFiles(directory=config.web_dir, html=True), name="web")
     return app

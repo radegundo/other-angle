@@ -106,5 +106,35 @@
     "at": "2026-12-30T15:46:02Z",
     "state": "working",
     "detail": "Implementing atomic offset checks, issued approval keys, silent media validation and authenticated byte ranges."
+  },
+  {
+    "id": "B2",
+    "at": "2026-12-30T15:49:23Z",
+    "state": "done",
+    "detail": "20 transfer checks passed across both databases, including wrong hashes, silent MP4 and WebM, crossing a 1 MiB block, competing writes, replayed completion and withdrawal during inspection."
+  },
+  {
+    "id": "B3",
+    "at": "2026-12-30T15:49:23Z",
+    "state": "working",
+    "detail": "Verifying additional restart, capacity, contention and cleanup behavior together on both stores."
+  },
+  {
+    "id": "A2",
+    "at": "2026-12-30T15:49:23Z",
+    "state": "done",
+    "detail": "The native app can create or join rooms, search the packaged recordings, preview an encoded silent clip and handle offset recovery. JVM and activity tests passed. Hardware playback remains open."
+  },
+  {
+    "id": "A3",
+    "at": "2026-12-30T15:49:23Z",
+    "state": "working",
+    "detail": "Signed development and instrumentation APKs built. Checking the Kotlin HTTP client against the live FastAPI process before sealing the package."
+  },
+  {
+    "id": "B3",
+    "at": "2026-12-30T15:50:24Z",
+    "state": "done",
+    "detail": "62 API cases passed under SQLite and PostgreSQL 17 combined. Concurrency checks cover simultaneous edits and approvals, five finalizers, rollback after an injected database error, reservations and timed deletion."
   }
 ]

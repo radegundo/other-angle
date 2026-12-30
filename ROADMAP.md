@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**6 of 18 build tasks verified** · 2026-12-30T15:46:02Z · [Interactive Gantt](planning/roadmap.html)
+**9 of 18 build tasks verified** · 2026-12-30T15:50:24Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -48,19 +48,21 @@ Depends on P2.
 
 30 room checks across SQLite and PostgreSQL 17 passed. Tests cover token scope, private responses, revision conflicts, expiry, creation quotas, restart and five simultaneous create retries.
 
-### B2 · Resumable clip delivery · working
+### B2 · Resumable clip delivery · done
 
 Bind approval to the excerpt and revision. Accept offset-checked chunks and finalize once, even after a retry.
 
 Depends on B1.
 
-Implementing atomic offset checks, issued approval keys, silent media validation and authenticated byte ranges.
+20 transfer checks passed across both databases, including wrong hashes, silent MP4 and WebM, crossing a 1 MiB block, competing writes, replayed completion and withdrawal during inspection.
 
-### B3 · Database and failure tests · queued
+### B3 · Database and failure tests · done
 
 Exercise PostgreSQL and SQLite, competing writes, invalid inputs, authorization, restarts, expiry and cancellation.
 
 Depends on B2.
+
+62 API cases passed under SQLite and PostgreSQL 17 combined. Concurrency checks cover simultaneous edits and approvals, five finalizers, rollback after an injected database error, reservations and timed deletion.
 
 ### A1 · Native match and picker · done
 
@@ -70,19 +72,21 @@ Depends on P2.
 
 The Kotlin JVM tests reproduce the reference packet and 2,400 ms offset. They also cover repeated peaks, cross-file ties, silence and malformed requests. On-device preview remains a field check.
 
-### A2 · Approval and transfer · working
+### A2 · Approval and transfer · done
 
 Create or join a room, preview a real export before consent, resume interrupted delivery and play the returned excerpt.
 
 Depends on A1.
 
-The native client now exchanges expiring requests, previews the silent export before approval, and can recover a transfer. Verifying the UI and built-in court demo.
+The native app can create or join rooms, search the packaged recordings, preview an encoded silent clip and handle offset recovery. JVM and activity tests passed. Hardware playback remains open.
 
-### A3 · Build and verify APK · queued
+### A3 · Build and verify APK · working
 
 Produce an installable signed development APK, verify its manifest and signature, and record JVM checks. Track device testing separately.
 
 Depends on A2.
+
+Signed development and instrumentation APKs built. Checking the Kotlin HTTP client against the live FastAPI process before sealing the package.
 
 ### W1 · Local search and replay · working
 
