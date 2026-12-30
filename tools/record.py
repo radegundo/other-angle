@@ -10,6 +10,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import av
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -57,6 +58,14 @@ def transport(file, store):
     return {k: raw[k] for k in ("concurrent_clients", *fields, "finalization_attempts_minimum")}
 
 
+def soundtrack(path):
+    with av.open(str(path)) as media:
+        assert len(media.streams.audio) == 1
+        sampler = av.AudioResampler(format="fltp", layout="mono", rate=48000)
+        waves = [y.to_ndarray().ravel() for x in media.decode(audio=0) for y in sampler.resample(x)]
+        return np.concatenate(waves)
+
+
 def film(path):
     with av.open(str(path)) as media:
         video = media.streams.video[0]
@@ -65,13 +74,29 @@ def film(path):
         assert (video.width, video.height) == (1920, 1080)
         assert video.duration * video.time_base == audio.duration * audio.time_base == 32
         assert sum(1 for _ in media.decode(video=0)) == 960
-        return {"seconds": 32, "frames": 960, "video": "1920x1080 H.264", "audio": "original AAC score"}
+
+    # Compare both launch passages after resampling. Leave a margin for the
+    # editing fades and AAC block boundaries. Review and delivery stay silent.
+    program = soundtrack(path)
+    source = soundtrack(ROOT / "web/public/demo/launch_a.mp4")
+    hz = 48000
+    for at in (0, 24 * hz):
+        assert np.corrcoef(source[hz // 4 : 4 * hz], program[at + hz // 4 : at + 4 * hz])[0, 1] > 0.97
+    assert np.abs(program[6 * hz : 23 * hz]).max() < 0.0001
+    assert np.abs(program[30 * hz : 31 * hz]).max() < 0.0001
+    return {
+        "seconds": 32,
+        "frames": 960,
+        "video": "1920x1080 H.264",
+        "audio": "Pad 933 launch audio at opening and replay, AAC",
+    }
 
 
 def evidence(folder, android):
     tests = passed([folder / "all-private.xml"])
     assert {
         "test_local",
+        "test_editor",
         "test_exchange",
         "test_recovery",
         "test_roadmap",
