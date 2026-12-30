@@ -2,7 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Other Angle · Delivery roadmap</title>
 <style>
-#oa-plan{color-scheme:light dark;--ink:var(--foreground,light-dark(#192136,#f5f4fa));--soft:var(--muted-foreground,light-dark(#5c6373,#bbbdd0));--line:var(--border,light-dark(#dce0e7,#383a49));--panel:var(--secondary,light-dark(#f4f6fb,#202430));--done:var(--success,light-dark(#08785d,#62dcac));--working:var(--chart-1,light-dark(#6146cc,#b399ff));--waiting:var(--warning,light-dark(#a9520a,#f3b762));--queued:light-dark(#8993a8,#8893b3);color:var(--ink);font:14px/1.45 var(--font-sans,system-ui),sans-serif;font-variant-numeric:tabular-nums;max-width:1020px;margin:auto;container-type:inline-size}
+html,body{margin:0;padding:0;background:#ffffff;color:#172135;color-scheme:light}
+#oa-plan{--paper:#ffffff;--ink:#172135;--soft:#465471;--line:#d5dce9;--panel:#edf2fa;--done:#047054;--working:#5636c5;--waiting:#994305;--queued:#657593;--selected:#efebff;background:var(--paper);color:var(--ink);color-scheme:light;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;max-width:1020px;margin:auto;padding:clamp(10px,2.4vw,16px);container-type:inline-size}
+@media (prefers-color-scheme:dark){
+ html,body{background:#121824;color:#f4f6ff;color-scheme:dark}
+ #oa-plan{--paper:#121824;--ink:#f4f6ff;--soft:#c5cee3;--line:#39455c;--panel:#202b40;--done:#5fe0b0;--working:#b7a3ff;--waiting:#ffc07c;--queued:#a6b6d2;--selected:#2e2850;color-scheme:dark}
+}
+#oa-plan :is(h1,h2,p,button,.name,.caption,strong){color:var(--ink);-webkit-text-fill-color:currentColor}
+#oa-plan :is(.legend,.axis,.group,.foot,small){color:var(--soft);-webkit-text-fill-color:currentColor}
+#oa-plan .tool,#oa-plan .task{background-color:var(--paper)}
 #oa-plan *{box-sizing:border-box}
 #oa-plan h1,#oa-plan h2,#oa-plan p{margin:0}
 #oa-plan h1{font-size:clamp(20px,4.4cqw,26px);font-weight:710;line-height:1.15;letter-spacing:-.7px}
@@ -13,7 +21,7 @@
 #oa-plan .meter{height:6px;background:var(--panel);overflow:hidden;border-radius:4px;margin:9px 0 8px}
 #oa-plan #progress{background:var(--done);height:100%}
 #oa-plan .toolbar{margin:16px 0 10px}
-#oa-plan button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;text-align:left;padding:0}
+#oa-plan button{font:inherit;cursor:pointer;background:var(--paper);color:var(--ink);border:0;text-align:left;padding:0}
 #oa-plan button:focus-visible{outline:2px solid var(--working);outline-offset:-2px}
 #oa-plan .tool{border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;font-weight:560}
 #oa-plan .tool[aria-pressed=true],#oa-plan .task:hover{background:var(--panel)}
@@ -28,13 +36,13 @@
 #oa-plan .scale span:last-child{transform:translateX(-100%)}
 #oa-plan .task{width:100%;border-bottom:1px solid var(--line)}
 #oa-plan .task.selected .name{font-weight:700}
-#oa-plan .task.selected{background:color-mix(in srgb,var(--working) 6%,transparent)}
+#oa-plan .task.selected{background:var(--selected)}
 #oa-plan .name{padding:9px 4px;display:flex;gap:7px;align-items:center;line-height:1.32;font-size:13px;font-weight:550;min-height:44px}
 #oa-plan .caption{flex:1}
 #oa-plan .name small{font-size:11px;white-space:nowrap}
 #oa-plan .track{position:relative;align-self:stretch;background:linear-gradient(to right,var(--line) 1px, transparent 1px) left center/20% 100%}
 #oa-plan .bar{position:absolute;height:14px;min-width:3px;top:50%;transform:translateY(-50%);background:var(--tone);border-radius:4px}
-#oa-plan .bar.queued{background:color-mix(in srgb,var(--tone) 40%,transparent)}
+#oa-plan .bar.queued{background:var(--tone)}
 #oa-plan .bar.waiting{background:repeating-linear-gradient(-50deg,var(--tone),var(--tone) 3px,transparent 3px,transparent 6px)}
 #oa-plan .track small{position:absolute;inset:0;display:grid;place-items:center}
 #oa-plan .detail{padding:13px 15px;margin-top:12px;border-radius:12px;background:var(--panel)}
@@ -45,10 +53,10 @@
 @container(max-width:515px){
  #oa-plan .timeline{--lhs:42%;gap:6px}
  #oa-plan .name{font-size:12px;gap:4px;padding:8px 2px;min-height:48px}
- #oa-plan .name small{font-size:10px}
+ #oa-plan .name small{font-size:11px}
  #oa-plan .caption{overflow-wrap:anywhere}
  #oa-plan .legend{font-size:11.5px;gap:5px 12px}
- #oa-plan .axis{font-size:10.5px}
+ #oa-plan .axis{font-size:11px}
  #oa-plan .row{gap:7px}
  #oa-plan .detail{padding:11px}
  #oa-plan .tool{padding:10px;font-size:12px}
@@ -102,7 +110,7 @@ function render(){
  const chart=by('chart');chart.replaceChildren();
  const max=actual?Math.max(5,Math.ceil(delta(data.updated)/5)*5):Math.max(...data.tasks.map(t=>t.to));
  const axis=el('div','timeline axis'),scale=el('div','scale');
- for(let i=0;i<6;i++){scale.append(el('span',i%2===1&&i!==5?'mid':'',max>180?(+(i*max/300).toFixed(1))+'h':Math.round(max*i/5)+'m'));scale.lastElementChild.style.left=(i*20)+'%'}
+ for(let i=0;i<6;i++){scale.append(el('span',[1,2,4].includes(i)?'mid':'',max>180?(+(i*max/300).toFixed(1))+'h':Math.round(max*i/5)+'m'));scale.lastElementChild.style.left=(i*20)+'%'}
  axis.append(el('span','',actual?'Elapsed time':'Planned hours'),scale);chart.append(axis);
  function bar(list,summary){
   const rep=list.find(t=>t.state==='working')||list.find(t=>t.state==='waiting')||list.find(t=>t.state!=='done')||list.at(-1);

@@ -64,5 +64,17 @@
     "at": "2026-12-30T15:37:00Z",
     "state": "working",
     "detail": "Repeat the fixed TAU Mobile cross-device study using the production Rust scorer and same-clip alternatives."
+  },
+  {
+    "id": "M2",
+    "at": "2026-12-30T15:39:32Z",
+    "state": "done",
+    "detail": "Rust benchmark on 100 TAU Mobile pairs. 87 correct suggestions, 13 withheld, zero incorrect suggestions, zero accepted when the true recording was removed. Median accepted error 11.293 ms. See docs/benchmark.md."
+  },
+  {
+    "id": "P1",
+    "at": "2026-12-30T15:39:32Z",
+    "state": "done",
+    "detail": "The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections."
   }
 ]

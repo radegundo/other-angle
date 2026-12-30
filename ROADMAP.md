@@ -2,44 +2,13 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**3 of 18 build tasks verified** · 2026-12-30T15:37:00Z · [Interactive Gantt](planning/roadmap.html)
+**4 of 18 build tasks verified** · 2026-12-30T15:39:32Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
-```mermaid
-gantt
-    title Other Angle · planned work in UTC
-    dateFormat YYYY-MM-DD HH:mm
-    axisFormat %H:%M
-    section Foundation
-    Roadmap and recovery :done, P1, 2026-12-30 15:25, 15m
-    Exchange contract :done, P2, 2026-12-30 15:25, 15m
-    section Search
-    Rust audio engine :done, M1, 2026-12-30 15:40, 40m
-    Real recording benchmark :active, M2, 2026-12-30 16:20, 30m
-    section Backend
-    Rooms and permissions :active, B1, 2026-12-30 15:50, 55m
-    Resumable clip delivery :B2, 2026-12-30 16:45, 40m
-    Database and failure tests :B3, 2026-12-30 17:25, 45m
-    section Android
-    Native match and picker :active, A1, 2026-12-30 15:35, 85m
-    Approval and transfer :A2, 2026-12-30 17:00, 115m
-    Build and verify APK :A3, 2026-12-30 18:55, 50m
-    section Web
-    Local search and replay :W1, 2026-12-30 16:55, 80m
-    Invite and approval :W2, 2026-12-30 18:15, 40m
-    Export and recovery :W3, 2026-12-30 18:55, 60m
-    section Integration
-    Two-client walkthrough :T1, 2026-12-30 19:55, 35m
-    Reliability and privacy :T2, 2026-12-30 20:30, 40m
-    Layout and usability :T3, 2026-12-30 20:15, 50m
-    section Release
-    Reproducible launch :R1, 2026-12-30 21:00, 45m
-    Private release bundle :R2, 2026-12-30 21:45, 40m
-    section Field checks
-    Two physical phones :crit, F1, 2026-12-30 22:25, 60m
-    Creator field study :crit, F2, 2026-12-30 23:25, 120m
-```
+![Gantt with the estimated schedule, current status and verification counts](planning/schedule.svg)
+
+[Download the Mermaid source](planning/schedule.mmd)
 
 ## Acceptance and evidence
 
@@ -47,7 +16,7 @@ gantt
 
 Persist a Gantt baseline, dependencies, status history and restart instructions. Regenerate the same views from saved records.
 
-The JSON event history regenerates the interactive Gantt and Markdown roadmap. Desktop and mobile checks covered 56 selections each.
+The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections.
 
 ### P2 · Exchange contract · done
 
@@ -63,13 +32,13 @@ Depends on P2.
 
 Four Rust tests and a WebAssembly check passed. Both builds match the 7,144-byte reference exactly and locate 2.40 s. They handle quiet audio and repeated peaks.
 
-### M2 · Real recording benchmark · working
+### M2 · Real recording benchmark · done
 
 Re-evaluate the 100 selected cross-device pairs and withheld-match cases. Publish reproducible aggregate results and limitations.
 
 Depends on M1.
 
-Repeat the fixed TAU Mobile cross-device study using the production Rust scorer and same-clip alternatives.
+Rust benchmark on 100 TAU Mobile pairs. 87 correct suggestions, 13 withheld, zero incorrect suggestions, zero accepted when the true recording was removed. Median accepted error 11.293 ms. See docs/benchmark.md.
 
 ### B1 · Rooms and permissions · working
 
