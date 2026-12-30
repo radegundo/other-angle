@@ -4,6 +4,8 @@ Find the five seconds a second camera caught when your view was blocked. Other A
 
 ![Two camera views of the Artemis I launch above a shared playhead, with the detected offset of 7.34 seconds in the inspector](docs/preview.webp)
 
+[Editor and mobile views](docs/editor.md) · [Architecture](docs/architecture.md) · [Verified results](docs/verification.md)
+
 ## See it work
 
 From a checkout, run the launcher with Bash, [uv](https://docs.astral.sh/uv/), Node 24 and npm. The first run installs locked dependencies, builds the browser app and starts a local SQLite relay. The repository includes both sample videos and the compiled WebAssembly matcher.
@@ -40,7 +42,7 @@ Treat links and sound descriptions as sensitive. The server can read the descrip
 
 After the initial 100 queries, the Rust matcher was tested on **223 additional locations** with the acceptance thresholds fixed in advance. It ranked the correct recording first 220 times, suggested 199 correct matches and withheld 24. All 199 suggestions were within 50 ms of the known start, with **10.8 ms median absolute error**. When the paired recording was removed, no search produced a false suggestion. These are batch tests of paired microphones from one research collection. Camera latency, real event conditions and the time people save require separate measurements.
 
-[Problem and prior work](docs/problem.md) · [Experiment and limits](docs/benchmark.md) · [Kotlin and browser exchange](docs/verification.md#browser-and-kotlin-interoperability) · [Verification record](docs/verification.md) · [Device and creator test plan](docs/field-checks.md)
+[Problem and prior work](docs/problem.md) · [Experiment and limits](docs/benchmark.md) · [Kotlin and browser exchange](docs/verification.md#browser-and-kotlin-interoperability) · [Device and creator test plan](docs/field-checks.md)
 
 ## Read the code
 
@@ -51,7 +53,7 @@ After the initial 100 queries, the Rust matcher was tested on **223 additional l
 | Invitations and consent | [Role and revision checks](api/rooms.py) · [Web client](web/src/useStudio.ts) |
 | Recovery after interruption | [Offset protocol](api/uploads.py) · [Database constraints](api/database.py) · [Browser recovery test](tests/browser/test_recovery.py) |
 
-[Architecture](docs/architecture.md) · [Protocol](docs/protocol.md) · [Launch and tests](docs/runbook.md) · [Interview guide](docs/interview.md) · [Third-party notices](docs/third-party.md)
+[Protocol](docs/protocol.md) · [Launch and tests](docs/runbook.md) · [Interview guide](docs/interview.md) · [Third-party notices](docs/third-party.md)
 
 ## Continue work
 
