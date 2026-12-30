@@ -111,6 +111,21 @@ def film(path):
     }
 
 
+def browser_experiment(folder):
+    report = DOCS / "browser-audio.json"
+    data = json.loads(report.read_text())
+    assert data == json.loads((folder / "encoded-browser.json").read_text())
+    holdout = json.loads((DOCS / "holdout.json").read_text())
+    assert data["source"] == holdout["source"] and data["trials"] == holdout["pairs"]
+    assert data["candidates_per_search"] == 8 and data["pool_seed"] == 30122028
+    searches = data["trials"] - data["request_refused"]
+    assert data["searches_per_condition"] == searches
+    assert sum(data["present"].values()) == sum(data["missing"].values()) == searches
+    assert 0 <= data["correct_suggestions_within_50_ms"] <= data["correct_suggestions_within_100_ms"]
+    assert data["correct_suggestions_within_100_ms"] <= data["present"]["correct_suggestions"]
+    return digest(report)
+
+
 def evidence(folder, android):
     tests = passed([folder / "all-private.xml"])
     assert {
@@ -119,6 +134,7 @@ def evidence(folder, android):
         "test_exchange",
         "test_recovery",
         "test_roadmap",
+        "test_build",
         "test_accessibility",
         "test_rooms",
         "test_uploads",
@@ -174,6 +190,7 @@ def evidence(folder, android):
         "artifact_sha256": {f: digest(artifacts / f) for f in files},
         "benchmark_file_sha256": digest(DOCS / "benchmark.json"),
         "holdout_file_sha256": digest(DOCS / "holdout.json"),
+        "browser_audio_file_sha256": browser_experiment(folder),
         "unverified": [
             "physical Android media and lifecycle",
             "creator comparisons",
