@@ -49,7 +49,7 @@ def unpack_demo(folder):
     apk = ROOT / "android/app/build/outputs/apk/debug/app-debug.apk"
     with ZipFile(apk) as build:
         for which in ("a", "b"):
-            name = "court_" + which + ".mp4"
+            name = "launch_" + which + ".mp4"
             assert build.read("res/raw/" + name) == (DEMO / name).read_bytes()
             # A host decoder supplies PCM to the unmodified Kotlin matcher.
             sp.run(

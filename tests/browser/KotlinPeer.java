@@ -40,7 +40,7 @@ public final class KotlinPeer {
         var result = matcher.decide(packet, hits);
         int start = result.getOptions().get(0).getStartMs();
         require(result.getVerdict() == AudioMatch.Verdict.FOUND && start == 7340);
-        // FFmpeg generated this synthetic, silent 5 s fixture. Hardware Media3 is tested separately.
+        // FFmpeg cut this silent 5 s launch fixture. Hardware Media3 is tested separately.
         var fixture = new File("approved.mp4");
         var approved = new Transfer(fixture, start, request.getSecond(),
                 RoomApi.Companion.digest(fixture), RoomApi.Companion.key());

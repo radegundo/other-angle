@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import av
+import numpy as np
 from playwright.sync_api import expect
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +33,13 @@ def snap(page, name):
         out = Path(root)
         out.mkdir(parents=True, exist_ok=True)
         page.evaluate("document.fonts.ready")
+        if page.locator(".home .project-panel").count():
+            see(page, ".home .viewer")
+        if page.locator(".filmstrip").count():
+            page.wait_for_function(
+                """()=>[...document.querySelectorAll('canvas.filmstrip')].every(e=>e.dataset.ready==='true')&&[...document.querySelectorAll('video')].every(v=>v.readyState>=2&&!v.seeking)""",
+                timeout=15000,
+            )
         page.screenshot(
             path=out / (name + ".png"),
             full_page=True,
@@ -45,7 +53,7 @@ def snap(page, name):
 
 
 def play_demo(page):
-    click(page, "Try the demo")
+    click(page, "Match by sound")
     see(page, ".match-info")
     expect(page.locator(".found")).to_contain_text("00:07.34")
 
@@ -129,19 +137,31 @@ def scrub(page, t=2.34):
     return page.locator("video").evaluate_all("vs=>vs.map(v=>v.currentTime)")
 
 
+def reference_frame(filename, t):
+    # Compare downsampled picture content, independently decoded from the original MP4.
+    with av.open(str(DEMO / filename)) as container:
+        vid = container.streams.video[0]
+        container.seek(int(t / vid.time_base), stream=vid)
+        for frame in container.decode(vid):
+            if frame.time >= t - 0.025:
+                return frame.reformat(width=48, height=27, format="rgb24").to_ndarray().astype(float)
+    raise AssertionError("Missing sample frame")
+
+
 def check_practice_view(page):
-    # At t=2.34 the pole obscures the ball from A. The ball is visible above the rim from B.
     positions = scrub(page)
     assert len(positions) == 2 and all(abs(n - 2.34) < 0.005 for n in positions), positions
-    counts = page.locator("video").evaluate_all("""vs=>vs.map(v=>{
+    samples = page.locator("video").evaluate_all("""vs=>vs.map(v=>{
         const c = document.createElement('canvas')
-        c.width=720;c.height=526
+        c.width=48;c.height=27
         const ctx=c.getContext('2d')
-        ctx.drawImage(v,0,0,c.width,c.height)
-        const pixels=ctx.getImageData(0,0,720,229).data
-        let n=0
-        for(let i=0;i<pixels.length;i+=4)
-          if(pixels[i]>150 && pixels[i]-pixels[i+1]>90 && pixels[i+2]<80) n++
-        return n
+        ctx.imageSmoothingQuality='high'
+        ctx.drawImage(v,0,0,48,27)
+        return Array.from(ctx.getImageData(0,0,48,27).data)
     })""")
-    assert counts[0] < 15 and counts[1] > 420, counts
+    received = np.asarray(samples, dtype=float).reshape(2, 27, 48, 4)[..., :3]
+    refs = [reference_frame("launch_a.mp4", 2.34), reference_frame("launch_b.mp4", 9.68)]
+    for i, frame in enumerate(received):
+        error = np.mean(np.abs(frame - refs[i]))
+        wrong = np.mean(np.abs(frame - refs[1 - i]))
+        assert error < 12 and error < wrong / 3, (i, error, wrong)

@@ -24,7 +24,7 @@ def browser(chromium):
 
 
 class Site(str):
-    """In-memory capture of synthetic PATCH bytes at the server. No token headers."""
+    """In-memory capture of sample PATCH bytes at the server. No token headers."""
 
     patches: list[bytes]
 

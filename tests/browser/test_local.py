@@ -31,7 +31,7 @@ def local(page):
     )
     page.context.set_offline(True)
     page.goto(PORTABLE.as_uri())
-    expect(page.get_by_role("heading", level=1)).to_contain_text("Find the shot")
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Artemis I")
     return external
 
 
@@ -68,7 +68,7 @@ def test_portable_and_practice_cases(pages):
 def test_request_file_round_trip_and_multiple_candidates(pages):
     p1, p2 = pages(), pages()
     outbound = [local(p1), local(p2)]
-    p1.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    p1.locator("#source-picker").set_input_files(DEMO / "launch_a.mp4")
     see(p1, ".trimmer")
     p1.get_by_label("Start of five-second moment").fill("0.2")
     expect(p1.locator(".timecode")).to_contain_text("00:00.20")
@@ -80,7 +80,7 @@ def test_request_file_round_trip_and_multiple_candidates(pages):
         {"name": "moment.angle", "mimeType": "application/octet-stream", "buffer": data}
     )
     expect(button(p2, "Check my videos")).to_be_visible()
-    p2.locator("#candidate-picker").set_input_files([DEMO / "miss.mp4", DEMO / "court_b.mp4"])
+    p2.locator("#candidate-picker").set_input_files([DEMO / "miss.mp4", DEMO / "launch_b.mp4"])
     expect(p2.locator(".found")).to_contain_text("00:07.54")
     p2.locator("summary").click()
     expect(p2.locator("dd").first).to_have_text("2")
@@ -114,9 +114,9 @@ def test_unreadable_inputs_and_local_recovery(pages):
     )
     expect(p.get_by_role("alert")).to_contain_text("cannot open")
     click(p, "Dismiss error")
-    p.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    p.locator("#source-picker").set_input_files(DEMO / "launch_a.mp4")
     see(p, ".trimmer")
-    p.locator("#local-picker").set_input_files([DEMO / "court_b.mp4", DEMO / "court_b.mp4"])
+    p.locator("#local-picker").set_input_files([DEMO / "launch_b.mp4", DEMO / "launch_b.mp4"])
     see(p, ".choices")
     assert p.locator(".choices button").count() == 2
     p.locator(".choices button").first.click()
@@ -124,7 +124,7 @@ def test_unreadable_inputs_and_local_recovery(pages):
     assert p.locator("video").first.evaluate("v=>v.paused")
 
 
-@pytest.mark.parametrize("width", [320, 390, 768, 820, 1280])
+@pytest.mark.parametrize("width", [320, 390, 768, 820, 1280, 1440])
 def test_responsive_keyboard_and_dialog(pages, width):
     p = pages(width, 820)
     local(p)
@@ -132,13 +132,22 @@ def test_responsive_keyboard_and_dialog(pages, width):
     p.keyboard.press("Tab")
     expect(button(p, "Other Angle home")).to_be_focused()
     p.keyboard.press("Tab")
+    expect(button(p, "Import video")).to_be_focused()
+    p.keyboard.press("Tab")
+    if width > 760:
+        expect(button(p, "Open .angle")).to_be_focused()
+        p.keyboard.press("Tab")
     expect(button(p, "How it works")).to_be_focused()
     p.keyboard.press("Enter")
     expect(p.get_by_role("dialog")).to_be_visible()
     p.keyboard.press("Escape")
     expect(p.get_by_role("dialog")).to_have_count(0)
-    p.keyboard.press("Tab")
-    expect(button(p, "Try the demo")).to_be_focused()
+    expect(button(p, "How it works")).to_be_focused()
+    for _ in range(20):
+        p.keyboard.press("Tab")
+        if button(p, "Match by sound").evaluate("e=>e===document.activeElement"):
+            break
+    expect(button(p, "Match by sound")).to_be_focused()
     p.keyboard.press("Enter")
     see(p, ".match-info")
     snap(p, "result-" + str(width))
@@ -148,7 +157,7 @@ def test_delayed_microphone_uses_video_timestamps(pages, tmp_path):
     # Rewrap one unmodified AAC stream 800 ms later in the same container.
     # This retains the exact audio samples and the encoder's priming packet.
     target = tmp_path / "late.mp4"
-    source = DEMO / "court_b.mp4"
+    source = DEMO / "launch_b.mp4"
     subprocess.run(
         [
             imageio_ffmpeg.get_ffmpeg_exe(),
@@ -172,7 +181,7 @@ def test_delayed_microphone_uses_video_timestamps(pages, tmp_path):
     )
     page = pages()
     outbound = local(page)
-    page.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    page.locator("#source-picker").set_input_files(DEMO / "launch_a.mp4")
     page.locator("#local-picker").set_input_files(target)
     expect(page.locator(".found")).to_contain_text("00:08.14")
     a, b = scrub(page)
@@ -181,6 +190,6 @@ def test_delayed_microphone_uses_video_timestamps(pages, tmp_path):
     click(page, "Home")
     page.locator("#source-picker").set_input_files(target)
     page.get_by_label("Start of five-second moment").fill("8.14")
-    page.locator("#local-picker").set_input_files(DEMO / "court_a.mp4")
+    page.locator("#local-picker").set_input_files(DEMO / "launch_a.mp4")
     expect(page.locator(".found")).to_contain_text("00:00.00")
     assert not outbound

@@ -92,11 +92,11 @@ def test_lost_patch_ack_across_reload(pages, site):
     snap(owner, "walk-replay")
     snap(guest, "walk-delivered")
     if folder := os.getenv("OA_SCREENSHOTS"):
-        # Save only the verified synthetic court fixture, sizes and offsets for the local film.
+        # Save only the verified NASA sample export, sizes and offsets for the local film.
         media = save(owner)
         assert decode(media) == preview
         data = {"size": len(media), "offsets": offsets, "sha256": preview}
-        (Path(folder) / "court-approved.bin").write_bytes(media)
+        (Path(folder) / "launch-approved.bin").write_bytes(media)
         (Path(folder) / "transfer.json").write_text(json.dumps(data))
     # Recovery file no longer exists after completion, including after reload.
     guest.reload()
@@ -157,14 +157,14 @@ def test_revised_request_invalidates_open_review(pages, site):
 def test_reconnect_after_owner_reload_and_reject_wrong_original(pages, site):
     owner, guest = pages(), pages()
     owner.goto(site)
-    owner.locator("#source-picker").set_input_files(DEMO / "court_a.mp4")
+    owner.locator("#source-picker").set_input_files(DEMO / "launch_a.mp4")
     click(owner, "Create invite")
     link = read_link(owner)
     owner.reload()
     reconnect = owner.locator("#reconnect-picker")
     reconnect.set_input_files(DEMO / "miss.mp4")
     expect(owner.get_by_role("alert")).to_contain_text("does not reproduce")
-    reconnect.set_input_files(DEMO / "court_a.mp4")
+    reconnect.set_input_files(DEMO / "launch_a.mp4")
     see(owner, ".caption-line")
     assert not owner.get_by_role("alert").count()
     join(guest, link)
@@ -192,7 +192,7 @@ def test_offline_app_cache_excludes_private_routes(pages, site):
         const c=await caches.open(key)
         return (await c.keys()).map(r=>new URL(r.url).pathname)
     }))).flat()""")
-    assert "/angle.wasm" in urls and "/demo/court_b.mp4" in urls
+    assert "/angle.wasm" in urls and "/demo/launch_b.mp4" in urls
     assert not any(path.startswith("/api") for path in urls)
     page.context.set_offline(True)
     page.reload()
