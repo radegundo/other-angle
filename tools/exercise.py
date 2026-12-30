@@ -1,0 +1,266 @@
+"""Run private end-to-end TLS delivery checks against a temporary local server only.
+
+The script accepts no network target. Use with_pg.py to supply a disposable PG cluster.
+Use --application DIR to check an extracted distribution, including its launcher and lockfile.
+"""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import secrets
+import signal
+import socket
+import ssl
+import subprocess as sp
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from pathlib import Path
+
+import httpx
+import imageio_ffmpeg
+
+ROOT = Path(__file__).resolve().parents[1]
+COUNT = 24
+PARALLEL = 6
+STEP = 65536
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def key():
+    return {"Idempotency-Key": secrets.token_urlsafe(24)}
+
+
+def token(data, role):
+    return {"Authorization": "Bearer " + data[role + "_token"]}
+
+
+def silent(root, out):
+    sp.run(
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-nostdin",
+            "-y",
+            "-ss",
+            "7.34",
+            "-i",
+            root / "web/public/demo/court_b.mp4",
+            "-t",
+            "5",
+            "-an",
+            "-map_metadata",
+            "-1",
+            "-threads",
+            "2",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            out,
+        ],
+        check=True,
+    )
+    data = out.read_bytes()
+    assert len(data) > STEP * 3
+    return data
+
+
+@contextmanager
+def temporary_service(root, base):
+    cert = base / "local-cert.pem"
+    key_file = base / "local-key.pem"
+    sp.run(
+        [
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-days",
+            "1",
+            "-subj",
+            "/CN=127.0.0.1",
+            "-addext",
+            "subjectAltName=IP:127.0.0.1",
+            "-out",
+            cert,
+            "-keyout",
+            key_file,
+        ],
+        check=True,
+        stderr=sp.DEVNULL,
+    )
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    ctx = ssl.create_default_context(cafile=str(cert))
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("OA_") and k not in ("VIRTUAL_ENV", "PYTHONPATH")
+    }
+    env["OA_DATA_DIR"] = str(base / "private")
+    env["UV_PROJECT_ENVIRONMENT"] = str(base / "runtime")
+    if pg := os.getenv("OA_TEST_PG"):
+        if not (
+            pg.startswith("postgresql://oa_test@/postgres?host=%2Ftmp%2Foa-test-")
+            and pg.endswith("&port=54792")
+        ):
+            raise SystemExit("Use the disposable cluster supplied by tools/with_pg.py.")
+        env["OA_DATABASE_URL"] = pg
+    log = base / "launch.log"
+    url = f"https://127.0.0.1:{port}"
+    with (
+        log.open("wb") as stream,
+        httpx.Client(base_url=url, verify=ctx, timeout=30, trust_env=False) as client,
+    ):
+        server = sp.Popen(
+            [root / "start", "--port", str(port), "--key", key_file, "--cert", cert],
+            cwd=root,
+            env=env,
+            stdout=stream,
+            stderr=stream,
+            start_new_session=True,
+        )
+        try:
+            until = time.monotonic() + 120
+            while time.monotonic() < until:
+                if server.poll() is not None:
+                    raise RuntimeError("The launch failed. " + log.read_text()[-650:])
+                try:
+                    if client.get("/api/health").json() == {"status": "ok", "protocol": 1}:
+                        break
+                except httpx.ConnectError:
+                    time.sleep(0.15)
+            else:
+                raise RuntimeError("Local HTTPS service did not start.")
+            assert "Other Angle" in client.get("/").raise_for_status().text
+            assert (
+                client.get("/angle.wasm").raise_for_status().content
+                == (root / "web/public/angle.wasm").read_bytes()
+            )
+            yield client
+        finally:
+            if server.poll() is None:
+                os.killpg(server.pid, signal.SIGTERM)
+                try:
+                    server.wait(15)
+                except sp.TimeoutExpired:
+                    os.killpg(server.pid, signal.SIGKILL)
+                    server.wait()
+    assert "Bearer " not in log.read_text() and "/api/rooms/" not in log.read_text()
+
+
+def round_trip(client, packet, clip, i):
+    header = key()
+    body = {"packet": base64.b64encode(packet).decode(), "ttl_minutes": 5}
+    response = client.post("/api/rooms", headers=header, json=body).raise_for_status()
+    created = response.json()
+    assert client.post("/api/rooms", headers=header, json=body).json() == created
+    path = "/api/rooms/" + created["id"]
+    guest, owner = token(created, "guest"), token(created, "owner")
+    assert client.get(path + "/request", headers=guest).content == packet
+    meta = {
+        "revision": 1,
+        "start_ms": 7340,
+        "duration_ms": 5000,
+        "size": len(clip),
+        "mime": "video/mp4",
+        "sha256": digest(clip),
+    }
+    approval = {**guest, **key()}
+    item = client.post(path + "/uploads", headers=approval, json=meta).raise_for_status().json()
+    route = path + "/uploads/" + item["upload_id"]
+    pos = 0
+    stop_at = (i % 3) * STEP
+    while pos < len(clip):
+        block = clip[pos : pos + STEP]
+
+        def send(offset, payload):
+            return client.patch(
+                route,
+                headers={
+                    **guest,
+                    "Content-Type": "application/offset+octet-stream",
+                    "Upload-Offset": str(offset),
+                },
+                content=payload,
+            )
+
+        answer = send(pos, block)
+        if pos == stop_at:
+            # Treat the PATCH response as lost. Reopen the approval and recover only from HEAD.
+            replay = client.post(path + "/uploads", headers=approval, json=meta).raise_for_status().json()
+            assert replay["upload_id"] == item["upload_id"]
+            ack = client.head(route, headers=guest).raise_for_status()
+            next_byte = int(ack.headers["Upload-Offset"])
+            # A stale duplicate is a separate negative probe. It must not move the cursor.
+            assert send(pos, block).status_code == 409
+        else:
+            next_byte = int(answer.raise_for_status().headers["Upload-Offset"])
+        assert pos + len(block) == next_byte
+        pos = next_byte
+
+    def finalize():
+        for _ in range(5):
+            r = client.post(route + "/complete", headers=guest)
+            if r.status_code != 503:
+                return r.raise_for_status().json()
+            time.sleep(0.25)
+        raise RuntimeError("Verifier did not complete")
+
+    first = finalize()
+    assert first["state"] == "ready" and finalize() == first
+    download = client.get(path + "/delivery", headers=owner).raise_for_status()
+    assert download.content == clip and download.headers["Content-Type"] == "video/mp4"
+    assert client.get(path + "/delivery", headers=guest).status_code == 403
+    assert client.delete(path, headers=guest).status_code == 204
+    assert client.get(path, headers=owner).status_code == 404
+    return first["delivery_id"]
+
+
+def run(root):
+    with tempfile.TemporaryDirectory(prefix="oa-exchange-") as tmp:
+        base = Path(tmp)
+        clip = silent(root, base / "silent.mp4")
+        packet = (root / "engine/vectors/seed.angle").read_bytes()
+        with temporary_service(root, base) as client, ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+            ids = list(pool.map(lambda i: round_trip(client, packet, clip, i), range(COUNT)))
+            assert len(ids) == len(set(ids)) == COUNT
+    return {
+        "transport": "HTTPS with an ephemeral loopback certificate verified by the client",
+        "store": "PostgreSQL" if os.getenv("OA_TEST_PG") else "SQLite",
+        "concurrent_clients": PARALLEL,
+        "rooms": COUNT,
+        "reissued_creations": COUNT,
+        "ignored_patch_responses": COUNT,
+        "resumes_via_head": COUNT,
+        "stale_patch_conflicts": COUNT,
+        "finalization_attempts_minimum": COUNT * 2,
+        "distinct_delivery_ids": len(set(ids)),
+        "byte_identical_downloads": COUNT,
+        "denied_guest_downloads": COUNT,
+        "withdrawals": COUNT,
+        "media": "One synthetic silent H.264 file reused for transport testing. The sound packet is a separate protocol fixture.",
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--application", type=Path, default=ROOT)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    report = json.dumps(run(args.application.resolve()), indent=2) + "\n"
+    if args.output:
+        args.output.write_text(report)
+    print(report)

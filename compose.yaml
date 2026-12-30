@@ -1,0 +1,41 @@
+name: other-angle
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: other_angle
+      POSTGRES_USER: other_angle
+      POSTGRES_PASSWORD: ${OA_DB_PASSWORD:?Generate a new URL-safe OA_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "other_angle", "-d", "other_angle"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      OA_DATABASE_URL: postgresql+psycopg://other_angle:${OA_DB_PASSWORD}@db:5432/other_angle
+      OA_ALLOWED_HOSTS: ${OA_ALLOWED_HOSTS:-127.0.0.1,localhost}
+    ports:
+      - "127.0.0.1:8765:8765"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - appdata:/app/var
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health',timeout=3).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
+    read_only: true
+    tmpfs:
+      - /tmp
+volumes:
+  pgdata:
+  appdata:
