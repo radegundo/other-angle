@@ -16,7 +16,7 @@ cd other-angle
 
 Open [the local editor](http://127.0.0.1:8765/) in a recent Chromium browser. For other platforms, see the [manual setup](docs/runbook.md#manual-launch-and-development).
 
-1. Choose **Match by sound**. The first five seconds of Pad 933 begin **7.34 seconds** into Wide 907. Scrub toward the end to see the exhaust fill one camera while the other still sees the rocket.
+1. Choose **Match by sound**. The first five seconds of Pad 933 begin **7.34 seconds** into VAB roof. Scrub toward the end to see the exhaust fill one camera while the other still sees the rocket.
 2. Use **1** or **2** to switch cameras, **3** to compare them and the **arrow keys** to move one frame at a time. Try **Repeated sound** and **No overlap** to see how the app handles uncertainty.
 3. Choose **Try with a friend**, then **Open demo in guest tab**. In the new tab choose **Open request**, **Check demo video** and **Prepare clip for review**. Watch the silent cut before approving.
 4. Select **Pause after 128 KiB**, then **Approve and send**. Refresh the guest tab, resume the upload and choose **Verify and open clip** in the first tab. **Withdraw clip** in the guest tab closes access for both.

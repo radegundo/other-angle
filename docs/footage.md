@@ -2,16 +2,16 @@
 
 The sample uses the [NASA Kennedy Space Center recording](https://images.nasa.gov/details/KSC-20221116-MH-AJN01-0001-Artemis_I_Isolated_Launch_Views-3314595) of the Artemis I launch at pad 39B on 16 November 2022. NASA credited the recording to NASA. The [archive record](https://commons.wikimedia.org/wiki/File:Artemis_I_Isolated_Launch_Views_(KSC-20221116-MH-AJN01-0001-Artemis_I_Isolated_Launch_Views-3314595).webm) identifies the author and U.S. public-domain status. The credit applies to the camera pictures, original launch audio, thumbnails and extracts in the sample and private walkthrough. NASA has no involvement in this project. Follow its [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) before any new use.
 
-The exhaust and spray eventually cover the low camera. Watch the tower in the wide camera as the rocket clears the pad. Both numbers in the top right of the video are present on the source.
+At ignition, spray passes in front of camera 933. From the roof of the Vehicle Assembly Building (VAB), the wide lens keeps the rocket, the pad and the surrounding towers in view. NASA identifies that camera with the slate “VAB ROOF” about 233 seconds into the original. The 933 identifier is part of the near camera’s picture.
 
 | Angle | Camera in source | Start in the 4K master | Sample duration | Poster in sample |
 | --- | --- | ---: | ---: | ---: |
 | A | 933 · Pad V8 full stack | 1065.8000 s | 6 s | 2.333 s |
-| B | 907 · CS5 V1 wide | 1084.6044 s | 14 s | 9.673 s |
+| B | VAB roof | 238.6910884 s | 14 s | 9.673 s |
 
 ## What this tests
 
-NASA edited several cameras into one reel with a common launch soundtrack. I measured approximately 26.1444 seconds between these two copies of that sound by cross-correlating five seconds of the master at 44.1 kHz. A starts 18.8044 seconds before B in the reel. The difference puts A’s first five seconds 7.340 seconds into B. The [editor](../web/src/matcher.ts) decodes both clips and runs the same local search it uses for imported media. It receives no alignment metadata. The export should contain B from 7.34 s to 12.34 s, without audio.
+NASA edited several cameras into one reel with a common launch soundtrack. Cross-correlating five seconds of the master at 44.1 kHz put the sound from 1065.8000 s in the pad shot at 246.0310884 s in the roof shot. Subtract the roof clip’s in point of 238.6910884 s to get **7.340 s**. The [editor](../web/src/matcher.ts) decodes both clips and runs the same local search it uses for imported media. It receives no alignment metadata. The export should contain B from 7.34 s to 12.34 s, without audio.
 
 The camera pictures are genuine. The shared mix makes this an easy synchronization example. Use the [separate evaluation](benchmark.md) for measurements on independent phone microphones. The sample cannot demonstrate field accuracy, clock drift, consent in real groups or time savings.
 
@@ -26,4 +26,4 @@ For an exact edit list, see [render.cjs](../web/demo/render.cjs) and [variants.c
 ARTEMIS_MASTER="/path/to/Artemis-I-original.mp4" uv run --frozen npm --prefix web run demo
 ```
 
-The renderer keeps the complete 16:9 frame and the camera identifiers. It downscales to 1280 × 720, samples 30 frames per second, mixes down the stereo track to mono AAC and removes master metadata. Codec builds can differ in compressed bytes. Verify behavior using the media tests and the release manifest.
+The renderer keeps the complete 16:9 frame and any camera identifiers. It downscales to 1280 × 720, samples 30 frames per second, mixes down the stereo track to mono AAC and removes master metadata. Codec builds can differ in compressed bytes. Verify behavior using the media tests and the release manifest.

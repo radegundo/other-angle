@@ -11,7 +11,7 @@ export async function example(which: 'a' | 'b' | 'repeat' | 'miss') {
     [await r.blob()],
     {
       a: 'Pad 933.mp4',
-      b: 'Wide 907.mp4',
+      b: 'VAB roof.mp4',
       repeat: 'Repeated countdown.mp4',
       miss: 'Earlier recording.mp4',
     }[which],

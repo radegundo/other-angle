@@ -20,7 +20,7 @@ import type { Studio } from './useStudio'
 type Lens = 'a' | 'b'
 const cameras = {
   a: { name: 'Pad 933', seconds: 6 },
-  b: { name: 'Wide 907', seconds: 14 },
+  b: { name: 'VAB roof', seconds: 14 },
 } as const
 const poster = (key: Lens) => asset('/demo/launch_' + key + '.webp')
 

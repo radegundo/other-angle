@@ -85,4 +85,4 @@ function shot(name, start, duration, poster) {
   ])
 }
 shot('launch_a', 1065.8, 6, 70 / 30)
-shot('launch_b', 1084.6044, 14, 7.34 + 70 / 30)
+shot('launch_b', 238.6910884, 14, 7.34 + 70 / 30)

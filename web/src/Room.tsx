@@ -168,7 +168,7 @@ function RoomContent({ studio: c }: { studio: Studio }) {
       }
     : null
   const other = s.delivered
-    ? { file: s.delivered, start: 0, name: session.demo ? 'Wide 907' : 'Shared clip' }
+    ? { file: s.delivered, start: 0, name: session.demo ? 'VAB roof' : 'Shared clip' }
     : null
   const expiredAt = new Date(session.expires).toLocaleTimeString([], {
     hour: '2-digit',
