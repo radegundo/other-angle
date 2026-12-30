@@ -390,8 +390,8 @@ export function Share({ link }: { link: string }) {
       )}
       {localHost && (
         <p className="hint">
-          This local link works on this computer. Use a second browser profile to try it. Phones need a
-          shared HTTPS address.
+          This local link works on this computer. Open it in a new tab to reply. Phones need a shared
+          HTTPS address.
         </p>
       )}
     </div>

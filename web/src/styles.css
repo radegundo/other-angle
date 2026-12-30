@@ -956,6 +956,30 @@ details code {
 details small {
   color: var(--soft);
 }
+.practice-pause {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-block: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.practice-pause small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #c5c4d9;
+  margin-top: 3px;
+}
+.practice-pause input {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--lime);
+}
 .practice {
   align-items: center;
   justify-content: space-between;

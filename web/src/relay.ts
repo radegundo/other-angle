@@ -42,7 +42,7 @@ export class RelayError extends Error {
 }
 const HEX = /^[0-9a-f]{32}$/
 const TOKEN = /^[a-zA-Z0-9_-]{43}$/
-const CHUNK = 128 * 1024
+export const CHUNK = 128 * 1024
 export const canShare = !portable && window.isSecureContext && !!window.crypto?.subtle
 export const localHost = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
 export function nonce() {
@@ -236,7 +236,13 @@ export async function discard(session: Session, id: string, signal: AbortSignal)
   if (!HEX.test(id)) throw Error('Unknown transfer.')
   await send('/uploads/' + id, signal, session, { method: 'DELETE' })
 }
-export async function upload(session: Session, p: Approved, signal: AbortSignal, tick: Tick) {
+export async function upload(
+  session: Session,
+  p: Approved,
+  signal: AbortSignal,
+  tick: Tick,
+  pauseAfterFirst = false,
+) {
   if (p.id !== session.id || p.revision !== session.revision || (await checksum(p.blob)) !== p.hash)
     throw Error('Choose and approve this clip again.')
   const body = {
@@ -284,6 +290,8 @@ export async function upload(session: Session, p: Approved, signal: AbortSignal,
       const next = readOffset(res)
       if (next !== sent + body.size) throw new RelayError(409, 'Transfer offset changed.')
       sent = next
+      // An opt-in rehearsal stops only after a real acknowledgement. Resume still calls HEAD.
+      if (pauseAfterFirst && sent === CHUNK && sent < p.blob.size) return { ...first, offset: sent }
     } catch (error) {
       if (!(error instanceof RelayError) || error.status !== 409 || reconciled++ >= 3) throw error
       sent = await offset()

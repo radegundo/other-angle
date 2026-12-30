@@ -14,6 +14,7 @@ type State = {
   start: number
   packet?: Bytes
   demo?: boolean
+  practiceVideo?: boolean
   outcome?: Outcome
   selected?: Hit
   preview?: Blob
@@ -49,6 +50,7 @@ const clearResult: Partial<State> = {
   outcome: undefined,
   selected: undefined,
   preview: undefined,
+  practiceVideo: undefined,
   delivered: undefined,
 }
 
@@ -160,6 +162,7 @@ export function useStudio() {
       patch({
         ...clearResult,
         view: 'result',
+        practiceVideo: typeof files === 'string',
         outcome,
         selected: outcome.state === 'found' ? outcome.hits[0] : undefined,
       })
@@ -323,7 +326,7 @@ export function useStudio() {
       patch({ ...clearResult, view: 'room', room })
     })
   }
-  function approve() {
+  function approve(pauseAfterFirst = false) {
     const session = s.session
     if (!session || session.role !== 'guest') return
     const clip = s.preview,
@@ -349,7 +352,23 @@ export function useStudio() {
           note: retained ? undefined : 'Storage unavailable. Leave this tab open while sending.',
         })
       }
-      const room = await net.upload(session, pending, signal, tick)
+      const room = await net.upload(
+        session,
+        pending,
+        signal,
+        tick,
+        !!s.practiceVideo && pauseAfterFirst,
+      )
+      if (room.state === 'uploading') {
+        patch({
+          ...clearResult,
+          room,
+          pending,
+          view: 'room',
+          note: 'Practice pause. Reload this tab or resume now. The server will confirm the next byte.',
+        })
+        return
+      }
       await storage.forget(session.id)
       patch({
         ...clearResult,

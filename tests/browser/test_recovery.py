@@ -173,3 +173,38 @@ def test_offline_app_cache_excludes_private_routes(pages, site):
     page.context.set_offline(True)
     page.reload()
     play_demo(page)
+
+
+def test_interactive_rehearsal_resumes_in_a_separate_guest_tab(pages, site):
+    owner = pages(1280, 900)
+    owner.goto(site)
+    play_demo(owner)
+    click(owner, "Try with a friend")
+    with owner.context.expect_page() as popup:
+        click(owner, "Open demo in guest tab")
+    guest = popup.value
+    see(guest, ".input-label")
+    assert "#" not in guest.url
+    assert guest.evaluate("window.opener === null && sessionStorage.length===0")
+    click(guest, "Open request")
+    review(guest)
+    guest.get_by_role("checkbox", name="Pause after 128 KiB").check()
+    assert not site.patches
+    before = video_hash(guest)
+    click(guest, "Approve and send")
+    expect(guest.get_by_text("Practice pause.", exact=False)).to_be_visible(timeout=12000)
+    assert sum(map(len, site.patches)) == 131072
+    expect(guest.get_by_role("progressbar")).to_have_attribute("value", "131072")
+    guest.reload()
+    expect(guest.get_by_role("progressbar")).to_have_attribute("value", "131072")
+    click(guest, "Resume transfer")
+    expect(guest.get_by_text("Clip delivered", exact=True)).to_be_visible(timeout=20000)
+    assert sha256(b"".join(site.patches)).hexdigest() == before
+    click(owner, "Verify and open clip")
+    see(owner, ".verified")
+    assert video_hash(owner) == before
+    assert owner.evaluate("JSON.parse(sessionStorage.getItem('oa.session.v1')).role==='owner'")
+    click(owner, "Close room")
+    click(owner, "Delete for both people")
+    see(owner, ".finished")
+    see(guest, ".finished")

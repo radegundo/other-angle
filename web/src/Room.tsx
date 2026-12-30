@@ -4,6 +4,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   Download,
+  ExternalLink,
   FileVideo2,
   Film,
   Hourglass,
@@ -23,7 +24,7 @@ import {
 import { Modal, Workspace, Share, FileButton, Stamp, AndroidLink } from './Widgets'
 import { bytes, saveFile, time } from './model'
 import { Player } from './Player'
-import { canShare, parseInvite } from './relay'
+import { canShare, CHUNK, parseInvite } from './relay'
 import type { Studio } from './useStudio'
 
 export function Join({ studio: c }: { studio: Studio }) {
@@ -263,7 +264,20 @@ function RoomContent({ studio: c }: { studio: Studio }) {
           Expires at {expiredAt} ·{' '}
           {ready || sending ? bytes(room.size || s.pending?.blob.size || 0) : '7,144-byte request'}
         </p>
-        {owner && waiting && session.invite && <Share link={session.invite} />}
+        {owner && waiting && session.invite && (
+          <>
+            {session.demo && (
+              <button
+                className="button secondary"
+                onClick={() => window.open(session.invite, '_blank', 'noopener,noreferrer')}
+              >
+                <ExternalLink />
+                Open demo in guest tab
+              </button>
+            )}
+            <Share link={session.invite} />
+          </>
+        )}
         {owner &&
           ready &&
           (!other ? (
@@ -309,7 +323,7 @@ function RoomContent({ studio: c }: { studio: Studio }) {
               </div>
             )}
             {s.pending ? (
-              <button className="button primary" onClick={c.approve}>
+              <button className="button primary" onClick={() => c.approve()}>
                 <Upload />
                 Resume transfer
               </button>
@@ -402,6 +416,7 @@ export function Room({ studio: c }: { studio: Studio }) {
 
 export function Preview({ studio: c }: { studio: Studio }) {
   const [ready, setReady] = useState(false)
+  const [pause, setPause] = useState(false)
   const blob = c.s.preview!
   const inRoom = c.s.session?.role === 'guest'
   return (
@@ -424,7 +439,15 @@ export function Preview({ studio: c }: { studio: Studio }) {
               Approval sends the clip, its start time and verification details. A temporary copy here
               lets you resume. The requester can save a copy.
             </p>
-            <button className="button primary" disabled={!ready} onClick={c.approve}>
+            {c.s.practiceVideo && blob.size > CHUNK && (
+              <label className="practice-pause">
+                <input type="checkbox" checked={pause} onChange={(e) => setPause(e.target.checked)} />
+                <span>
+                  Pause after 128 KiB<small>Practice resuming the demo transfer.</small>
+                </span>
+              </label>
+            )}
+            <button className="button primary" disabled={!ready} onClick={() => c.approve(pause)}>
               <Send />
               Approve and send
             </button>
