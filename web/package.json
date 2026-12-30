@@ -10,8 +10,10 @@
     "demo": "node demo/icon.cjs && node demo/render.cjs && node demo/variants.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "6.0.2",
     "@fontsource-variable/manrope": "6.0.0",
     "@fontsource-variable/space-grotesk": "6.0.2",
+    "@fontsource/ibm-plex-mono": "6.0.2",
     "lucide-react": "1.97.0",
     "mediabunny": "1.66.8",
     "qrcode": "1.5.4",
