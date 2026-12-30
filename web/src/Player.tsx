@@ -8,35 +8,63 @@ import {
   VolumeX,
   ChevronLeft,
   ChevronRight,
+  StepBack,
+  StepForward,
+  Maximize,
+  Minimize,
 } from 'lucide-react'
-import { time, LENGTH, type Clip, type Recording } from './model'
+import { currentFrame, time, LENGTH, type Clip, type Recording } from './model'
+import { Timeline, usePictureIndex, type Camera } from './Film'
 
 function useBlob(file?: Blob) {
-  const [url, set] = useState<string>()
+  const [resource, set] = useState<{ file: Blob; src: string }>()
   useEffect(() => {
     if (!file) {
       set(undefined)
       return
     }
-    const value = URL.createObjectURL(file)
-    set(value)
-    return () => URL.revokeObjectURL(value)
+    const src = URL.createObjectURL(file)
+    set({ file, src })
+    return () => URL.revokeObjectURL(src)
   }, [file])
-  return url
+  return resource?.file === file ? resource?.src : undefined
 }
 
-type Camera = 'A' | 'B' | 'both'
 type Props = {
   first: Clip
   second?: Clip
   auto?: boolean
   onReady?: () => void
+  onPosition?: (t: number) => void
   startAt?: number
+  duration?: number
   silent?: boolean
+  camera?: 'A' | 'B'
 }
-export function Player({ first, second, auto = false, onReady, startAt = 0, silent = true }: Props) {
+function clock(t: number) {
+  const n = Math.max(0, Math.round(t * 1000))
+  return (
+    String(Math.floor(n / 60000)).padStart(2, '0') +
+    ':' +
+    String(Math.floor(n / 1000) % 60).padStart(2, '0') +
+    '.' +
+    String(n % 1000).padStart(3, '0')
+  )
+}
+export function Player({
+  first,
+  second,
+  auto = false,
+  onReady,
+  onPosition,
+  startAt = 0,
+  duration = LENGTH,
+  silent = true,
+  camera = 'A',
+}: Props) {
   const a = useRef<HTMLVideoElement>(null),
     b = useRef<HTMLVideoElement>(null)
+  const root = useRef<HTMLElement>(null)
   const src = useBlob(first.file),
     other = useBlob(second?.file)
   const [mode, angle] = useState<Camera>(second ? 'both' : 'A')
@@ -45,14 +73,24 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
   const [available, setAvailable] = useState(false)
   const [position, setPosition] = useState(startAt),
     [error, setError] = useState('')
-  const [rate, speed] = useState(1)
-  const autoStarted = useRef(false)
-  const moving = useRef(false)
+  const [rate, speed] = useState(1),
+    [large, enlarge] = useState(false)
+  const started = useRef(false),
+    moving = useRef(false)
+  const active = mode === 'B' && second ? second : first
+  const { stops, width, height, fps } = usePictureIndex(active, duration)
+  const index = currentFrame(stops, position)
+  const pos = useRef(startAt)
+  const changePosition = (t: number) => {
+    pos.current = t
+    onPosition?.(t)
+    setPosition(t)
+  }
   function seek(t: number) {
-    const value = Math.min(Math.max(t, 0), LENGTH - 0.001)
+    const value = Math.min(Math.max(t, 0), duration - 0.001)
     if (a.current?.readyState) a.current.currentTime = first.start + value
     if (b.current?.readyState && second) b.current.currentTime = second.start + value
-    setPosition(value)
+    changePosition(value)
   }
   function stop() {
     moving.current = false
@@ -60,14 +98,20 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
     b.current?.pause()
     setPlaying(false)
   }
+  function jog(n: -1 | 1) {
+    if (!available || stops.length < 2) return
+    stop()
+    const where = currentFrame(stops, pos.current)
+    seek(stops[Math.max(0, Math.min(where + n, stops.length - 1))])
+  }
   function play() {
     if (!a.current) return
-    if (position > LENGTH - 0.05) seek(0)
+    if (pos.current >= duration - 0.018) seek(0)
     moving.current = true
-    const controllers = [a.current, b.current].filter((v): v is HTMLVideoElement => !!v)
-    controllers.forEach((v) => (v.playbackRate = rate))
+    const players = [a.current, b.current].filter((v): v is HTMLVideoElement => !!v)
+    players.forEach((v) => (v.playbackRate = rate))
     setPlaying(true)
-    void Promise.all(controllers.map((v) => v.play())).catch(() => {
+    void Promise.all(players.map((v) => v.play())).catch(() => {
       if (moving.current) {
         stop()
         setError('Playback was interrupted. Press play to retry.')
@@ -77,8 +121,8 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
   function loaded() {
     if ((a.current?.readyState ?? 0) < 2 || (second && (b.current?.readyState ?? 0) < 2)) return
     setAvailable(true)
-    if (!autoStarted.current) {
-      autoStarted.current = true
+    if (!started.current) {
+      started.current = true
       seek(startAt)
       if (auto && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) play()
     }
@@ -86,21 +130,26 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
   }
   useEffect(() => {
     setAvailable(false)
+    started.current = false
+    stop()
+    setError('')
+    if (src && (!second || other)) loaded()
   }, [src, other])
   useEffect(() => {
     stop()
     setError('')
-    autoStarted.current = false
     seek(startAt)
-    // Keep a changed crop paused so the slider is an accurate preview of the new start.
   }, [first.file, first.start, second?.file, second?.start, startAt])
   useEffect(() => {
     const hide = () => {
       if (document.hidden) stop()
     }
+    const fullscreen = () => enlarge(document.fullscreenElement === root.current)
     document.addEventListener('visibilitychange', hide)
+    document.addEventListener('fullscreenchange', fullscreen)
     return () => {
       document.removeEventListener('visibilitychange', hide)
+      document.removeEventListener('fullscreenchange', fullscreen)
       moving.current = false
     }
   }, [])
@@ -113,7 +162,7 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
         w = b.current
       if (!v) return
       const t = Math.max(0, v.currentTime - first.start)
-      if (t >= LENGTH - 0.017 || v.ended || (w?.ended && t > LENGTH - 0.25)) {
+      if (t >= duration - 0.012 || v.ended || (w?.ended && t > duration - 0.25)) {
         if (!document.hidden) {
           seek(0)
           if (v.paused || w?.paused) play()
@@ -123,17 +172,18 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
           w &&
           second &&
           w.readyState >= 2 &&
+          !v.seeking &&
           !w.seeking &&
-          Math.abs(w.currentTime - second.start - t) > 0.07
+          Math.abs(w.currentTime - second.start - t) > 0.055
         )
           w.currentTime = second.start + t
-        setPosition(t)
+        changePosition(t)
       }
       frame = requestAnimationFrame(loop)
     }
     frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [playing, first.start, second?.start, rate])
+  }, [playing, first.start, second?.start, rate, duration])
   useEffect(() => {
     for (const video of [a.current, b.current]) if (video) video.playbackRate = rate
   }, [rate])
@@ -142,12 +192,81 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
     setError('This browser cannot play this video. Try a supported MP4 or WebM file.')
   }
   const toggle = () => {
+    if (!available) return
     setError('')
     if (playing) stop()
     else play()
   }
+  async function expand() {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => enlarge(false))
+    } else if (large) enlarge(false)
+    else if (root.current?.requestFullscreen) {
+      await root.current.requestFullscreen().catch(() => enlarge(true))
+    } else enlarge(true)
+  }
+
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        !available ||
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      const element = e.target as HTMLElement
+      if (element.closest('input,textarea,select,summary,[contenteditable="true"]')) return
+      if (e.key === 'Escape' && large) {
+        enlarge(false)
+        return
+      }
+      if (e.key === ' ' && !element.closest('button,a')) toggle()
+      else if (e.key === 'ArrowRight') jog(1)
+      else if (e.key === 'ArrowLeft') jog(-1)
+      else if (second && e.key === '1') angle('A')
+      else if (second && e.key === '2') angle('B')
+      else if (second && e.key === '3') angle('both')
+      else if (e.key.toLowerCase() === 'm' && !silent) sound(!audible)
+      else if (e.key.toLowerCase() === 'f') void expand()
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
   return (
-    <section className="viewer" aria-label="Five-second player">
+    <section className={'viewer' + (large ? ' expanded' : '')} ref={root} aria-label="Video editor">
+      <div className="viewer-head">
+        {second ? (
+          <div className="switch" aria-label="Camera view" role="group">
+            {(['A', 'both', 'B'] as const).map((x) => (
+              <button type="button" aria-pressed={mode === x} key={x} onClick={() => angle(x)}>
+                {x === 'both' ? (
+                  <>
+                    <Columns2 size={14} />
+                    Split
+                  </>
+                ) : x === 'A' ? (
+                  'Camera A'
+                ) : (
+                  'Camera B'
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="camera-id">
+            <b>{camera}</b>
+            <span>{first.name}</span>
+          </span>
+        )}
+        <span className="media-meta">
+          {width > 0 ? width + ' × ' + height + (fps > 0 ? '  ·  ' + fps + ' fps' : '') : ''}
+        </span>
+      </div>
       <div className={'screens ' + (second ? 'dual ' + mode : 'single')}>
         <div className="camera view-a">
           <video
@@ -157,13 +276,16 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
             preload="auto"
             ref={a}
             src={src}
+            poster={first.poster}
             onLoadedData={loaded}
             onError={fail}
           />
-          <span className="cam-label">
-            <i>A</i>
-            {first.name}
-          </span>
+          {second && (
+            <span className="cam-label">
+              <i>A</i>
+              {first.name}
+            </span>
+          )}
         </div>
         {second && (
           <div className="camera view-b">
@@ -173,6 +295,7 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
               muted
               preload="auto"
               ref={b}
+              poster={second.poster}
               src={other}
               onLoadedData={loaded}
               onError={fail}
@@ -188,86 +311,97 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
           disabled={!available}
           aria-label={playing ? 'Pause video' : 'Play video'}
           onClick={toggle}
-        >
-          {!playing && (
-            <span className="play-orb">
-              <Play size={24} fill="currentColor" />
-            </span>
-          )}
-        </button>
+        />
       </div>
       <div className="transport">
-        <button
-          className="icon"
-          disabled={!available}
-          aria-label={playing ? 'Pause' : 'Play'}
-          onClick={toggle}
-        >
-          {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
-        </button>
-        <button
-          className="icon rewind"
-          disabled={!available}
-          aria-label="Replay from start"
-          onClick={() => {
-            seek(0)
-            play()
-          }}
-        >
-          <RotateCcw />
-        </button>
-        <span className="timer">{time(position)}</span>
-        <input
-          type="range"
-          min="0"
-          max={LENGTH}
-          disabled={!available}
-          step=".01"
-          value={position}
-          aria-label="Replay position"
-          aria-valuetext={time(position)}
-          style={{ '--progress': (100 * position) / LENGTH + '%' } as CSSProperties}
-          onChange={(e) => {
-            stop()
-            seek(+e.target.value)
-          }}
-        />
-        <span className="timer soft">00:05.00</span>
-        {!silent && (
+        <div className="counter">
+          <span className="timer" data-frame={index}>
+            {clock(position)}
+          </span>
+          <span className="total-time"> / {clock(duration)}</span>
+        </div>
+        <div className="play-group">
+          <button
+            className="icon restart"
+            type="button"
+            disabled={!available}
+            aria-label="Replay from start"
+            onClick={() => {
+              seek(0)
+              play()
+            }}
+          >
+            <RotateCcw />
+          </button>
           <button
             className="icon"
-            aria-label={audible ? 'Mute original' : 'Hear original'}
-            onClick={() => sound(!audible)}
+            type="button"
+            disabled={!available || !index}
+            aria-label="Previous frame"
+            onClick={() => jog(-1)}
           >
-            {audible ? <Volume2 /> : <VolumeX />}
+            <StepBack fill="currentColor" />
           </button>
-        )}
-        <button
-          className="speed"
-          aria-label={'Playback speed ' + rate + ' times'}
-          onClick={() => speed(rate === 1 ? 0.5 : rate === 0.5 ? 0.25 : 1)}
-        >
-          {rate}×
-        </button>
-      </div>
-      {second && (
-        <div className="switch" aria-label="Camera view" role="group">
-          {(['A', 'both', 'B'] as const).map((x) => (
-            <button type="button" aria-pressed={mode === x} key={x} onClick={() => angle(x)}>
-              {x === 'both' ? (
-                <>
-                  <Columns2 size={16} />
-                  Split
-                </>
-              ) : x === 'A' ? (
-                'Camera A'
-              ) : (
-                'Camera B'
-              )}
-            </button>
-          ))}
+          <button
+            className="icon run"
+            type="button"
+            disabled={!available}
+            aria-label={playing ? 'Pause' : 'Play'}
+            onClick={toggle}
+          >
+            {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+          </button>
+          <button
+            className="icon"
+            type="button"
+            disabled={!available || index === stops.length - 1}
+            aria-label="Next frame"
+            onClick={() => jog(1)}
+          >
+            <StepForward fill="currentColor" />
+          </button>
         </div>
-      )}
+        <div className="transport-tools">
+          {!silent && (
+            <button
+              className="icon"
+              aria-label={audible ? 'Mute original' : 'Hear original'}
+              onClick={() => sound(!audible)}
+            >
+              {audible ? <Volume2 /> : <VolumeX />}
+            </button>
+          )}
+          <button
+            className="speed"
+            aria-label={'Playback speed ' + rate + ' times'}
+            onClick={() => speed(rate === 1 ? 0.5 : rate === 0.5 ? 0.25 : 1)}
+          >
+            {rate}×
+          </button>
+          <button
+            className="icon maximize"
+            aria-label={large ? 'Exit full screen' : 'Full screen'}
+            onClick={() => void expand()}
+          >
+            {large ? <Minimize /> : <Maximize />}
+          </button>
+        </div>
+      </div>
+      <Timeline
+        camera={camera}
+        first={first}
+        second={second}
+        position={position}
+        duration={duration}
+        change={(t) => {
+          stop()
+          seek(t)
+        }}
+        available={available}
+        mode={mode}
+        angle={angle}
+        step={jog}
+      />
       {error && (
         <div role="alert" className="player-error">
           {error}
@@ -276,7 +410,6 @@ export function Player({ first, second, auto = false, onReady, startAt = 0, sile
     </section>
   )
 }
-
 export function Trimmer({
   source,
   start,
@@ -314,7 +447,7 @@ export function Trimmer({
               fill={
                 (i / source.levels.length) * source.seconds >= start &&
                 (i / source.levels.length) * source.seconds <= start + 5
-                  ? 'var(--lime)'
+                  ? 'var(--selection)'
                   : 'var(--soft)'
               }
             />
