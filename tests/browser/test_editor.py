@@ -226,3 +226,28 @@ def test_imported_shot_is_not_mislabeled_as_a_sample(pages):
     expect(p.locator(".work-nav .stamp")).to_have_text("Camera A · NASA")
     expect(p.locator(".view-b .cam-label")).to_contain_text("Other angle")
     expect(p.locator(".practice [aria-pressed=true]")).to_have_count(0)
+
+
+def test_direct_time_entry_clamps_to_full_clip_and_can_cancel(pages):
+    p = pages(320, 680)
+    open_editor(p)
+    p.locator("#source-picker").set_input_files(DEMO / "launch_b.mp4")
+    click(p, "Edit start time")
+    cue = p.get_by_role("textbox", name="Start time", exact=True)
+    expect(cue).to_be_focused()
+    cue.fill("00:09.10")
+    expect(cue).to_have_attribute("aria-invalid", "true")
+    expect(button(p, "Apply start time")).to_be_disabled()
+    cue.fill("00:07.33")
+    expect(p.locator("#cue-help")).to_contain_text("00:07.34")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    cue.press("Enter")
+    expect(button(p, "Edit start time")).to_be_focused()
+    expect(p.locator(".timecode")).to_contain_text("00:07.34")
+    expect(button(p, "Play")).to_be_enabled()
+    assert times(p) == pytest.approx([7.34], abs=0.001)
+    click(p, "Edit start time")
+    cue.fill("2,36")
+    cue.press("Escape")
+    expect(p.locator(".timecode")).to_contain_text("00:07.34")
+    assert p.get_by_label("Start of five-second moment").input_value() == "7.34"

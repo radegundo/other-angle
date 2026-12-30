@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   Columns2,
+  Check,
+  X,
+  Pencil,
   Pause,
   Play,
   RotateCcw,
@@ -13,7 +16,7 @@ import {
   Maximize,
   Minimize,
 } from 'lucide-react'
-import { currentFrame, time, LENGTH, type Clip, type Recording } from './model'
+import { currentFrame, time, lastCue, parseCue, LENGTH, type Clip, type Recording } from './model'
 import { Timeline, usePictureIndex, type Camera } from './Film'
 
 function useBlob(file?: Blob) {
@@ -435,7 +438,14 @@ export function Trimmer({
   start: number
   change: (n: number) => void
 }) {
-  const max = Math.floor((source.seconds - LENGTH) * 50) / 50
+  const max = lastCue(source.seconds)
+  const [draft, typeCue] = useState<string>()
+  const timeControl = useRef<HTMLButtonElement>(null)
+  const parsed = draft === undefined ? null : parseCue(draft, max)
+  const closeEditor = () => {
+    typeCue(undefined)
+    timeControl.current?.focus({ preventScroll: true })
+  }
   const next = (n: number) => change(Math.max(0, Math.min(max, Math.round(n * 50) / 50)))
   const grab = useRef(0)
   function secondsAt(input: HTMLElement, x: number) {
@@ -448,10 +458,76 @@ export function Trimmer({
     <section className="trimmer">
       <div className="across">
         <strong>Selected moment</strong>
-        <span className="timecode">
-          {time(start)} – {time(start + LENGTH)}
-        </span>
+        <button
+          type="button"
+          className="timecode"
+          ref={timeControl}
+          disabled={!max}
+          aria-expanded={draft !== undefined}
+          aria-label="Edit start time"
+          aria-describedby="trim-label"
+          onClick={() => typeCue(draft === undefined ? start.toFixed(2) : undefined)}
+        >
+          {max > 0 && <Pencil size={12} />}
+          <span id="trim-label">
+            {time(start)} – {time(start + LENGTH)}
+          </span>
+        </button>
       </div>
+      {draft !== undefined && (
+        <form
+          className="cue-entry"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== timeControl.current)
+              typeCue(undefined)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              closeEditor()
+            }
+          }}
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (parsed !== null) {
+              next(parsed)
+              closeEditor()
+            }
+          }}
+        >
+          <label htmlFor="cue">Start</label>
+          <input
+            id="cue"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            maxLength={10}
+            value={draft}
+            autoFocus
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label="Start time"
+            aria-describedby="cue-help"
+            aria-invalid={parsed === null}
+            onChange={(e) => typeCue(e.currentTarget.value)}
+          />
+          <button
+            type="submit"
+            className="icon"
+            aria-label="Apply start time"
+            disabled={parsed === null}
+          >
+            <Check />
+          </button>
+          <button type="button" className="icon" aria-label="Cancel time entry" onClick={closeEditor}>
+            <X />
+          </button>
+          <small id="cue-help" aria-live="polite">
+            {parsed === null
+              ? 'Use seconds or mm:ss.cc, from 0 to ' + time(max) + '.'
+              : 'Start at ' + time(parsed) + ' · Nearest 0.02 s'}
+          </small>
+        </form>
+      )}
       <div
         className="wave-edit"
         onPointerDown={(e) => {

@@ -728,3 +728,68 @@
     height: min(89vw, 54svh);
   }
 }
+.trimmer .timecode {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding-inline: 5px;
+  background: #171718;
+  border-radius: 3px;
+  color: var(--selection);
+}
+.trimmer .timecode:not(:disabled):hover,
+.trimmer .timecode[aria-expanded='true'] {
+  background: #403925;
+}
+.trimmer .timecode:disabled {
+  background: transparent;
+  color: var(--soft);
+  opacity: 1;
+}
+.cue-entry {
+  display: grid;
+  align-items: center;
+  max-width: 340px;
+  margin-left: auto;
+  padding-top: 6px;
+  column-gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr) 44px 44px;
+}
+.cue-entry .icon {
+  min-width: 44px;
+  min-height: 44px;
+}
+.cue-entry label {
+  font-size: 13px;
+}
+.cue-entry small {
+  grid-column: 1/-1;
+  color: var(--soft);
+  font-size: 12px;
+}
+.cue-entry input {
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 7px;
+  font: 500 16px var(--mono);
+  color: var(--selection);
+}
+.cue-entry input[aria-invalid='true'] + button + button + small {
+  color: var(--danger);
+}
+@media (pointer: coarse) {
+  .trimmer .timecode {
+    min-height: 44px;
+  }
+}
+@media (max-width: 365px) {
+  .trimmer .across {
+    gap: 4px;
+  }
+  .trimmer .timecode {
+    gap: 4px;
+    padding-inline: 3px;
+  }
+}
