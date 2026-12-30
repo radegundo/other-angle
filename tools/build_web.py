@@ -1,9 +1,11 @@
 """Bundle the same application for a same-origin service and an offline HTML file."""
 
+import argparse
 import base64
 import hashlib
 import json
 import re
+import shutil
 import subprocess as sp
 from pathlib import Path
 
@@ -11,6 +13,23 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 PUBLIC = WEB / "dist"
 PORTABLE = ROOT / "artifacts/OtherAngle-offline.html"
+STAMP = ROOT / "artifacts/web-inputs.sha256"
+
+
+def input_digest():
+    """Track source content across Git pulls and extractions, independent of mtimes."""
+    inputs = [Path(__file__).resolve(), WEB / "index.html", WEB / "worker.template"]
+    inputs.extend(
+        WEB / name for name in ("package.json", "package-lock.json", "tsconfig.json", "vite.config.ts")
+    )
+    for folder in (WEB / "src", WEB / "public"):
+        inputs.extend(path for path in folder.rglob("*") if path.is_file())
+    digest = hashlib.sha256()
+    for path in sorted(inputs):
+        digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
+        with path.open("rb") as source:
+            digest.update(hashlib.file_digest(source, "sha256").digest())
+    return digest.hexdigest()
 
 
 def inline(file: Path):
@@ -80,6 +99,27 @@ def pack():
     print(f"Built {version} and {PORTABLE.name} ({PORTABLE.stat().st_size:,} bytes)")
 
 
-if __name__ == "__main__":
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ensure", action="store_true", help="Install and rebuild only when inputs changed")
+    mode.add_argument("--check", action="store_true", help="Fail on a missing or outdated build")
+    args = parser.parse_args()
+    digest = input_digest()
+    if args.check or args.ensure:
+        outputs = (PUBLIC / "index.html", PUBLIC / "sw.js", PORTABLE, STAMP)
+        if all(path.is_file() for path in outputs) and STAMP.read_text().strip() == digest:
+            return
+        if args.check:
+            raise SystemExit("Missing or outdated web build. Run ./start to rebuild.")
+        if not shutil.which("npm"):
+            raise SystemExit("Install Node and npm to build the updated web client.")
+        sp.run(["npm", "ci", "--no-fund", "--no-audit"], cwd=WEB, check=True)
+    STAMP.unlink(missing_ok=True)
     sp.run(["npm", "run", "build"], cwd=WEB, check=True)
     pack()
+    STAMP.write_text(digest + "\n")
+
+
+if __name__ == "__main__":
+    main()

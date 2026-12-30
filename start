@@ -7,13 +7,6 @@ if ! command -v uv >/dev/null 2>&1; then
     printf '%s\n' 'Install uv or follow the manual launch in docs/runbook.md.' >&2
     exit 1
 fi
-if [[ ! -f web/dist/index.html || ! -f web/dist/sw.js ]]; then
-    if ! command -v npm >/dev/null 2>&1; then
-        printf '%s\n' 'The source checkout needs Node and npm for the first web build.' >&2
-        exit 1
-    fi
-    npm --prefix web ci --no-fund --no-audit
-    uv run --frozen --no-dev python tools/build_web.py
-fi
 uv sync --frozen --no-dev --inexact
+uv run --no-sync --frozen python tools/build_web.py --ensure
 exec uv run --no-sync --frozen python -m api.launch "$@"

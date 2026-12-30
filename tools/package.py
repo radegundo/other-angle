@@ -99,7 +99,8 @@ def snapshot(commit):
 
 
 def products(source):
-    files = {}
+    sp.run([sys.executable, "tools/build_web.py", "--check"], cwd=ROOT, check=True)
+    files = {"artifacts/web-inputs.sha256": ((OUT / "web-inputs.sha256").read_bytes(), False)}
     evidence = json.loads(source["docs/verification.json"][0])
     for name in RELEASE_FILES:
         path = OUT / name

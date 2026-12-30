@@ -15,7 +15,7 @@ Open [127.0.0.1 on port 8765](http://127.0.0.1:8765/). This address is local to 
 ### Requirements
 
 - The launcher uses Bash and [uv](https://docs.astral.sh/uv/). Python 3.11–3.14 is allowed by the lock. The checked environment used Python 3.13, Node 24, npm 11 and Linux. A first installation needs access to package registries or a populated cache.
-- A source checkout builds the web client with Node and npm on its first launch. The private bundle already includes `web/dist`. Run the build command below after changing web source. The checked-in WebAssembly binary lets you start without installing Rust.
+- A source checkout needs Node and npm on its first launch. After a pull, restart with `./start`. The launcher checks the contents of the editor source, assets, build script, configuration and package lock. It rebuilds the served editor and the offline file together when inputs change. The private bundle already includes both and starts without npm. The checked-in WebAssembly binary lets you start without installing Rust.
 - Recent Chromium with WebAssembly, Web Audio and WebCodecs was used for browser testing. Codec support varies. For file-only use, open the HTML as a page in the browser, outside an attachment preview. Invitations require a served app on localhost or HTTPS.
 - On a platform without a Bash launcher, use the manual commands below in the checkout. The Android app requires its own [build tools](../android/README.md).
 
