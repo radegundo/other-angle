@@ -1,10 +1,13 @@
 """Regression for a host with white text, white paper, and mismatched theme variables."""
 
+import json
 from pathlib import Path
 
 
 def test_readable_roadmap(chromium):
     plan = Path(__file__).resolve().parents[1] / "planning"
+    tasks = json.loads((plan / "plan.json").read_text())["tasks"]
+    selections = 2 * (len(tasks) + len({group for _, group, *_ in tasks}))
     for width, theme in [(320, "light"), (728, "dark"), (320, "dark"), (1024, "light")]:
         page = chromium.new_page(viewport={"width": width, "height": 920}, color_scheme=theme)
         page.goto((plan / "roadmap.html").as_uri())
@@ -43,7 +46,7 @@ def test_readable_roadmap(chromium):
           }
           return {worst,count,history};
         }""")
-        assert result["count"] == 56 and result["worst"] >= 4.5, (width, theme, result)
+        assert result["count"] == selections and result["worst"] >= 4.5, (width, theme, result)
         assert result["history"] >= 36, result
         print(width, theme, round(result["worst"], 2), result["history"])
         page.goto((plan / "schedule.svg").as_uri())

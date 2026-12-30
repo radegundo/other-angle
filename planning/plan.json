@@ -19,8 +19,11 @@
     ["T1","Integration","Two-client walkthrough",270,305,["W3","B3"],"Run independent client contexts against the real service. Validate the selected range, media preview, private uploads and playback."],
     ["T2","Integration","Reliability and privacy",305,345,["T1"],"Exercise a lost response, repeat completion, revocation, stale invites, ambiguous sound and a clean restart. Check clip boundaries."],
     ["T3","Integration","Layout and usability",290,340,["W3"],"Verify narrow and desktop screens, keyboard navigation, loading and error states. Supply a self-contained practice case."],
+    ["D1","Design","Footage and direction",85,145,["P1"],"Review professional multicam editors, document the chosen visual direction and verify the source, rights and timing of two real camera views."],
+    ["D2","Design","Edit and compare",145,305,["D1","W3","A3"],"Open on real footage. Provide direct, precise controls, accessible focus and quiet dark surfaces across the web app, Android and roadmap."],
+    ["D3","Design","Picture review",305,380,["D2"],"Review the rendered app and timeline on phone and desktop, compare with earlier captures and rebuild the film from the tested flow."],
     ["R1","Release","Reproducible launch",335,380,["M2","B3","W3"],"Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention."],
-    ["R2","Release","Private release bundle",380,420,["P1","A3","T1","T2","T3","R1"],"Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private."],
+    ["R2","Release","Private release bundle",380,420,["P1","A3","T1","T2","T3","D3","R1"],"Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private."],
     ["F1","Field checks","Two physical phones",420,480,["R2"],"Observe real Android playback, consent and interrupted transfer with independent recordings, without using a browser test as a substitute."],
     ["F2","Field checks","Creator field study",480,600,["F1"],"Compare manual discovery with app-assisted recovery in five consenting pairs. Requires participants and separate outreach approval."]
   ]

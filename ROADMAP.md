@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**17 of 18 build tasks verified** · 2026-12-30T16:48:23Z · [Interactive Gantt](planning/roadmap.html)
+**17 of 21 build tasks verified** · 2026-12-30T16:54:12Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -136,6 +136,26 @@ Depends on W3.
 
 Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task.
 
+### D1 · Footage and direction · working
+
+Review professional multicam editors, document the chosen visual direction and verify the source, rights and timing of two real camera views.
+
+Depends on P1.
+
+Final Cut is the selected reference. Review real footage and build the comparison around a visible playhead, familiar transport controls and two cameras.
+
+### D2 · Edit and compare · queued
+
+Open on real footage. Provide direct, precise controls, accessible focus and quiet dark surfaces across the web app, Android and roadmap.
+
+Depends on D1, W3, A3.
+
+### D3 · Picture review · queued
+
+Review the rendered app and timeline on phone and desktop, compare with earlier captures and rebuild the film from the tested flow.
+
+Depends on D2.
+
 ### R1 · Reproducible launch · done
 
 Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention.
@@ -148,9 +168,9 @@ Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The 
 
 Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private.
 
-Depends on P1, A3, T1, T2, T3, R1.
+Depends on P1, A3, T1, T2, T3, D3, R1.
 
-Packaging a source snapshot, offline app, Android builds, 32-second walkthrough, test evidence and checksums. Verification includes a clean extraction and fresh start.
+Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass.
 
 ### F1 · Two physical phones · waiting
 

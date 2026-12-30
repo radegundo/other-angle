@@ -262,5 +262,17 @@
     "at": "2026-12-30T16:48:23Z",
     "state": "done",
     "detail": "Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task."
+  },
+  {
+    "id": "R2",
+    "at": "2026-12-30T16:54:12Z",
+    "state": "working",
+    "detail": "Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass."
+  },
+  {
+    "id": "D1",
+    "at": "2026-12-30T16:54:12Z",
+    "state": "working",
+    "detail": "Final Cut is the selected reference. Review real footage and build the comparison around a visible playhead, familiar transport controls and two cameras."
   }
 ]
