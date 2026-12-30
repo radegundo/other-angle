@@ -1,12 +1,14 @@
 # Other Angle for Android
 
-The native Kotlin app matches a five-second video excerpt against recordings chosen on the phone. Start with **Try the two-camera demo**, then **Find the play from the other sideline**. The first five seconds of the near-sideline recording match the far sideline at 7.34 seconds. Choose **Review** to watch the moment or switch between both angles at the same playback position.
+The native Kotlin editor opens on two shots from NASA’s Artemis I launch. Use **Match by sound** to find the first five seconds of Pad 933 inside Wide 907. The app searches their shared countdown audio and finds the second view at 7.34 seconds. Tap either angle in the matched timeline to switch at the same playhead. **Edit selection** lets you change Camera A’s start.
+
+Scrub the filmstrip or use the frame transport to inspect the cut. For imported videos, the app reads frame presentation timestamps and samples thumbnails from that recording. If a container has no readable frame index, the controls change to 100-millisecond steps. The timeline and frame controls also support Android accessibility actions.
 
 ## Use your own recordings
 
-**Choose my video** opens Android’s document picker. Select the five seconds to find, then search up to 12 videos of five seconds to five minutes each. The app reads their audio locally. A low score yields no match. Close scores expose the plausible moments for manual review. **Save offline request** writes a 7,144-byte OAF1 sound description that another phone can open with **Open an offline .angle file**. Treat this file as private.
+**Import my video** opens Android’s document picker. Select the five seconds to find, then search up to 12 videos of five seconds to five minutes each. The app reads their audio locally. A low score yields no match. Close scores expose the plausible moments for manual review. **Save offline request** writes a 7,144-byte OAF1 sound description that another phone can open with **Open .angle**. Treat this file as private.
 
-For a two-phone room, choose **Create invite** and enter the address of the server you operate. The server address starts blank. The requester shares a guest invitation using the copy or text-share controls. On the other phone, choose **Join with an invite link**, check the server address, then search selected videos. Both phones can use their bundled demo recordings for these roles.
+For a two-phone room, choose **Create invite** and enter the address of the server you operate. The server address starts blank. The requester shares a guest invitation using the copy or text-share controls. On the other phone, choose **Join room**, check the server address, then search selected videos. Both phones can use their bundled demo recordings for these roles.
 
 The respondent previews a five-second re-encoded silent H.264 file before choosing **Approve and send these five seconds**. Room uploads resume from the acknowledged byte and have a 32 MiB limit. The requester’s app verifies the delivered bytes before playback. WebM playback from web respondents depends on the codecs supported by the phone.
 
@@ -22,7 +24,7 @@ Use JDK 17 and Android SDK 35 with Build Tools 35.0.0. Run from this directory i
 
 The installable debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` and supports Android 8 or later. Debug builds support HTTP for private development servers. Release builds require HTTPS. The app requests Internet access and uses Android’s per-document picker for recordings.
 
-The ordinary JVM suite runs the Kotlin matcher against the shared vectors, exercises upload recovery, credential handling, room and grant lifecycles, and renders the native home screen with Robolectric. The instrumentation APK is written to `app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk`. With a connected Android 9+ device, `./gradlew :app:connectedDebugAndroidTest` checks the packaged two-angle demo on its decoder and checks every frame of a known non-keyframe cut for boundary leakage.
+The ordinary JVM suite runs the Kotlin matcher against the shared vectors, exercises upload recovery, credential handling, room and grant lifecycles, and renders the native home screen with Robolectric. The instrumentation APK is written to `app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk`. With a connected Android 9+ device, `./gradlew :app:connectedDebugAndroidTest` checks the packaged Artemis I two-angle sample on its decoder and checks every frame of a known non-keyframe cut for boundary leakage.
 
 ## Opt-in native client and server test
 
@@ -35,3 +37,5 @@ Start the project’s API locally, then point the test at its literal loopback a
 ```
 
 The normal test suite excludes this source set. The live test accepts only literal loopback addresses and requires both options explicitly.
+
+NASA supplied the two views and their shared countdown audio. The project includes small thumbnail strips for instant sample startup. To rebuild the strips from the shared MP4s, run `python3 tools/sample_stills.py` with FFmpeg on the path and Pillow installed.

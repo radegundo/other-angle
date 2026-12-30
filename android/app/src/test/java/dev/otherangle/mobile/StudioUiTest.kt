@@ -8,7 +8,11 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotNull
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.media3.common.util.UnstableApi
@@ -48,19 +52,67 @@ class StudioUiTest {
         }
     }
 
-    @Test fun homeExposesOfflineAndRemoteEntryPoints() {
-        ui.onNodeWithText("Choose my video").assertIsDisplayed()
+    private fun capture(name: String) {
         ui.runOnIdle {
             val root = ui.activity.window.decorView
             val bitmap = Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888)
             root.draw(Canvas(bitmap))
-            val output = File("build/reports/other-angle-home.png")
+            val output = File("build/reports/$name.png")
             requireNotNull(output.parentFile).mkdirs()
             output.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
             bitmap.recycle()
         }
-        ui.onNodeWithText("Try the two-camera demo").assertIsDisplayed()
-        ui.onNodeWithText("Join with an invite link").performScrollTo().assertIsDisplayed()
-        ui.onNodeWithText("Open an offline .angle file").assertExists()
+    }
+
+    @Test fun homeIsAnEditableProjectWithAccessibleFrameAndTimelineControls() {
+        ui.onNodeWithText("Import my video").assertIsDisplayed()
+        ui.onNodeWithText("Match by sound").assertIsDisplayed()
+        ui.onNodeWithText("00:02.334").assertIsDisplayed()
+        ui.onNodeWithText("0s").assertIsDisplayed()
+        ui.onNodeWithText("5s").assertIsDisplayed()
+        for (control in listOf("Previous frame","Play excerpt","Next frame")) {
+            ui.onNodeWithContentDescription(control).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        }
+        capture("other-angle-home")
+        ui.onNodeWithContentDescription("Next frame").performClick()
+        ui.onNodeWithText("00:02.367").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Previous frame").performClick()
+        ui.onNodeWithText("00:02.334").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Timeline playhead").performSemanticsAction(SemanticsActions.SetProgress) { it(1300f) }
+        ui.onNodeWithText("00:01.300").assertIsDisplayed()
+        ui.onNodeWithText(CAMERA_B).performClick()
+        ui.onAllNodesWithText(CAMERA_B).assertCountEquals(2)
+        ui.onNodeWithText("Join room").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Open .angle").assertExists()
+    }
+
+    @Test fun timelineHandlesBothTapsAndHorizontalDrags() {
+        val track=ui.onNodeWithContentDescription("Timeline playhead")
+        fun cursor() = track.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+        track.performTouchInput { click(percentOffset(.25f,.65f)) }
+        assertTrue("A quarter-track tap should seek to 1.25s",cursor() in 1220f..1280f)
+        track.performTouchInput { swipe(percentOffset(.25f,.65f),percentOffset(.75f,.65f),150) }
+        assertTrue("A drag should leave the playhead at the release point",cursor() in 3690f..3810f)
+    }
+
+    @Test fun syncedViewerKeepsOnePlayheadWhenSwitchingCameras() {
+        val studio = ViewModelProvider(ui.activity)[Studio::class.java]
+        ui.runOnIdle {
+            val a=assetAngle(ui.activity,"launch_a")
+            val b=assetAngle(ui.activity,"launch_b")
+            studio.source=Recording(a,CAMERA_A,6000)
+            studio.demoTarget=b
+            studio.recordings=listOf(Recording(b,CAMERA_B,14000))
+            studio.hit=AudioMatch.Hit(0,7340,.95000980)
+            studio.page=Page.REPLAY
+        }
+        val timeline=ui.onNodeWithContentDescription("Timeline playhead")
+        timeline.performSemanticsAction(SemanticsActions.SetProgress){ it(2334f) }
+        ui.onNodeWithText("B  $CAMERA_B").performClick()
+        ui.onNodeWithText("00:02.334").assertIsDisplayed()
+        ui.onNodeWithText("00:07.340").assertIsDisplayed()
+        capture("other-angle-synced")
+        ui.onNodeWithText("A  $CAMERA_A").performClick()
+        ui.onNodeWithText("00:02.334").assertIsDisplayed()
     }
 }

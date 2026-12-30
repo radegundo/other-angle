@@ -154,12 +154,19 @@ class Studio(application: Application) : AndroidViewModel(application) {
         context.resources.openRawResource(id).use { input -> output.outputStream().use { input.copyTo(it) } }
         Uri.fromFile(output)
     }
-    fun demo() = run("Opening the two sideline recordings…") {
-        val first = sample("court_a")
-        val b = sample("court_b")
-        val a = withContext(Dispatchers.IO) { LocalMedia.inspect(context, first).copy(name = "Near sideline") }
+    fun demo(match: Boolean = false) = run("Opening Artemis I…") {
+        val first = sample("launch_a")
+        val b = sample("launch_b")
+        val a = withContext(Dispatchers.IO) { LocalMedia.inspect(context, first).copy(name = CAMERA_A) }
         source = a; demoTarget = b; startMs = 0; packet = null
         recordings = emptyList(); result = null; hit = null; createKey = RoomApi.key(); page = Page.SOURCE
+        if (match) {
+            searchVideos(listOf(b))
+            if (result?.verdict == AudioMatch.Verdict.FOUND) {
+                hit = result?.options?.firstOrNull()
+                if (hit != null) page = Page.REPLAY
+            }
+        }
     }
     fun cancelEdit() {
         val r = room ?: return
@@ -205,8 +212,8 @@ class Studio(application: Application) : AndroidViewModel(application) {
         recordings = emptyList(); page = Page.SEARCH
     }
     fun search(uris: List<Uri>) = run("Checking recordings…") { searchVideos(uris) }
-    fun searchDemo() = run("Opening the far sideline recording…") {
-        val clip = sample("court_b")
+    fun searchDemo() = run("Opening Camera B…") {
+        val clip = sample("launch_b")
         demoTarget = clip
         searchVideos(listOf(clip))
     }
@@ -224,7 +231,7 @@ class Studio(application: Application) : AndroidViewModel(application) {
                 val (recording, matches) = withContext(Dispatchers.Default) {
                     val scope = this
                     val inspected = LocalMedia.inspect(context, uri)
-                    val m = if (uri == demoTarget) inspected.copy(name = "Far sideline") else inspected
+                    val m = if (uri == demoTarget) inspected.copy(name = CAMERA_B) else inspected
                     require(m.durationMs <= LocalMedia.SEARCH_LIMIT_MS) { "Choose recordings of five minutes or less." }
                     val pcm = LocalMedia.decode(context, uri, 0, m.durationMs) { scope.ensureActive() }
                     m to AudioMatch.candidates(bytes, pcm, inputs.size) { scope.ensureActive() }

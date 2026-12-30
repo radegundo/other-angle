@@ -22,9 +22,9 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 28)
 class DeviceMediaTest {
-    @Test fun packagedBasketballDemoOnPlatformDecoder() {
+    @Test fun packagedArtemisDemoOnPlatformDecoder() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-        val files = listOf("court_a", "court_b").map { name ->
+        val files = listOf("launch_a", "launch_b").map { name ->
             File.createTempFile(name, ".mp4",ctx.cacheDir).also { target ->
                 val res = ctx.resources.getIdentifier(name, "raw", ctx.packageName)
                 ctx.resources.openRawResource(res).use { input -> target.outputStream().use { input.copyTo(it) } }
@@ -33,11 +33,14 @@ class DeviceMediaTest {
         try {
             val a = LocalMedia.inspect(ctx,Uri.fromFile(files[0]))
             val b = LocalMedia.inspect(ctx,Uri.fromFile(files[1]))
-            val packet = AudioMatch.packet(LocalMedia.decode(ctx,a.uri,0,5000) {})
-            val candidates = AudioMatch.candidates(packet,LocalMedia.decode(ctx,b.uri,0,b.durationMs) {},0)
-            val result = AudioMatch.decide(packet,candidates)
-            assertEquals(AudioMatch.Verdict.FOUND,result.verdict)
-            assertTrue(kotlin.math.abs(result.options.first().startMs - 7340) <= 60)
+            val target = LocalMedia.decode(ctx,b.uri,0,b.durationMs) {}
+            for (start in listOf(0,200)) {
+                val packet = AudioMatch.packet(LocalMedia.decode(ctx,a.uri,start,5000) {})
+                val candidates = AudioMatch.candidates(packet,target,0)
+                val result = AudioMatch.decide(packet,candidates)
+                assertEquals(AudioMatch.Verdict.FOUND,result.verdict)
+                assertTrue(kotlin.math.abs(result.options.first().startMs - (7340 + start)) <= 60)
+            }
         } finally { files.forEach { it.delete() } }
     }
 
@@ -51,6 +54,15 @@ class DeviceMediaTest {
             assets.open("boundary.mp4").use { input -> source.outputStream().use { input.copyTo(it) } }
             val pack = assets.open("seed.angle").use { it.readBytes() }
             val rec = Recording(Uri.fromFile(source), "boundary.mp4", 10_000)
+            val film=readFrames(context, ViewAngle(rec.uri,2400,"Boundary cut")) {}
+            assertTrue("The VFR index must expose real source sample times", film.stops.size >= 124)
+            assertEquals(40, adjacentFrame(film.stops,0,true))
+            assertEquals(6, film.strip.size)
+            for (image in film.strip) {
+                val frame=requireNotNull(image)
+                val color=frame.getPixel(frame.width / 2, frame.height / 2)
+                assertTrue(Color.green(color) > Color.red(color) + 35 && Color.green(color) > Color.blue(color) + 35)
+            }
             val pcm = LocalMedia.decode(context, rec.uri, 0, 10_000) {}
             val match = AudioMatch.decide(pack, AudioMatch.candidates(pack, pcm, 0))
             assertEquals(AudioMatch.Verdict.FOUND, match.verdict)

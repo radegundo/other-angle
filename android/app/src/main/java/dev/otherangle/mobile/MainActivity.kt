@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,23 +52,12 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.*
 
-private val Ink = Color(0xFF10101D)
-private val Panel = Color(0xFF1C1C30)
-private val Edge = Color(0xFF36364C)
-private val Lime = Color(0xFFD1FF65)
-private val Pale = Color(0xFFF4F3FF)
-private val Soft = Color(0xFFB7B6CC)
-private val Violet = Color(0xFFB6A9FF)
-private val shape = RoundedCornerShape(19.dp)
-private val scheme = darkColorScheme(primary = Lime, onPrimary = Ink, secondary = Violet, background = Ink,
-    surface = Panel, surfaceVariant = Color(0xFF2E2C44), onSurface = Pale, onBackground = Pale, outline = Edge)
-
 @UnstableApi
 class MainActivity : ComponentActivity() {
     private val studio by viewModels<Studio>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
-        setContent { MaterialTheme(colorScheme = scheme) { StudioApp(studio) } }
+        setContent { MaterialTheme(colorScheme = editorScheme) { StudioApp(studio) } }
         if (savedInstanceState == null) deliverInvite(intent)
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); deliverInvite(intent) }
@@ -83,52 +75,59 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Headline(label: String, description: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(label, color=Pale, fontWeight=FontWeight.Bold, fontSize=31.sp, lineHeight=35.sp, letterSpacing=(-1).sp)
-        Text(description, color=Soft, fontSize=15.sp, lineHeight=22.sp)
+    Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+        Text(label, color=Pale, fontWeight=FontWeight.SemiBold, fontSize=22.sp, lineHeight=27.sp,letterSpacing=(-.4).sp)
+        if(description.isNotEmpty()) Text(description,color=Soft,fontSize=13.sp,lineHeight=18.sp)
     }
 }
 @Composable
-private fun Action(text: String, click: () -> Unit, primary: Boolean = false, enabled: Boolean = true, icon: ImageVector? = null) {
-    val modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
-    val content: @Composable RowScope.() -> Unit = {
-        if (icon != null) { Icon(icon, null, modifier = Modifier.size(19.dp)); Spacer(Modifier.width(10.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold)
+private fun Action(text: String, click: () -> Unit, primary: Boolean=false, enabled: Boolean=true, icon: ImageVector?=null, modifier: Modifier=Modifier) {
+    val shape=RoundedCornerShape(6.dp)
+    val color=if(primary) Yellow else Raised
+    Row(modifier.fillMaxWidth().heightIn(min=46.dp).clip(shape).background(color)
+        .border(1.dp,if(primary) Yellow else Edge,shape).clickable(enabled=enabled,role=androidx.compose.ui.semantics.Role.Button,onClick=click)
+        .padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+        val fg=if(!enabled) Soft else if(primary) Ink else Pale
+        if(icon!=null) { Icon(icon,null,Modifier.size(17.dp),tint=fg); Spacer(Modifier.width(6.dp)) }
+        Text(text,color=fg,fontWeight=FontWeight.Medium,fontSize=14.sp,lineHeight=18.sp)
     }
-    if (primary) Button(click, modifier, enabled, shape = RoundedCornerShape(13.dp), content=content)
-    else OutlinedButton(click, modifier, enabled, shape = RoundedCornerShape(13.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Pale), border = BorderStroke(1.dp, Edge), content=content)
 }
 @Composable
 private fun Section(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(shape).background(Panel).border(1.dp, Edge, shape).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp), content=content)
+    Column(Modifier.fillMaxWidth().background(Panel,RoundedCornerShape(5.dp)).padding(12.dp),
+        verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
 }
 @Composable
-private fun SmallText(text: String) = Text(text, color=Soft, fontSize=13.sp, lineHeight=19.sp)
-private fun clock(ms: Int) = String.format(Locale.ROOT, "%02d:%04.1f", ms / 60_000, (ms % 60_000) / 1000.0)
+private fun SmallText(text: String) = Text(text,color=Soft,fontSize=13.sp,lineHeight=18.sp)
+private fun clock(ms: Int) = timecode(ms)
+
+internal const val CAMERA_A = "Pad 933"
+internal const val CAMERA_B = "Wide 907"
 
 @Composable
-private fun DemoCover(enabled: Boolean, open: () -> Unit) {
-    Box(Modifier.fillMaxWidth().height(170.dp).clip(shape).border(1.dp, Edge, shape)
-        .clickable(enabled=enabled, onClickLabel="Play the two-camera demo", onClick=open)) {
-        Row(Modifier.fillMaxSize()) {
-            Image(painterResource(R.drawable.court_a), null, Modifier.weight(.42f).fillMaxHeight(),
-                contentScale=ContentScale.Crop)
-            Spacer(Modifier.width(2.dp).fillMaxHeight().background(Lime))
-            Image(painterResource(R.drawable.court_b), null, Modifier.weight(.58f).fillMaxHeight(),
-                contentScale=ContentScale.Crop)
-        }
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, Color(0xDB100F21)))))
-        Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(15.dp),
-            verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(33.dp).background(Lime, RoundedCornerShape(50)),contentAlignment=Alignment.Center) {
-                Icon(Icons.Filled.PlayArrow, null, tint=Ink)
-            }
-            Text("Try the two-camera demo",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
+private fun BrandMark() {
+    Canvas(Modifier.size(30.dp)) {
+        val u=size.width/30
+        drawRect(Pale,Offset(2*u,4*u),Size(19*u,14*u),style=Stroke(1.6f*u))
+        drawRect(Yellow,Offset(7*u,9*u),Size(20*u,15*u))
+        drawRect(Ink,Offset(9*u,11*u),Size(16*u,11*u))
+    }
+}
+@Composable
+private fun RecordingTile(title: String, sub: String, image: Int, active: Boolean, click: () -> Unit, modifier: Modifier=Modifier) {
+    val shape=RoundedCornerShape(4.dp)
+    Row(modifier.clip(shape).background(if(active) Raised else Panel)
+        .border(1.dp,if(active) Yellow else Edge,shape).semantics { selected=active }
+        .clickable(onClickLabel="Preview $title",role=androidx.compose.ui.semantics.Role.Button,onClick=click)
+        .padding(6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        if(image!=0) Image(painterResource(image),null,Modifier.width(47.dp).height(32.dp),contentScale=ContentScale.Crop)
+        Column {
+            Text(title,color=Pale,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(sub,color=Soft,fontFamily=FontFamily.Monospace,fontSize=10.sp,lineHeight=13.sp)
         }
     }
 }
+
 @UnstableApi
 @Composable
 fun StudioApp(s: Studio) {
@@ -136,6 +135,7 @@ fun StudioApp(s: Studio) {
     val lifecycle = LocalLifecycleOwner.current
     var joinOpen by rememberSaveable { mutableStateOf(false) }
     var serverOpen by rememberSaveable { mutableStateOf(false) }
+    var creditOpen by rememberSaveable { mutableStateOf(false) }
     var confirmClose by rememberSaveable { mutableStateOf(false) }
     var confirmForget by rememberSaveable { mutableStateOf(false) }
     var link by remember { mutableStateOf("") }
@@ -171,23 +171,27 @@ fun StudioApp(s: Studio) {
     BackHandler(enabled=s.page != Page.HOME) { if (s.busy.isEmpty()) back() }
     val ok = s.busy.isEmpty()
     val scroll = key(s.page) { rememberScrollState() }
-    Column(Modifier.fillMaxSize().background(Ink).safeDrawingPadding().verticalScroll(scroll).padding(horizontal=20.dp, vertical=14.dp),
-        verticalArrangement=Arrangement.spacedBy(15.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
-            if (s.page != Page.HOME) IconButton(onClick={back()},enabled=ok) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Go back",tint=Pale) }
-            else {
-                Canvas(Modifier.size(29.dp)) {
-                    drawLine(Lime,Offset(size.width*.12f,size.height*.8f), Offset(size.width*.52f,size.height*.2f), 5.dp.toPx())
-                    drawLine(Lime,Offset(size.width*.46f,size.height*.8f), Offset(size.width*.73f,size.height*.40f), 5.dp.toPx())
-                }; Spacer(Modifier.width(9.dp))
-            }
-            Text("Other Angle", color=Pale, fontWeight=FontWeight.Bold, fontSize=21.sp,letterSpacing=(-.6).sp)
+    Column(Modifier.fillMaxSize().background(Ink).safeDrawingPadding()) {
+        Row(Modifier.fillMaxWidth().background(Panel).heightIn(min=49.dp).padding(horizontal=10.dp),
+            verticalAlignment=Alignment.CenterVertically) {
+            if(s.page!=Page.HOME) IconButton(onClick={back()},enabled=ok,modifier=Modifier.size(44.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack,"Go back",tint=Pale,modifier=Modifier.size(21.dp))
+            } else { BrandMark(); Spacer(Modifier.width(7.dp)) }
+            Text("Other Angle",color=Pale,fontWeight=FontWeight.SemiBold,fontSize=17.sp,letterSpacing=(-.35).sp)
             Spacer(Modifier.weight(1f))
-            if (s.room!=null && s.page !in listOf(Page.ROOM, Page.HOME))
-                TextButton(onClick={if (s.page==Page.SOURCE) s.cancelEdit() else s.page=Page.ROOM}, enabled=ok){ Text("Room") }
+            if(s.page==Page.HOME && s.room==null) TextButton(onClick={sourcePicker.launch(arrayOf("video/*"))},enabled=ok) {
+                Icon(Icons.Filled.Add,null,Modifier.size(17.dp),tint=Pale)
+                Text("Import my video",color=Pale,fontSize=13.sp)
+            }
+            if(s.room!=null && s.page !in listOf(Page.ROOM,Page.HOME)) TextButton(onClick={
+                if(s.page==Page.SOURCE)s.cancelEdit() else s.page=Page.ROOM
+            },enabled=ok){Text("Room",color=Pale)}
         }
+        HorizontalDivider(color=Edge)
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal=12.dp,vertical=12.dp),
+            verticalArrangement=Arrangement.spacedBy(10.dp)) {
         if (s.busy.isNotEmpty()) {
-            LinearProgressIndicator(Modifier.fillMaxWidth(), color=Lime)
+            LinearProgressIndicator(Modifier.fillMaxWidth(), color=Yellow)
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                 Text(s.busy,Modifier.weight(1f),color=Soft,fontSize=13.sp)
                 if (s.busy.startsWith("Checking recording") || s.busy.startsWith("Sending approved") || s.busy.startsWith("Rendering"))
@@ -207,25 +211,46 @@ fun StudioApp(s: Studio) {
                         {confirmClose = true}, enabled = ok)
                 }
             } else {
-                Headline("Find the other angle.", "Choose five seconds from your video. Someone who filmed the same moment can find their shot by sound.")
-                DemoCover(ok, s::demo)
-                Action("Choose my video", {sourcePicker.launch(arrayOf("video/*"))}, true, ok, Icons.Filled.PlayArrow)
-                Section {
-                    Text("Have a request?", color=Pale,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
-                    SmallText("Check the recordings you choose. Preview the match before you share it.")
-                    Action("Join with an invite link", {joinOpen=true}, enabled=ok)
-                    Action("Open an offline .angle file", {packetPicker.launch(arrayOf("*/*"))},enabled=ok)
+                var preview by rememberSaveable { mutableIntStateOf(0) }
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Artemis I",color=Pale,fontSize=23.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-.5).sp)
+                        SmallText("Sample project")
+                    }
+                    TextButton({creditOpen=true}) { Text("Footage · NASA",color=Soft,fontSize=12.sp) }
+                }
+                val sampleA=remember(context){assetAngle(context,"launch_a")}
+                val sampleB=remember(context){assetAngle(context,"launch_b")}
+                ClipPlayer(listOf(if(preview==0)ViewAngle(sampleA,0,CAMERA_A) else ViewAngle(sampleB,0,CAMERA_B,'B')), initialMs=2334) {
+                    Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Action("Match by sound",{s.demo(match=true)},true,ok,Icons.Filled.Search,Modifier.weight(1f))
+                            Action("Edit selection",{s.demo()},enabled=ok,modifier=Modifier.weight(1f))
+                        }
+                        SmallText("Find these five seconds in Wide 907 using the audio from Pad 933.")
+                    }
+                }
+                Spacer(Modifier.height(2.dp))
+                Text("Source media",color=Pale,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    RecordingTile(CAMERA_A,"A · 00:06",R.drawable.launch_a,preview==0,{preview=0},Modifier.weight(1f))
+                    RecordingTile(CAMERA_B,"B · 00:14",R.drawable.launch_b,preview==1,{preview=1},Modifier.weight(1f))
+                }
+                HorizontalDivider(color=Edge)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Action("Join room",{joinOpen=true},enabled=ok,modifier=Modifier.weight(1f))
+                    Action("Open .angle",{packetPicker.launch(arrayOf("*/*"))},enabled=ok,modifier=Modifier.weight(1f))
                 }
             }
             Page.SOURCE -> {
                 val rec=s.source ?: return@Column
-                Headline("Choose your five seconds", rec.name)
-                ClipPlayer(listOf(ViewAngle(rec.uri,s.startMs,"Your angle")))
+                Headline(rec.name, "Set the start of your five-second selection.")
+                ClipPlayer(listOf(ViewAngle(rec.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source")))
                 Section {
                     Text("Excerpt start", color=Pale,fontWeight=FontWeight.SemiBold)
                     var slider by remember(s.startMs) { mutableFloatStateOf(s.startMs.toFloat()) }
-                    var exact by remember(s.startMs) { mutableStateOf(String.format(Locale.ROOT,"%.2f", s.startMs/1000.0)) }
-                    Text("${clock(slider.toInt())}   –   ${clock(slider.toInt()+5000)}",color=Lime,fontSize=19.sp)
+                    var exact by remember(s.startMs) { mutableStateOf(String.format(Locale.ROOT,"%.3f", s.startMs/1000.0)) }
+                    Text("${clock(slider.toInt())}   –   ${clock(slider.toInt()+5000)}",color=Yellow,fontSize=16.sp,fontFamily=FontFamily.Monospace)
                     if(rec.durationMs>5000) Slider(value=slider, onValueChange={slider=it},
                         onValueChangeFinished={s.setStart(slider.roundToInt())}, valueRange=0f..(rec.durationMs-5000).toFloat(),enabled=ok)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -238,7 +263,7 @@ fun StudioApp(s: Studio) {
                     }
                 }
                 s.demoTarget?.let { sample ->
-                    Action("Find the play from the other sideline", {s.search(listOf(sample))}, true, ok, Icons.Filled.Search)
+                    Action("Match angles", {s.search(listOf(sample))}, true, ok, Icons.Filled.Search)
                 }
                 Action(if (s.room==null) "Create invite" else "Update room request",
                     {if(s.room==null)serverOpen=true else s.create()},s.demoTarget==null,ok)
@@ -253,7 +278,7 @@ fun StudioApp(s: Studio) {
                         val title=when(outcome.verdict){AudioMatch.Verdict.FOUND->"Moment found"
                             AudioMatch.Verdict.AMBIGUOUS->"Two possible moments"
                             AudioMatch.Verdict.ABSENT->"No reliable match"}
-                        Text(title,fontWeight=FontWeight.Bold,fontSize=23.sp,color=if(outcome.verdict==AudioMatch.Verdict.ABSENT) Pale else Lime)
+                        Text(title,fontWeight=FontWeight.SemiBold,fontSize=18.sp,color=if(outcome.verdict==AudioMatch.Verdict.ABSENT) Pale else Yellow)
                         if(outcome.verdict==AudioMatch.Verdict.ABSENT) SmallText("Try different recordings or ask for a more distinctive sound.")
                         else {
                             if(outcome.verdict==AudioMatch.Verdict.AMBIGUOUS) SmallText("The sounds are close. Check both previews and choose the right moment.")
@@ -269,7 +294,7 @@ fun StudioApp(s: Studio) {
                 }
                 Action(if(outcome==null) "Choose recordings to search" else "Choose other recordings",
                     {targets.launch(arrayOf("video/*"))},true,ok,Icons.Filled.Search)
-                if(s.room?.role=="guest") Action("Search the demo sideline video",s::searchDemo,enabled=ok)
+                if(s.room?.role=="guest") Action("Search Artemis I Camera B",s::searchDemo,enabled=ok)
                 if(s.room?.role=="guest") Action("Decline request",s::decline,enabled=ok)
             }
             Page.REVIEW -> {
@@ -277,10 +302,10 @@ fun StudioApp(s: Studio) {
                 val rec = s.recordings[h.source]
                 Headline(if(s.export==null)"Review this angle" else "Review the export",rec.name)
                 val ex=s.export
-                val view=if(ex!=null) ViewAngle(Uri.fromFile(ex),0,"Export") else ViewAngle(rec.uri,h.startMs,"Matched angle")
+                val view=if(ex!=null) ViewAngle(Uri.fromFile(ex),0,"Export",'B') else ViewAngle(rec.uri,h.startMs,"Matched angle",'B')
                 ClipPlayer(listOf(view))
                 Section {
-                    Text("${clock(h.startMs)}   –   ${clock(h.startMs+5000)}",color=Lime,fontWeight=FontWeight.Bold,fontSize=22.sp)
+                    Text("${clock(h.startMs)}   –   ${clock(h.startMs+5000)}",color=Yellow,fontWeight=FontWeight.Medium,fontSize=16.sp,fontFamily=FontFamily.Monospace)
                     SmallText(if(ex==null)"Check the cut. Only these five seconds are eligible for export."
                     else "Silent H.264 · ${"%.2f".format(Locale.ROOT,ex.length()/1_000_000.0)} MB · location and source tags removed")
                 }
@@ -294,13 +319,22 @@ fun StudioApp(s: Studio) {
             }
             Page.REPLAY -> {
                 val views=buildList {
-                    s.source?.let { add(ViewAngle(it.uri,s.startMs,"Your angle")) }
-                    s.delivered?.let { add(ViewAngle(Uri.fromFile(it),0,"Other angle")) } ?: s.hit?.let {
-                        add(ViewAngle(s.recordings[it.source].uri,it.startMs,"Other angle"))
+                    s.source?.let { add(ViewAngle(it.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source")) }
+                    s.delivered?.let { add(ViewAngle(Uri.fromFile(it),0,"Other angle",'B')) } ?: s.hit?.let {
+                        add(ViewAngle(s.recordings[it.source].uri,it.startMs,if(s.demoTarget!=null) CAMERA_B else "Matched angle",'B'))
                     }
                 }
-                Headline("Replay the moment", "Switch views at the same point in the five-second excerpt.")
+                Headline(if(s.demoTarget!=null) "Artemis I" else "Matched angles",
+                    if(s.demoTarget!=null) "Matched angles  ·  Footage · NASA" else "Switch angles at the current playhead.")
                 ClipPlayer(views)
+                val found=s.hit
+                if(found!=null){
+                    Row(Modifier.fillMaxWidth().background(Panel).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Text("Matched start",color=Soft,fontSize=13.sp,modifier=Modifier.weight(1f))
+                        Text(timecode(found.startMs),fontFamily=FontFamily.Monospace,color=Pale,fontSize=15.sp)
+                    }
+                    Action("Review matched excerpt",{s.review(found)},true,ok)
+                }
             }
             Page.ROOM -> {
                 val owner=s.room?.role=="owner"
@@ -337,15 +371,19 @@ fun StudioApp(s: Studio) {
                 Action("Forget this room on this phone",{confirmForget=true},enabled=ok)
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
+        }
     }
+    if(creditOpen) AlertDialog(onDismissRequest={creditOpen=false},title={Text("Artemis I footage")},
+        text={Text("NASA’s Artemis I Isolated Launch Views includes Pad 933 and Wide 907. Both cameras share the launch countdown audio used in this sample match.")},
+        confirmButton={TextButton({creditOpen=false}){Text("Done")}})
     if(joinOpen || serverOpen) {
         val joining=joinOpen
         AlertDialog(onDismissRequest={joinOpen=false;serverOpen=false},
             title={Text(if(joining)"Join a private room" else "Connect to a server")},
             text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
                 SmallText(if(joining)"Paste the complete invitation, including the part after #join=."
-                    else "Use the address of your Other Angle server. The invite sends a sound description; your original stays here.")
+                    else "Use the address of your Other Angle server. The invite sends a sound description and keeps your original on this phone.")
                 if (joining && link.isNotBlank()) {
                     val destination = runCatching { Room.parse(link).base }.getOrNull()
                     if (destination != null) SmallText("Joining will contact $destination. Continue only if you recognize this server.")

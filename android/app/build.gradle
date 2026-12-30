@@ -4,25 +4,25 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 // The Android and web demos use the exact same original media.
-abstract class StageCourtDemo extends DefaultTask {
+abstract class StageLaunchDemo extends DefaultTask {
     @InputDirectory abstract DirectoryProperty getSourceDir()
     @OutputDirectory abstract DirectoryProperty getResDir()
     @TaskAction void copyDemo() {
         project.copy {
             from sourceDir
-            include 'court_a.mp4', 'court_b.mp4'
+            include 'launch_a.mp4', 'launch_b.mp4'
             into resDir.dir('raw')
         }
         project.copy {
             from sourceDir
-            include 'court_a.webp', 'court_b.webp'
+            include 'launch_a.webp', 'launch_b.webp'
             into resDir.dir('drawable-nodpi')
         }
     }
 }
-def demo = tasks.register('stageCourtDemo', StageCourtDemo) {
+def demo = tasks.register('stageLaunchDemo', StageLaunchDemo) {
     sourceDir.set(rootProject.layout.projectDirectory.dir('../web/public/demo'))
-    resDir.set(layout.buildDirectory.dir('generated/court-demo'))
+    resDir.set(layout.buildDirectory.dir('generated/launch-demo'))
 }
 androidComponents.onVariants(androidComponents.selector().all()) { variant ->
     variant.sources.res.addGeneratedSourceDirectory(demo, { it.resDir })
