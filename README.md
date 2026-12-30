@@ -40,7 +40,7 @@ Treat links and sound descriptions as sensitive. The server can read the descrip
 
 After the initial 100 queries, the Rust matcher was tested on **223 additional locations** with the acceptance thresholds fixed in advance. It ranked the correct recording first 220 times, suggested 199 correct matches and withheld 24. All 199 suggestions were within 50 ms of the known start, with **10.8 ms median absolute error**. When the paired recording was removed, no search produced a false suggestion. These are batch tests of paired microphones from one research collection. Camera latency, real event conditions and the time people save require separate measurements.
 
-[Experiment and limits](docs/benchmark.md) · [Kotlin and browser exchange](docs/verification.md#browser-and-kotlin-interoperability) · [Verification record](docs/verification.md) · [Device and creator test plan](docs/field-checks.md)
+[Problem and prior work](docs/problem.md) · [Experiment and limits](docs/benchmark.md) · [Kotlin and browser exchange](docs/verification.md#browser-and-kotlin-interoperability) · [Verification record](docs/verification.md) · [Device and creator test plan](docs/field-checks.md)
 
 ## Read the code
 
