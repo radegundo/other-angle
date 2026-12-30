@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**21 of 22 build tasks verified** · 2026-12-30T18:43:38Z · [Interactive Gantt](planning/roadmap.html)
+**22 of 22 build tasks verified** · 2026-12-30T18:50:16Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -166,15 +166,15 @@ Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands
 
 Depends on M2, B3, W3.
 
-Both stores passed 24 HTTPS room trials. Rootless Docker replaced the app and PostgreSQL twice, resumed at byte 131,072, delivered 1,968,207 identical bytes and preserved one delivery ID. Caddy configuration parsed. See docs/runbook.md.
+Both databases passed 24 HTTPS transfers each, first directly and again through Caddy. Resumption, partial reads, full bytes and withdrawal all passed. Rootless Docker replaced the app and PostgreSQL twice and preserved the upload offset, final bytes and delivery ID.
 
-### R2 · Private release bundle · working
+### R2 · Private release bundle · done
 
 Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private.
 
 Depends on P1, A3, T1, T2, T3, D3, R1.
 
-The revised editor, APKs and walkthrough have recorded checksums. Rebuild the archives, repeat fresh installations and check compressed recordings through the offline editor.
+Both ZIPs passed checksums and clean installation. The private build ran without npm. Source rebuilt both web clients byte for byte. Each passed 24 HTTPS rooms and five browser or timeline checks. The private kit includes the 32-second walkthrough, offline editor, debug APKs and interview guide.
 
 ### R3 · Public source · done
 

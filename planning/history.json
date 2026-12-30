@@ -394,5 +394,17 @@
     "at": "2026-12-30T18:43:38Z",
     "state": "done",
     "detail": "The signed-out GitHub checkout at 18f61d9 matched 78 commits and 177 files. A clean ./start reproduced both editors and completed the two-tab exchange. Later commits include a five-second camera replay. Each commit was pushed and checked separately."
+  },
+  {
+    "id": "R1",
+    "at": "2026-12-30T18:50:16Z",
+    "state": "done",
+    "detail": "Both databases passed 24 HTTPS transfers each, first directly and again through Caddy. Resumption, partial reads, full bytes and withdrawal all passed. Rootless Docker replaced the app and PostgreSQL twice and preserved the upload offset, final bytes and delivery ID."
+  },
+  {
+    "id": "R2",
+    "at": "2026-12-30T18:50:16Z",
+    "state": "done",
+    "detail": "Both ZIPs passed checksums and clean installation. The private build ran without npm. Source rebuilt both web clients byte for byte. Each passed 24 HTTPS rooms and five browser or timeline checks. The private kit includes the 32-second walkthrough, offline editor, debug APKs and interview guide."
   }
 ]
