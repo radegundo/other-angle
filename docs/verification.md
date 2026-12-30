@@ -7,7 +7,7 @@
 | Layer | Result | What was exercised |
 | --- | ---: | --- |
 | API and storage | 62 passed | 31 checks each on SQLite and PostgreSQL. Role boundaries, revisions, reservations, concurrent writes, rollback, retry, restart, expiry and media inspection. |
-| Chromium | 35 passed | 11 offline and eight editing cases plus eight served cases per database. Independent tabs and profiles, exact time entry, variable frame rates, portrait views, invitation removal, review, recovery, download and cache isolation. |
+| Chromium | 36 passed | 11 offline and nine editing cases plus eight served cases per database. Independent tabs and profiles, exact time entry, variable frame rates, portrait views, invitation removal, review, recovery, download and cache isolation. |
 | Roadmap | 2 passed | Conflicting white-on-white host styles, both color schemes, 320, 728 and 1,024 pixel widths, progress selections and static SVG labels. |
 | TypeScript | 13 passed | Ranking, candidate competition, timing, silence, frame navigation and cue parsing. |
 | Rust | 4 passed | Reference bytes, offset, rejected requests and independent peaks. |
@@ -18,11 +18,11 @@
 | Development APKs | 2 verified | APK Signature Scheme v2, matching signer and ZIP alignment. Main activity `dev.otherangle.mobile.MainActivity`, min SDK 26, target 35. |
 | Walkthrough | 960 frames decoded | 32 seconds at 1,920 × 1,080, H.264 and AAC. Both launch passages correlate with Pad 933 audio. The walkthrough is silent during guest review and transfer. |
 
-The combined Python, Chromium and roadmap suite passed all 99 cases with no skips. [The aggregate file](verification.json) groups them by module. The browser test used Chromium 156 on Linux. The build used Python 3.13, PostgreSQL 17, Node 24, Rust 1.90, JDK 17 and Android SDK 35. The environment also passed TypeScript, Prettier, Ruff, Rust formatting and Clippy checks. Automated axe-core checks on seven web screens per store complement keyboard and layout tests at 320, 390, 768, 820, 1,280 and 1,440 pixels. They are not an accessibility certification.
+The combined Python, Chromium and roadmap suite passed all 100 cases with no skips. [The aggregate file](verification.json) groups them by module. The browser test used Chromium 156 on Linux. The build used Python 3.13, PostgreSQL 17, Node 24, Rust 1.90, JDK 17 and Android SDK 35. The environment also passed TypeScript, Prettier, Ruff, Rust formatting and Clippy checks. Automated axe-core checks on seven web screens per store complement keyboard and layout tests at 320, 390, 768, 820, 1,280 and 1,440 pixels. They are not an accessibility certification.
 
 ## Browser and Kotlin interoperability
 
-The [opt-in exercise](../tests/browser/interop.py) connects a real browser to the compiled debug app’s Kotlin matcher and network client running on the JVM through the live relay. In both directions each receiver sees the same five-second file that the sender approved. Both clients locate the moment at 7.34 seconds. Android’s production Kotlin code parses the invitation, computes a match, transfers the file, checks the digest and closes the room. One direction uses an intentionally interrupted browser upload. These two tests run separately from the 99 cases because they need compiled Android classes and a JDK.
+The [opt-in exercise](../tests/browser/interop.py) connects a real browser to the compiled debug app’s Kotlin matcher and network client running on the JVM through the live relay. In both directions each receiver sees the same five-second file that the sender approved. Both clients locate the moment at 7.34 seconds. Android’s production Kotlin code parses the invitation, computes a match, transfers the file, checks the digest and closes the room. One direction uses an intentionally interrupted browser upload. These two tests run separately from the 100 cases because they need compiled Android classes and a JDK.
 
 The test checks the APK media against the browser assets and uses host FFmpeg for the Kotlin inputs and a substitute native-side export from the real roof recording. The browser decodes and re-encodes normally. This setup cannot confirm the Android hardware decoder, Media3 encoder, picker or OS lifecycle. The silent H.264 transport fixture is checked for 150 frames starting at time zero with a duration of exactly five seconds. The client roles communicate only through the temporary relay and a local test pipe.
 
@@ -48,6 +48,8 @@ The three container generations shared two volumes on one host. This tests conta
 [The research benchmark](benchmark.md) uses real paired microphone recordings. The [in-app example](footage.md) uses NASA launch footage from two cameras with a shared soundtrack. On the JVM, the Kotlin matcher recovered **7,340 ms** after host FFmpeg decoded the files inside the APK. Moving the first selection forward 200 ms moved the native match to **7,540 ms**. Chromium found the same starting position in both the offline file and the served editor. Offsetting a microphone track by 800 ms moved the expected match to 8,140 ms. The browser regression checks both directions.
 
 The browser also matched a non-keyframe boundary fixture at 2.40 seconds. Every one of the exported 150 frames was inside the green section. The file had one silent video track and none of the checked original metadata. Android instrumentation for a similar check is packaged separately.
+
+A [QuickTime test](../tests/browser/test_editor.py) uses sideways pixels, a 90° rotation tag, a dummy location and a title. The silent portrait export matched the upright source frame and contained none of the checked tags. A [two-person import](../tests/browser/test_recovery.py) selected files with distinct private names, moved the request by 200 ms, reloaded and reattached the correct original after rejecting a different one. Neither filename appeared in the observed requests to the relay. The received clip matched the guest preview byte for byte.
 
 ## Check the downloaded files
 

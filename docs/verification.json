@@ -2,7 +2,7 @@
   "pytest_passed": {
     "test_accessibility": 2,
     "test_durability": 12,
-    "test_editor": 8,
+    "test_editor": 9,
     "test_exchange": 2,
     "test_local": 11,
     "test_recovery": 12,
