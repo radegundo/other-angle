@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**18 of 21 build tasks verified** · 2026-12-30T17:05:07Z · [Interactive Gantt](planning/roadmap.html)
+**19 of 22 build tasks verified** · 2026-12-30T17:33:18Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -173,6 +173,14 @@ Collect checked artifacts, evidence, an interview walkthrough, checksums and a c
 Depends on P1, A3, T1, T2, T3, D3, R1.
 
 Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass.
+
+### R3 · Public source · done
+
+Check the complete Git history for private material. Publish the standalone source and verify the commits and files through an anonymous clone.
+
+Depends on P1, D1.
+
+A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified.
 
 ### F1 · Two physical phones · waiting
 

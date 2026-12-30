@@ -24,6 +24,7 @@
     ["D3","Design","Picture review",305,380,["D2"],"Review the rendered app and timeline on phone and desktop, compare with earlier captures and rebuild the film from the tested flow."],
     ["R1","Release","Reproducible launch",335,380,["M2","B3","W3"],"Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention."],
     ["R2","Release","Private release bundle",380,420,["P1","A3","T1","T2","T3","D3","R1"],"Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private."],
+    ["R3","Release","Public source",118,140,["P1","D1"],"Check the complete Git history for private material. Publish the standalone source and verify the commits and files through an anonymous clone."],
     ["F1","Field checks","Two physical phones",420,480,["R2"],"Observe real Android playback, consent and interrupted transfer with independent recordings, without using a browser test as a substitute."],
     ["F2","Field checks","Creator field study",480,600,["F1"],"Compare manual discovery with app-assisted recovery in five consenting pairs. Requires participants and separate outreach approval."]
   ]

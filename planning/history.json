@@ -286,5 +286,17 @@
     "at": "2026-12-30T17:05:07Z",
     "state": "working",
     "detail": "Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language."
+  },
+  {
+    "id": "R3",
+    "at": "2026-12-30T17:24:32Z",
+    "state": "working",
+    "detail": "Review the project history and verify the GitHub destination for public source."
+  },
+  {
+    "id": "R3",
+    "at": "2026-12-30T17:33:18Z",
+    "state": "done",
+    "detail": "A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified."
   }
 ]
