@@ -100,6 +100,8 @@ def editor(browser):
     )
     try:
         page.goto(PORTABLE.as_uri())
+        # Let the sample finish loading before the picker replaces the editor.
+        page.locator('.timer[data-frame="70"]').wait_for()
         yield page
         assert not failures, failures
     finally:
@@ -110,6 +112,9 @@ def request(browser, file, start):
     with editor(browser) as p:
         p.locator("#source-picker").set_input_files(file)
         slider = p.get_by_label("Start of five-second moment")
+        slider.or_(p.get_by_role("alert")).wait_for()
+        if p.get_by_role("alert").count():
+            raise RuntimeError(p.get_by_role("alert").inner_text())
         slider.fill(f"{start:.2f}")
         assert float(slider.input_value()) == start
         try:
@@ -170,6 +175,8 @@ def evaluate(root, working, limit):
         try:
             major = int(browser.version.split(".")[0])
             for i in range(size):
+                if i % 10 == 0:
+                    print(f"Starting batch at {i + 1}/{size}", file=sys.stderr, flush=True)
                 start = round(cue(i) * 50) / 50
                 query = request(browser, clips[i, "b"], start)
                 if query is None:
