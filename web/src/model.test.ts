@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   currentFrame,
+  lastCue,
+  parseCue,
   frameStops,
   audioPadding,
   levels,
@@ -95,5 +97,23 @@ describe('picture transport', () => {
     expect(stops).toHaveLength(150)
     expect(currentFrame(stops, 70 / 30)).toBe(70)
     expect(currentFrame(stops, 5)).toBe(149)
+  })
+})
+
+describe('start time entry', () => {
+  it('accepts seconds, minute timecodes and decimal commas on the 20 ms grid', () => {
+    expect(parseCue(' 01:04.25 ', 150)).toBe(64.26)
+    expect(parseCue('64,26', 150)).toBe(64.26)
+    expect(parseCue('8.1', 9)).toBe(8.1)
+    expect(parseCue('0', 9)).toBe(0)
+    expect(parseCue('00:09.00', 9)).toBe(9)
+  })
+  it('keeps the last full five seconds available and rejects out-of-range input', () => {
+    expect(lastCue(6.14)).toBe(1.14)
+    expect(lastCue(5.019)).toBe(0)
+    expect(lastCue(5)).toBe(0)
+    for (const value of ['-2', '1:60.0', '9.01', '', 'NaN', '0.111', '10s']) {
+      expect(parseCue(value, 9)).toBeNull()
+    }
   })
 })

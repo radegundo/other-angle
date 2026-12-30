@@ -32,6 +32,18 @@ export function time(seconds: number) {
     String(n % 100).padStart(2, '0')
   )
 }
+// The matcher searches a 20 ms grid. Work in integer centiseconds so
+// rounding cannot remove the last reachable cue of a recording.
+export function parseCue(text: string, maximum: number) {
+  const match = /^(?:(\d{1,2}):)?(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(text.trim())
+  if (!match || (match[1] !== undefined && +match[2] >= 60)) return null
+  const cents =
+    (Number(match[1] ?? 0) * 60 + Number(match[2])) * 100 + Number((match[3] ?? '').padEnd(2, '0'))
+  return cents <= Math.round(maximum * 100) ? Math.round(cents / 2) / 50 : null
+}
+export function lastCue(seconds: number) {
+  return Math.max(0, Math.floor(Math.round((seconds - LENGTH) * RATE) / (RATE / 50)) / 50)
+}
 export const bytes = (length: number) =>
   length >= 1048576
     ? (length / 1048576).toFixed(2) + ' MiB'
