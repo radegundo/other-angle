@@ -79,35 +79,47 @@ def mermaid(plan):
 
 
 def svg(plan):
-    """Opaque fallback for Markdown readers that impose their own theme on diagrams."""
+    """Opaque overview for hosts that cannot display the interactive schedule."""
     from html import escape
 
     tasks = plan["tasks"]
     groups = list(dict.fromkeys(t["group"] for t in tasks))
-    width, height = 950, 90 + 53 * len(groups)
+    width, height = 950, 154 + 52 * len(groups)
+    total = max(t["to"] for t in tasks)
+    build = [t for t in tasks if t["group"] != "Field checks"]
+    done = sum(t["state"] == "done" for t in build)
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="heading">',
-        '<title id="heading">Other Angle · estimated Gantt and verified tasks</title>',
-        '<rect width="100%" height="100%" fill="#ffffff"/>',
-        '<g font-family="system-ui, sans-serif" fill="#172135" font-size="16">',
+        f'<title id="heading">Other Angle · {done} of {len(build)} build tasks verified · planned hours</title>',
+        '<defs><pattern id="wait" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><rect width="3" height="6" fill="#cacad1"/></pattern></defs>',
+        f'<rect id="paper" width="{width}" height="{height}" fill="#151516"/>',
+        '<path d="M22 21H40V25M22 21V35H27" stroke="#f5f5f6" fill="none" stroke-width="2"/>',
+        '<rect x="28" y="26" width="18" height="14" fill="none" stroke="#ffcc32" stroke-width="2"/>',
+        '<g font-family="system-ui, sans-serif">',
     ]
 
-    def label(x, y, t, bold=False):
-        weight = 700 if bold else 500
-        lines.append(f'<text x="{x}" y="{y}" font-weight="{weight}">{escape(t)}</text>')
+    def label(x, y, t, size=14, weight=500, ink="#f5f5f6", align="start"):
+        lines.append(
+            f'<text x="{x}" y="{y}" text-anchor="{align}" font-size="{size}" fill="{ink}" font-weight="{weight}">{escape(t)}</text>'
+        )
 
-    label(18, 30, "Phase", True)
-    label(170, 30, "Verified", True)
-    label(255, 30, "Status", True)
+    soft = "#bebec4"
+    label(58, 37, "Other Angle", 20, 620)
+    label(204, 36, "Roadmap", 16, 500, soft)
+    label(928, 36, f"{done} of {len(build)} build tasks verified", 15, 550, align="end")
+    label(22, 80, "Phase", ink=soft)
+    label(180, 80, "Done", ink=soft)
+    label(248, 80, "Status", ink=soft)
     for i in range(6):
-        x = 390 + 104 * i
-        label(x - 7, 30, str(i * 2) + "h")
-        lines.append(f'<path d="M{x} 42V{height - 50}" stroke="#d5dce9"/>')
+        x = 392 + 104 * i
+        label(x, 80, f"{total * i / 300:g}h", ink=soft, align="middle")
+        lines.append(f'<path d="M{x} 96V{height - 58}" stroke="#363638"/>')
+    lines.append('<path d="M22 55H928M22 96H928" stroke="#414145"/>')
     colors = {
-        "working": ("#5636c5", "In progress"),
-        "done": ("#047054", "Verified"),
-        "waiting": ("#994305", "Waiting"),
-        "queued": ("#657593", "Planned"),
+        "working": ("#ffcc32", "In progress"),
+        "done": ("#92bee9", "Verified"),
+        "waiting": ("#cacad1", "Waiting"),
+        "queued": ("#aaaab1", "Planned"),
     }
     for i, group in enumerate(groups):
         phase = [t for t in tasks if t["group"] == group]
@@ -115,21 +127,23 @@ def svg(plan):
             st for st in ("working", "waiting", "queued", "done") if any(t["state"] == st for t in phase)
         )
         color, legend = colors[state]
-        y = 73 + i * 53
-        label(18, y, group, True)
-        label(180, y, str(sum(t["state"] == "done" for t in phase)) + " / " + str(len(phase)))
-        label(255, y, legend)
-        left = min(t["from"] for t in phase)
-        right = max(t["to"] for t in phase)
-        lines.append(
-            f'<rect x="{390 + 520 * left / 600:.2f}" y="{y - 15}" width="{520 * (right - left) / 600:.2f}" height="18" rx="4" fill="{color}"/>'
-        )
-        lines.append(f'<path d="M18 {y + 19}H930" stroke="#d5dce9"/>')
-    label(
-        18,
-        height - 18,
-        "Planned hours from kickoff · " + plan["updated"] + " · Field checks need devices or participants.",
-    )
+        y = 127 + i * 52
+        label(22, y, group, 15, 550)
+        label(181, y, f"{sum(t['state'] == 'done' for t in phase)} / {len(phase)}", ink=soft)
+        label(248, y, legend, ink=color)
+        for j, t in enumerate(phase):
+            x = 392 + 520 * t["from"] / total
+            length = 520 * (t["to"] - t["from"]) / total
+            top = y - 8 + (j - (len(phase) - 1) / 2) * 10
+            fill = "url(#wait)" if t["state"] == "waiting" else colors[t["state"]][0]
+            text = escape(f"{t['id']} · {t['title']} · {colors[t['state']][1]}")
+            lines.append(
+                f'<rect class="bar" x="{x:.2f}" y="{top:g}" width="{length:.2f}" height="7" rx="1" fill="{fill}"><title>{text}</title></rect>'
+            )
+        lines.append(f'<path d="M22 {y + 21}H928" stroke="#363638"/>')
+    updated = dt.datetime.fromisoformat(plan["updated"]).strftime("%d %b %Y, %H:%M UTC")
+    label(22, height - 24, "One bar per task · Planned hours from kickoff", 13, ink=soft)
+    label(928, height - 24, "Updated " + updated, 13, ink=soft, align="end")
     lines.append("</g></svg>")
     return "\n".join(lines) + "\n"
 

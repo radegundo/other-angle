@@ -50,9 +50,26 @@ def test_readable_roadmap(chromium):
         assert result["history"] >= 36, result
         print(width, theme, round(result["worst"], 2), result["history"])
         page.goto((plan / "schedule.svg").as_uri())
-        assert page.evaluate(
-            """() => [...document.querySelectorAll('text')].every(e=>e.getBBox().x+e.getBBox().width<=950 && getComputedStyle(e).fill==='rgb(23, 33, 53)')"""
-        )
+        assert page.locator("rect.bar title").count() == len(tasks)
+        result = page.evaluate("""() => {
+            const luminance = (node) => {
+              const c = getComputedStyle(node).fill.match(/[0-9.]+/g).map(Number);
+              const [r,g,b] = c.map(x=>x/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+              return r*.2126+g*.7152+b*.0722+.05;
+            }
+            const paper = document.querySelector('#paper'), bg = luminance(paper),
+              labels = [...document.querySelectorAll('text')], boxes = labels.map(e=>e.getBBox());
+            const worst = Math.min(...labels.map(e=>{
+              const fg = luminance(e);
+              return Math.max(fg,bg)/Math.min(fg,bg)
+            }));
+            const within = boxes.every(b=> b.x>=0 && b.y>=0 &&
+              b.x+b.width<=paper.getBBox().width && b.y+b.height<=paper.getBBox().height);
+            const overlaps = boxes.some((a,i)=>boxes.slice(i+1).some(b=>
+              a.x<b.x+b.width && b.x<a.x+a.width && a.y<b.y+b.height && b.y<a.y+a.height));
+            return {worst,within,overlaps};
+        }""")
+        assert result["worst"] >= 4.5 and result["within"] and not result["overlaps"], result
         page.close()
 
 
