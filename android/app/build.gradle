@@ -1,0 +1,88 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+// The Android and web demos use the exact same original media.
+abstract class StageCourtDemo extends DefaultTask {
+    @InputDirectory abstract DirectoryProperty getSourceDir()
+    @OutputDirectory abstract DirectoryProperty getResDir()
+    @TaskAction void copyDemo() {
+        project.copy {
+            from sourceDir
+            include 'court_a.mp4', 'court_b.mp4'
+            into resDir.dir('raw')
+        }
+        project.copy {
+            from sourceDir
+            include 'court_a.webp', 'court_b.webp'
+            into resDir.dir('drawable-nodpi')
+        }
+    }
+}
+def demo = tasks.register('stageCourtDemo', StageCourtDemo) {
+    sourceDir.set(rootProject.layout.projectDirectory.dir('../web/public/demo'))
+    resDir.set(layout.buildDirectory.dir('generated/court-demo'))
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.res.addGeneratedSourceDirectory(demo, { it.resDir })
+}
+def liveCheck = providers.gradleProperty('angleLive').orNull == 'true'
+android {
+    if (liveCheck) sourceSets.test.java.srcDir('src/liveTest/java')
+    namespace 'dev.otherangle.mobile'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'dev.otherangle.mobile'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true; buildConfig true }
+    testOptions.unitTests.includeAndroidResources = true
+    testOptions.unitTests.all {
+        maxHeapSize = '900m'
+        maxParallelForks = 1
+        jvmArgs '-XX:ActiveProcessorCount=2'
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+        if (liveCheck) {
+            def endpoint = providers.gradleProperty('angleLiveUrl').orNull
+            def fixture = providers.gradleProperty('angleLiveClip').orNull
+            if (!endpoint || !fixture) throw new GradleException('Supply angleLiveUrl and angleLiveClip for the opt-in loopback check.')
+            systemProperty 'angle.live.url', endpoint
+            systemProperty 'angle.live.clip', new File(fixture).absolutePath
+            outputs.upToDateWhen { false }
+        }
+        if (System.getenv('OA_TEST_HOME')) systemProperty 'user.home', System.getenv('OA_TEST_HOME')
+        if (System.getenv('OA_TEST_M2')) systemProperty 'maven.repo.local', System.getenv('OA_TEST_M2')
+        if (System.getenv('OA_TEST_TMP')) systemProperty 'java.io.tmpdir', System.getenv('OA_TEST_TMP')
+        systemProperty 'angle.vectors', rootProject.file('../engine/vectors').absolutePath
+    }
+}
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.02.00')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+    implementation 'androidx.media3:media3-exoplayer:1.6.1'
+    implementation 'androidx.media3:media3-ui:1.6.1'
+    implementation 'androidx.media3:media3-transformer:1.6.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    testImplementation platform('androidx.compose:compose-bom:2025.02.00')
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    testImplementation 'org.json:json:20250107'
+}

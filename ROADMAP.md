@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**9 of 18 build tasks verified** · 2026-12-30T15:50:24Z · [Interactive Gantt](planning/roadmap.html)
+**10 of 18 build tasks verified** · 2026-12-30T15:59:07Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -80,13 +80,13 @@ Depends on A1.
 
 The native app can create or join rooms, search the packaged recordings, preview an encoded silent clip and handle offset recovery. JVM and activity tests passed. Hardware playback remains open.
 
-### A3 · Build and verify APK · working
+### A3 · Build and verify APK · done
 
 Produce an installable signed development APK, verify its manifest and signature, and record JVM checks. Track device testing separately.
 
 Depends on A2.
 
-Signed development and instrumentation APKs built. Checking the Kotlin HTTP client against the live FastAPI process before sealing the package.
+Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware.
 
 ### W1 · Local search and replay · working
 
@@ -96,17 +96,21 @@ Depends on M1.
 
 Preparing two original MP4 recordings with independent camera geometry, synthetic audio and a known 7.34 s offset.
 
-### W2 · Invite and approval · queued
+### W2 · Invite and approval · working
 
 Share a guest link or QR. A second client reads only the sound request. No source footage is uploaded before approval.
 
 Depends on W1, B1.
 
-### W3 · Export and recovery · queued
+The browser client validates invitation fragments, handles room revisions and contacts only its own server. Building the join, consent and withdrawal screens.
+
+### W3 · Export and recovery · working
 
 Re-encode the requested window on the responder device. Preview, approve, resume from the confirmed byte and sync the delivered angle.
 
 Depends on W2, B2.
+
+A real browser export encoded 150 frames in 5.000 seconds. All selected frames passed the color-boundary check with no source audio or location metadata. Connecting verified downloads and resume.
 
 ### T1 · Two-client walkthrough · queued
 

@@ -136,5 +136,23 @@
     "at": "2026-12-30T15:50:24Z",
     "state": "done",
     "detail": "62 API cases passed under SQLite and PostgreSQL 17 combined. Concurrency checks cover simultaneous edits and approvals, five finalizers, rollback after an injected database error, reservations and timed deletion."
+  },
+  {
+    "id": "W2",
+    "at": "2026-12-30T15:56:48Z",
+    "state": "working",
+    "detail": "The browser client validates invitation fragments, handles room revisions and contacts only its own server. Building the join, consent and withdrawal screens."
+  },
+  {
+    "id": "W3",
+    "at": "2026-12-30T15:56:48Z",
+    "state": "working",
+    "detail": "A real browser export encoded 150 frames in 5.000 seconds. All selected frames passed the color-boundary check with no source audio or location metadata. Connecting verified downloads and resume."
+  },
+  {
+    "id": "A3",
+    "at": "2026-12-30T15:59:07Z",
+    "state": "done",
+    "detail": "Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware."
   }
 ]
