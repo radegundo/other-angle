@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import signal
 import subprocess as sp
 import sys
 import tempfile
@@ -44,10 +45,18 @@ def main():
             if log.is_file():
                 print(log.read_text()[-900:], file=sys.stderr)
             raise
+
+        # subprocess.run interrupts its child on an exception. Also shut down the
+        # detached postmaster when a CI executor asks us to terminate early.
+        def interrupted(signum, _frame):
+            raise SystemExit(128 + signum)
+
+        previous = signal.signal(signal.SIGTERM, interrupted)
         try:
             env["OA_TEST_PG"] = "postgresql://oa_test@/postgres?host=" + quote(tmp, safe="") + "&port=54792"
             return sp.run(sys.argv[1:], env=env, check=False).returncode
         finally:
+            signal.signal(signal.SIGTERM, previous)
             sp.run([*ctl, "-m", "fast", "stop"], env=env, check=True)
 
 
