@@ -29,7 +29,7 @@ Treat links and sound descriptions as sensitive. The server can read the descrip
 
 ## Evidence
 
-The Rust matcher found the correct recording first in **99 of 100 searches** on a fixed sample of paired microphones. Applying the confidence rule yielded **87 correct suggestions, 13 withheld, zero incorrect suggestions**. Median absolute offset error for the accepted suggestions was **11.3 ms**. Removing the correct recording produced no accepted suggestions in those 100 searches. These are exploratory audio measurements. Camera latency, real event conditions and the time people save require separate measurements.
+After the initial 100 queries, the Rust matcher was tested on **223 additional locations** with the acceptance thresholds fixed in advance. It ranked the correct recording first 220 times, suggested 199 correct matches and withheld 24. All 199 suggestions were within 50 ms of the known start, with **10.8 ms median absolute error**. When the paired recording was removed, no search produced a false suggestion. These are batch tests of paired microphones from one research collection. Camera latency, real event conditions and the time people save require separate measurements.
 
 [Experiment and limits](docs/benchmark.md) · [Verification record](docs/verification.md) · [Device and creator test plan](docs/field-checks.md)
 

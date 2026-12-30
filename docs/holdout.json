@@ -1,0 +1,31 @@
+{
+  "corpus": "TAU Urban Acoustic Scenes 2019 Mobile, Development",
+  "source": "https://doi.org/10.5281/zenodo.2589332",
+  "credit": "Audio Research Group at Tampere University of Technology",
+  "subset_seed": 30122027,
+  "split": "One B/C pair per unused location identifier, excluding the 82 development locations",
+  "accepted_correct_within_50_ms": 199,
+  "accepted_correct_within_100_ms": 199,
+  "query_seed": 122030,
+  "pairs": 223,
+  "locations": 223,
+  "candidates_per_query": 223,
+  "distinct_positions_per_candidate": 251,
+  "query_seconds": 5,
+  "hop_ms": 20,
+  "packet_bytes": 7144,
+  "minimum_score": 0.25,
+  "minimum_lead": 0.07,
+  "raw_top1_correct": 220,
+  "accepted_correct": 199,
+  "accepted_wrong": 0,
+  "withheld": 24,
+  "ambiguous": 1,
+  "without_true_clip_false_accepts": 0,
+  "accepted_correct_error_ms": {
+    "median": 10.816,
+    "p90": 24.395,
+    "max": 48.571
+  },
+  "reference": "Absolute difference to B crop start, including any original inter-device delay. These are sound recordings, not independent video trials."
+}

@@ -28,10 +28,10 @@ In the private bundle, play `artifacts/OtherAngle-demo.mp4`. The court footage a
 
 Use claims you can personally explain and reproduce. Keep contributions and any AI assistance accurate.
 
-- Built a Kotlin and React video matching app with a Rust/WebAssembly audio engine. Evaluated 100 paired recordings across 82 locations, obtaining 87 correct suggestions with 11.3 ms median offset error and withholding 13.
+- Built a Kotlin and React video matching app with a Rust/WebAssembly audio engine. On 223 held-out recording pairs, returned 199 correct suggestions with 10.8 ms median offset error and withheld 24.
 - Implemented resumable, permission-scoped video delivery with FastAPI, PostgreSQL and SQLite. Verified byte-identical downloads and one delivery ID per room across 48 local HTTPS failure tests with six concurrent clients per run.
 
-The second result measures recovery and integrity under a scripted fault. It makes no claim about production traffic. The first result comes from a selected audio development set, with the error calculated only among accepted results. Do not claim real users, time saved, app-store release, or testing on physical phones until those have happened.
+The second result measures recovery and integrity under a scripted fault. It makes no claim about production traffic. The first result comes from 223 new locations in a single audio development set, with the error calculated only among accepted results. Do not claim real users, time saved, app-store release, or testing on physical phones until those have happened.
 
 ## Questions worth preparing for
 
