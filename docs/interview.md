@@ -4,20 +4,22 @@
 
 ## A 32-second walkthrough
 
-In the private bundle, play `artifacts/OtherAngle-demo.mp4`. The court footage and instrumental score are original simulations. The screens come from the running app during a browser integration test. The right-hand video in the final comparison is the recovered download. The demonstration uses a controlled failure, and the media sent by the guest is silent.
+Play `artifacts/OtherAngle-demo.mp4` from the private build. The [Artemis I camera log](footage.md) identifies both NASA shots. They share the launch soundtrack, so use the [independent microphone study](benchmark.md) when talking about matching accuracy. The middle of the film is silent. Both audible passages come from Pad 933.
 
-| Time | Show | Say |
+| Time | Picture | Suggested narration |
 | --- | --- | --- |
-| 0–5 s | The near camera loses the ball behind the post. | “My friend filmed this too, but started recording earlier.” |
-| 5–9.5 s | A 7,144-byte request arrives. | “I choose five seconds. My phone sends a description of the sound.” |
-| 9.5–13.5 s | The second view starts 7.34 seconds into the other recording. | “My friend searches their own footage locally.” |
-| 13.5–17.5 s | Review the silent excerpt. | “They can decline or approve exactly what I’ll receive.” |
-| 17.5–22.5 s | The test discards the reply to a committed upload part. | “The server already has 131,072 bytes. After a reload, the next write starts there.” |
-| 22.5–32 s | Watch both views and the verified download. | “It went in. The file I received matches the approved preview byte for byte.” |
+| 0–5 s | Pad 933 fills with exhaust. | “I lost the shot at liftoff. Someone else filmed it from the roof.” |
+| 5–8 s | The editor opens on the blocked frame. | “I select five seconds and invite them.” |
+| 8–10.5 s | A 7,144-byte sound request arrives. | “My original stays here.” |
+| 10.5–13.7 s | Search on the second device. | “Their recording started 7.34 seconds earlier.” |
+| 13.7–17 s | The guest reviews the silent file. | “They decide whether to share this exact cut.” |
+| 17–22 s | A successful write loses its reply. The guest reloads. | “The server confirms it already has 128 KiB. That’s where the next write starts.” |
+| 22–29 s | Verify, replay and switch to the roof. | “The download matches the approved preview byte for byte. Here’s the view we were missing.” |
+| 29–32 s | Project and NASA credit. | Let the credit run. |
 
 ## Do it live
 
-1. Run `./start`. Open [the app](http://127.0.0.1:8765/). Choose **Try the demo** and pause near **00:02.34**. Switch between the two cameras. The application calculates the offset on each run.
+1. Run `./start`. Open [the app](http://127.0.0.1:8765/). Choose **Match by sound**. Switch between the two cameras with **1** and **2**. Hold on the last second of liftoff. Select **3** to compare. The application calculates the offset on each run.
 2. Select **Try with a friend**, then **Open demo in guest tab**. The second tab starts with only the guest role. Both tabs use the real API and share a browser profile. The integration suite also tests separate profiles.
 3. In the new tab, select **Open request**, **Check demo video**, then **Prepare clip for review**. Check **Pause after 128 KiB** and select **Approve and send**. This option is specific to practice footage.
 4. Refresh the guest tab, then press **Resume transfer**. This live rehearsal pauses at an acknowledged boundary. The film and the automated test exercise the harder case where the response disappears after the write commits.
@@ -44,12 +46,15 @@ The second result measures recovery and integrity under a scripted fault. It mak
 
 ## Recreate the film
 
-Start from the [development setup](runbook.md) with a Chromium browser and a private empty directory. The capture test writes synthetic screens, a verified download and aggregate offsets. The renderer needs about 500 MB of temporary space. Set `SAPO_BULK` to a private scratch directory if needed. The input folder must contain only the generated practice run.
+Begin with the [development setup](runbook.md) and a working Chromium build. Use an empty, private directory. The [integration test](../tests/browser/test_recovery.py) captures the actual browser views, the received file and an offset log. It uses only bundled media. Leave room links and participant footage out of all captures.
 
 ```sh
 export OA_SCREENSHOTS="$(mktemp -d)"
-uv run --frozen python -m pytest -q tests/browser/test_recovery.py -k lost_patch
+OA_FILM_FRAMES=1 uv run --frozen python -m pytest -q tests/browser/test_recovery.py -k lost_patch_ack
 uv run --frozen node web/demo/walkthrough.cjs
+uv run --frozen python -c "from tools.record import film; print(film('artifacts/OtherAngle-demo.mp4'))"
 ```
 
-The renderer uses the first camera’s waveform, the downloaded clip, test screenshots and an original synthesized score. The court input generator lives in [web/demo](../web/demo/). For a clean rebuild, run `uv run --frozen npm --prefix web run demo` and rebuild the web package and APK. Media bytes may vary with encoder builds. The [release hashes](verification.md) refer to the checked artifacts.
+The [renderer](../web/demo/walkthrough.cjs) uses about 800 MB of scratch space. It checks the SHA-256 digest and upload offsets first. It combines stills and 190 frames sampled by seeking the two browser views at 30 fps. It cuts from the verified replay to the actual downloaded file. The last two seconds of the launch fill the frame. The timing is edited for clarity and says nothing about network speed.
+
+Use `OA_SAMPLE_FRAMES` to save representative stills instead of encoding a movie. `OA_FILM` overrides the destination and `SAPO_BULK` can point at an existing scratch directory. The sample media is already in the checkout. See the [camera log](footage.md) to recut it from the NASA master. Encoders can produce different bytes. The [file hashes](verification.json) identify the checked build.
