@@ -57,16 +57,24 @@ def new_locations(root):
     return pairs
 
 
-def read(root, i, stem, device):
+def source_file(root, i, stem, device):
     file = root / "audio" / f"{stem}-{device}.wav"
     if not file.exists():
         file = root / "pairs" / f"{i + 1:03d}-{device}.wav"
         assert json.loads((root / "sample.json").read_text())[i]["stem"] == stem
-    rate, raw = wavfile.read(file)
+    return file
+
+
+def cue(i):
+    return float(np.random.default_rng([SEED, i + 1]).uniform(0.6, 4.4))
+
+
+def read(root, i, stem, device):
+    rate, raw = wavfile.read(source_file(root, i, stem, device))
     assert raw.ndim == 1 and raw.dtype.kind == "i" and 10 * rate <= len(raw) <= 10 * rate + 1
     start = 0
     if device == "b":
-        start = round(np.random.default_rng([SEED, i + 1]).uniform(0.6, 4.4) * rate)
+        start = round(cue(i) * rate)
         raw = raw[start : start + rate * 5]
     x = raw.astype(np.float32) / float(2 ** (raw.dtype.itemsize * 8 - 1))
     common = math.gcd(8000, rate)
