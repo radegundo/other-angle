@@ -1,168 +1,710 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Other Angle · Delivery roadmap</title>
-<style>
-html,body{margin:0;padding:0;background:#ffffff;color:#172135;color-scheme:light}
-#oa-plan{--paper:#ffffff;--ink:#172135;--soft:#465471;--line:#d5dce9;--panel:#edf2fa;--done:#047054;--working:#5636c5;--waiting:#994305;--queued:#657593;--selected:#efebff;background:var(--paper);color:var(--ink);color-scheme:light;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;max-width:1020px;margin:auto;padding:clamp(10px,2.4vw,16px);container-type:inline-size}
-@media (prefers-color-scheme:dark){
- html,body{background:#121824;color:#f4f6ff;color-scheme:dark}
- #oa-plan{--paper:#121824;--ink:#f4f6ff;--soft:#c5cee3;--line:#39455c;--panel:#202b40;--done:#5fe0b0;--working:#b7a3ff;--waiting:#ffc07c;--queued:#a6b6d2;--selected:#2e2850;color-scheme:dark}
-}
-#oa-plan :is(h1,h2,p,button,.name,.caption,strong,summary,li){color:var(--ink);-webkit-text-fill-color:currentColor}
-#oa-plan :is(.legend,.axis,.group,.foot,small){color:var(--soft);-webkit-text-fill-color:currentColor}
-#oa-plan .tool,#oa-plan .task{background-color:var(--paper)}
-#oa-plan *{box-sizing:border-box}
-#oa-plan h1,#oa-plan h2,#oa-plan p{margin:0}
-#oa-plan h1{font-size:clamp(20px,4.4cqw,26px);font-weight:710;line-height:1.15;letter-spacing:-.7px}
-#oa-plan h2{font-size:15px;font-weight:650}
-#oa-plan .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-#oa-plan small,#oa-plan .sub{color:var(--soft);font-size:12px}
-#oa-plan .hdr{margin:6px 0 15px}
-#oa-plan .meter{height:6px;background:var(--panel);overflow:hidden;border-radius:4px;margin:9px 0 8px}
-#oa-plan #progress{background:var(--done);height:100%}
-#oa-plan .toolbar{margin:16px 0 10px}
-#oa-plan button{font:inherit;cursor:pointer;background:var(--paper);color:var(--ink);border:0;text-align:left;padding:0}
-#oa-plan button:focus-visible{outline:2px solid var(--working);outline-offset:-2px}
-#oa-plan .tool{border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;font-weight:560}
-#oa-plan .tool[aria-pressed=true],#oa-plan .task:hover{background:var(--panel)}
-#oa-plan .legend{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--soft)}
-#oa-plan .key{display:inline-flex;gap:6px;align-items:center}
-#oa-plan .square{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--tone);flex-shrink:0}
-#oa-plan .timeline{--lhs:clamp(164px,34cqw,272px);display:grid;grid-template-columns:var(--lhs) minmax(0,1fr);gap:10px;align-items:center;width:100%}
-#oa-plan .axis{font-size:11.5px;color:var(--soft);padding:6px 0;border-bottom:1px solid var(--line)}
-#oa-plan .scale{position:relative;height:18px}
-#oa-plan .scale span{position:absolute;top:0;transform:translateX(-50%)}
-#oa-plan .scale span:first-child{transform:none}
-#oa-plan .scale span:last-child{transform:translateX(-100%)}
-#oa-plan .task{width:100%;border-bottom:1px solid var(--line)}
-#oa-plan .task.selected .name{font-weight:700}
-#oa-plan .task.selected{background:var(--selected)}
-#oa-plan .name{padding:9px 4px;display:flex;gap:7px;align-items:center;line-height:1.32;font-size:13px;font-weight:550;min-height:44px}
-#oa-plan .caption{flex:1}
-#oa-plan .name small{font-size:11px;white-space:nowrap}
-#oa-plan .track{position:relative;align-self:stretch;background:linear-gradient(to right,var(--line) 1px, transparent 1px) left center/20% 100%}
-#oa-plan .bar{position:absolute;height:14px;min-width:3px;top:50%;transform:translateY(-50%);background:var(--tone);border-radius:4px}
-#oa-plan .bar.queued{background:var(--tone)}
-#oa-plan .bar.waiting{background:repeating-linear-gradient(-50deg,var(--tone),var(--tone) 3px,transparent 3px,transparent 6px)}
-#oa-plan .track small{position:absolute;inset:0;display:grid;place-items:center}
-#oa-plan .detail{padding:13px 15px;margin-top:12px;border-radius:12px;background:var(--panel)}
-#oa-plan .detail p{font-size:13px;line-height:1.48;margin:5px 0}
-#oa-plan .detail small{display:block;margin-top:6px}
-#oa-plan .group{font-size:12px;color:var(--soft);font-weight:650;padding:11px 0 5px}
-#oa-plan .axis .half{display:none}
-#oa-plan .detail summary{cursor:pointer;min-height:36px;padding:10px 0 4px;font-size:12px;font-weight:650}
-#oa-plan .detail ol{padding-left:20px;margin:6px 0 0}
-#oa-plan .detail li{font-size:12.5px;line-height:1.55;padding:2px 0;overflow-wrap:anywhere}
-#oa-plan .detail li small{margin:0 0 4px}
-#oa-plan .detail p{overflow-wrap:anywhere}
-@media (pointer:coarse){#oa-plan .tool,#oa-plan .detail summary{min-height:44px}}
-#oa-plan .foot{font-size:11.5px;color:var(--soft);padding:9px 0 4px}
-@container(max-width:515px){
- #oa-plan .timeline{--lhs:42%;gap:6px}
- #oa-plan .name{font-size:12px;gap:4px;padding:8px 2px;min-height:48px}
- #oa-plan .name small{font-size:11px}
- #oa-plan .caption{overflow-wrap:anywhere}
- #oa-plan .legend{font-size:11.5px;gap:5px 12px}
- #oa-plan .axis{font-size:11px}
- #oa-plan .row{gap:7px}
- #oa-plan .detail{padding:11px}
- #oa-plan .tool{padding:10px;font-size:12px}
- #oa-plan .axis .mid{display:none}
- #oa-plan .axis .half{display:inline}
-}
-</style></head>
-<body><main id="oa-plan">
- <div class="hdr"><div class="row"><h1>Other Angle</h1><small id="stamp"></small></div>
- <div class="meter" role="progressbar" aria-label="Verified build tasks"><div id="progress"></div></div>
- <div class="row"><strong id="summary"></strong><small id="checks"></small></div></div>
- <div class="row toolbar">
-  <div class="legend" id="legend"></div>
-  <div class="row"><button id="mode" class="tool" aria-pressed="false">Actual times</button><button id="level" class="tool" aria-pressed="false">Show tasks</button></div>
- </div>
- <div id="chart" aria-label="Gantt timeline"></div>
- <section class="detail" aria-live="polite" id="detail"></section>
- <div class="foot" id="foot"></div>
-</main>
-<script>
-(()=>{
-const data={"project":"Other Angle","baseline":"2026-12-30T15:25:49Z","description":"A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.","tasks":[{"id":"P1","group":"Foundation","title":"Roadmap and recovery","from":0,"to":15,"needs":[],"acceptance":"Persist a Gantt baseline, dependencies, status history and restart instructions. Regenerate the same views from saved records.","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections.","start":"2026-12-30T15:25:49Z","end":"2026-12-30T15:39:32Z"},{"id":"P2","group":"Foundation","title":"Exchange contract","from":0,"to":15,"needs":[],"acceptance":"Document the two roles, packet, expiry, versioning, approval and retry protocol. Supply identical audio fixtures for each client.","state":"done","detail":"docs/protocol.md and engine/vectors. Reference identifies the 2.40 s fixture at a score of 0.783.","start":"2026-12-30T15:27:04Z","end":"2026-12-30T15:29:11Z"},{"id":"M1","group":"Search","title":"Rust audio engine","from":15,"to":55,"needs":["P2"],"acceptance":"Native and WebAssembly builds emit 7,144 bytes, recover a known offset, reject silence and identify competing peaks.","state":"done","detail":"Four Rust tests and a WebAssembly check passed. Both builds match the 7,144-byte reference exactly and locate 2.40 s. They handle quiet audio and repeated peaks.","start":"2026-12-30T15:31:53Z","end":"2026-12-30T15:37:00Z"},{"id":"M2","group":"Search","title":"Real recording benchmark","from":55,"to":85,"needs":["M1"],"acceptance":"Re-evaluate the 100 selected cross-device pairs and withheld-match cases. Publish reproducible aggregate results and limitations.","state":"done","detail":"After the 100-pair study, fixed the thresholds and checked 223 additional locations. All 199 suggested clips were correct and within 50 ms. Withheld 24 and accepted none of 223 missing-target cases. Both audio reports reproduced exactly.","start":"2026-12-30T15:37:00Z","end":"2026-12-30T16:48:23Z"},{"id":"B1","group":"Backend","title":"Rooms and permissions","from":25,"to":80,"needs":["P2"],"acceptance":"Scope access by role. Rotate request revisions. Expire rooms. Retain no original media, filenames or plaintext capability tokens.","state":"done","detail":"30 room checks across SQLite and PostgreSQL 17 passed. Tests cover token scope, private responses, revision conflicts, expiry, creation quotas, restart and five simultaneous create retries.","start":"2026-12-30T15:31:53Z","end":"2026-12-30T15:46:02Z"},{"id":"B2","group":"Backend","title":"Resumable clip delivery","from":80,"to":120,"needs":["B1"],"acceptance":"Bind approval to the excerpt and revision. Accept offset-checked chunks and finalize once, even after a retry.","state":"done","detail":"20 transfer checks passed across both databases, including wrong hashes, silent MP4 and WebM, crossing a 1 MiB block, competing writes, replayed completion and withdrawal during inspection.","start":"2026-12-30T15:46:02Z","end":"2026-12-30T15:49:23Z"},{"id":"B3","group":"Backend","title":"Database and failure tests","from":120,"to":165,"needs":["B2"],"acceptance":"Exercise PostgreSQL and SQLite, competing writes, invalid inputs, authorization, restarts, expiry and cancellation.","state":"done","detail":"62 API cases passed under SQLite and PostgreSQL 17 combined. Concurrency checks cover simultaneous edits and approvals, five finalizers, rollback after an injected database error, reservations and timed deletion.","start":"2026-12-30T15:49:23Z","end":"2026-12-30T15:50:24Z"},{"id":"A1","group":"Android","title":"Native match and picker","from":10,"to":95,"needs":["P2"],"acceptance":"Select local media, compute and import portable requests, synchronize a preview and test reference offsets on the JVM.","state":"done","detail":"The Kotlin JVM tests reproduce the reference packet and 2,400 ms offset. They also cover repeated peaks, cross-file ties, silence and malformed requests. On-device preview remains a field check.","start":"2026-12-30T15:27:21Z","end":"2026-12-30T15:42:09Z"},{"id":"A2","group":"Android","title":"Approval and transfer","from":95,"to":210,"needs":["A1"],"acceptance":"Create or join a room, preview a real export before consent, resume interrupted delivery and play the returned excerpt.","state":"done","detail":"The native app can create or join rooms, search the packaged recordings, preview an encoded silent clip and handle offset recovery. JVM and activity tests passed. Hardware playback remains open.","start":"2026-12-30T15:42:09Z","end":"2026-12-30T15:49:23Z"},{"id":"A3","group":"Android","title":"Build and verify APK","from":210,"to":260,"needs":["A2"],"acceptance":"Produce an installable signed development APK, verify its manifest and signature, and record JVM checks. Track device testing separately.","state":"done","detail":"Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware.","start":"2026-12-30T15:49:23Z","end":"2026-12-30T15:59:07Z"},{"id":"W1","group":"Web","title":"Local search and replay","from":90,"to":170,"needs":["M1"],"acceptance":"Choose recordings, find a match across multiple candidates, handle ties and no result, compare angles and exchange request files locally.","state":"done","detail":"Opened the compiled app offline. Saved and reimported a .angle request across tabs. Two candidates returned the right 7.54 s offset for a 0.20 s crop. Repeated, absent and invalid cases passed.","start":"2026-12-30T15:42:09Z","end":"2026-12-30T16:10:26Z"},{"id":"W2","group":"Web","title":"Invite and approval","from":170,"to":210,"needs":["W1","B1"],"acceptance":"Share a guest link or QR. A second client reads only the sound request. No source footage is uploaded before approval.","state":"done","detail":"A guest opened the private link and reviewed the export. An independent server-side capture received no media before explicit approval. The requester could share by link or QR and withdraw.","start":"2026-12-30T15:56:48Z","end":"2026-12-30T16:10:26Z"},{"id":"W3","group":"Web","title":"Export and recovery","from":210,"to":270,"needs":["W2","B2"],"acceptance":"Re-encode the requested window on the responder device. Preview, approve, resume from the confirmed byte and sync the delivered angle.","state":"done","detail":"Five browser recovery checks passed, including a lost response after 131,072 bytes. Reload reused the approval key, resumed at the next byte and cleared the cached export after verification.","start":"2026-12-30T15:56:48Z","end":"2026-12-30T16:12:34Z"},{"id":"T1","group":"Integration","title":"Two-client walkthrough","from":270,"to":305,"needs":["W3","B3"],"acceptance":"Run independent client contexts against the real service. Validate the selected range, media preview, private uploads and playback.","state":"done","detail":"Browser peers exchanged clips and verified the ball in frame. A JVM peer running the Android matcher and network code also exchanged clips in both directions with Chromium on SQLite and PostgreSQL. Host decoding leaves phone hardware unverified.","start":"2026-12-30T16:07:42Z","end":"2026-12-30T16:48:23Z"},{"id":"T2","group":"Integration","title":"Reliability and privacy","from":305,"to":345,"needs":["T1"],"acceptance":"Exercise a lost response, repeat completion, revocation, stale invites, ambiguous sound and a clean restart. Check clip boundaries.","state":"done","detail":"Dropped a response after 131,072 bytes, reloaded and resumed without repeats. Checked stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone. All 89 Python and browser cases passed across both stores.","start":"2026-12-30T16:07:42Z","end":"2026-12-30T16:36:13Z"},{"id":"T3","group":"Integration","title":"Layout and usability","from":290,"to":340,"needs":["W3"],"acceptance":"Verify narrow and desktop screens, keyboard navigation, loading and error states. Supply a self-contained practice case.","state":"done","detail":"Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task.","start":"2026-12-30T16:07:42Z","end":"2026-12-30T16:48:23Z"},{"id":"D1","group":"Design","title":"Footage and direction","from":85,"to":145,"needs":["P1"],"acceptance":"Review professional multicam editors, document the chosen visual direction and verify the source, rights and timing of two real camera views.","state":"done","detail":"DESIGN.md and docs/footage.md record the reference, camera IDs, source, credit and edit points. The compiled matcher recovered 7.34 s, 7.54 s after shifting A, two repeated peaks and no overlap on the short file.","start":"2026-12-30T16:54:12Z","end":"2026-12-30T17:05:07Z"},{"id":"D2","group":"Design","title":"Edit and compare","from":145,"to":305,"needs":["D1","W3","A3"],"acceptance":"Open on real footage. Provide direct, precise controls, accessible focus and quiet dark surfaces across the web app, Android and roadmap.","state":"working","detail":"Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language.","start":"2026-12-30T17:05:07Z","end":null},{"id":"D3","group":"Design","title":"Picture review","from":305,"to":380,"needs":["D2"],"acceptance":"Review the rendered app and timeline on phone and desktop, compare with earlier captures and rebuild the film from the tested flow.","state":"queued","detail":"","start":null,"end":null},{"id":"R1","group":"Release","title":"Reproducible launch","from":335,"to":380,"needs":["M2","B3","W3"],"acceptance":"Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention.","state":"done","detail":"Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The architecture, retention, private setup and test guide are in docs. Compose and Caddy configurations parse. The Docker daemon was inaccessible.","start":"2026-12-30T16:12:35Z","end":"2026-12-30T16:36:13Z"},{"id":"R2","group":"Release","title":"Private release bundle","from":380,"to":420,"needs":["P1","A3","T1","T2","T3","D3","R1"],"acceptance":"Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private.","state":"working","detail":"Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass.","start":"2026-12-30T16:36:13Z","end":null},{"id":"R3","group":"Release","title":"Public source","from":118,"to":140,"needs":["P1","D1"],"acceptance":"Check the complete Git history for private material. Publish the standalone source and verify the commits and files through an anonymous clone.","state":"done","detail":"A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified.","start":"2026-12-30T17:24:32Z","end":"2026-12-30T17:33:18Z"},{"id":"F1","group":"Field checks","title":"Two physical phones","from":420,"to":480,"needs":["R2"],"acceptance":"Observe real Android playback, consent and interrupted transfer with independent recordings, without using a browser test as a substitute.","state":"waiting","detail":"Device panel has no Android device. Native behavior remains unverified until hardware is available.","start":null,"end":null},{"id":"F2","group":"Field checks","title":"Creator field study","from":480,"to":600,"needs":["F1"],"acceptance":"Compare manual discovery with app-assisted recovery in five consenting pairs. Requires participants and separate outreach approval.","state":"waiting","detail":"Requires volunteer recordings and permission for outreach. No one has been contacted.","start":null,"end":null}],"updated":"2026-12-30T17:33:18Z","history":[{"id":"P1","at":"2026-12-30T15:25:49Z","state":"working","detail":"Set up persistent tracking in the private project repository."},{"id":"P2","at":"2026-12-30T15:27:04Z","state":"working","detail":"Wire protocol and common fixture design."},{"id":"A1","at":"2026-12-30T15:27:21Z","state":"working","detail":"Local Android toolchain preparation and Kotlin source."},{"id":"P2","at":"2026-12-30T15:29:11Z","state":"done","detail":"docs/protocol.md and engine/vectors. Reference identifies the 2.40 s fixture at a score of 0.783."},{"id":"F1","at":"2026-12-30T15:29:12Z","state":"waiting","detail":"Device panel has no Android device. Native behavior remains unverified until hardware is available."},{"id":"F2","at":"2026-12-30T15:29:13Z","state":"waiting","detail":"Requires volunteer recordings and permission for outreach. No one has been contacted."},{"id":"M1","at":"2026-12-30T15:31:53Z","state":"working","detail":"Building the local signal processor and independent check of the OAF1 vectors."},{"id":"B1","at":"2026-12-30T15:31:53Z","state":"working","detail":"Setting up isolated database and API dependencies."},{"id":"P1","at":"2026-12-30T15:32:08Z","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Desktop and mobile checks covered 56 selections each."},{"id":"M1","at":"2026-12-30T15:37:00Z","state":"done","detail":"Four Rust tests and a WebAssembly check passed. Both builds match the 7,144-byte reference exactly and locate 2.40 s. They handle quiet audio and repeated peaks."},{"id":"M2","at":"2026-12-30T15:37:00Z","state":"working","detail":"Repeat the fixed TAU Mobile cross-device study using the production Rust scorer and same-clip alternatives."},{"id":"M2","at":"2026-12-30T15:39:32Z","state":"done","detail":"Rust benchmark on 100 TAU Mobile pairs. 87 correct suggestions, 13 withheld, zero incorrect suggestions, zero accepted when the true recording was removed. Median accepted error 11.293 ms. See docs/benchmark.md."},{"id":"P1","at":"2026-12-30T15:39:32Z","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections."},{"id":"A1","at":"2026-12-30T15:42:09Z","state":"done","detail":"The Kotlin JVM tests reproduce the reference packet and 2,400 ms offset. They also cover repeated peaks, cross-file ties, silence and malformed requests. On-device preview remains a field check."},{"id":"A2","at":"2026-12-30T15:42:09Z","state":"working","detail":"The native client now exchanges expiring requests, previews the silent export before approval, and can recover a transfer. Verifying the UI and built-in court demo."},{"id":"W1","at":"2026-12-30T15:42:09Z","state":"working","detail":"Preparing two original MP4 recordings with independent camera geometry, synthetic audio and a known 7.34 s offset."},{"id":"B1","at":"2026-12-30T15:46:02Z","state":"done","detail":"30 room checks across SQLite and PostgreSQL 17 passed. Tests cover token scope, private responses, revision conflicts, expiry, creation quotas, restart and five simultaneous create retries."},{"id":"B2","at":"2026-12-30T15:46:02Z","state":"working","detail":"Implementing atomic offset checks, issued approval keys, silent media validation and authenticated byte ranges."},{"id":"B2","at":"2026-12-30T15:49:23Z","state":"done","detail":"20 transfer checks passed across both databases, including wrong hashes, silent MP4 and WebM, crossing a 1 MiB block, competing writes, replayed completion and withdrawal during inspection."},{"id":"B3","at":"2026-12-30T15:49:23Z","state":"working","detail":"Verifying additional restart, capacity, contention and cleanup behavior together on both stores."},{"id":"A2","at":"2026-12-30T15:49:23Z","state":"done","detail":"The native app can create or join rooms, search the packaged recordings, preview an encoded silent clip and handle offset recovery. JVM and activity tests passed. Hardware playback remains open."},{"id":"A3","at":"2026-12-30T15:49:23Z","state":"working","detail":"Signed development and instrumentation APKs built. Checking the Kotlin HTTP client against the live FastAPI process before sealing the package."},{"id":"B3","at":"2026-12-30T15:50:24Z","state":"done","detail":"62 API cases passed under SQLite and PostgreSQL 17 combined. Concurrency checks cover simultaneous edits and approvals, five finalizers, rollback after an injected database error, reservations and timed deletion."},{"id":"W2","at":"2026-12-30T15:56:48Z","state":"working","detail":"The browser client validates invitation fragments, handles room revisions and contacts only its own server. Building the join, consent and withdrawal screens."},{"id":"W3","at":"2026-12-30T15:56:48Z","state":"working","detail":"A real browser export encoded 150 frames in 5.000 seconds. All selected frames passed the color-boundary check with no source audio or location metadata. Connecting verified downloads and resume."},{"id":"A3","at":"2026-12-30T15:59:07Z","state":"done","detail":"Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware."},{"id":"T1","at":"2026-12-30T16:07:42Z","state":"working","detail":"Driving two independent Chromium profiles through a real service and comparing network bytes with the approved preview."},{"id":"T2","at":"2026-12-30T16:07:42Z","state":"working","detail":"Simulating lost responses, interrupted uploads, reloads, changed requests and withdrawal at the browser boundary."},{"id":"T3","at":"2026-12-30T16:07:42Z","state":"working","detail":"Checked the practice recordings at desktop, tablet and phone sizes. Verifying keyboard use, error states and offline behavior."},{"id":"W1","at":"2026-12-30T16:10:26Z","state":"done","detail":"Opened the compiled app offline. Saved and reimported a .angle request across tabs. Two candidates returned the right 7.54 s offset for a 0.20 s crop. Repeated, absent and invalid cases passed."},{"id":"W2","at":"2026-12-30T16:10:26Z","state":"done","detail":"A guest opened the private link and reviewed the export. An independent server-side capture received no media before explicit approval. The requester could share by link or QR and withdraw."},{"id":"W3","at":"2026-12-30T16:12:34Z","state":"done","detail":"Five browser recovery checks passed, including a lost response after 131,072 bytes. Reload reused the approval key, resumed at the next byte and cleared the cached export after verification."},{"id":"T1","at":"2026-12-30T16:12:34Z","state":"done","detail":"Two independent browser profiles exchanged the demo on SQLite. The approved preview, received blocks and reopened file matched byte for byte. Closing the room removed access from both tabs."},{"id":"T2","at":"2026-12-30T16:12:35Z","state":"done","detail":"Passed interrupted-retry and discard paths, revised an open review, rejected the wrong original after reload, and confirmed the offline cache holds no private routes. The color-boundary test verified all 150 frames."},{"id":"R1","at":"2026-12-30T16:12:35Z","state":"working","detail":"Preparing local launch, configuration, deployment examples and an interview guide with reproducible tests."},{"id":"T3","at":"2026-12-30T16:14:40Z","state":"done","detail":"Keyboard and narrow-layout checks passed at 320, 390, 768, 820 and 1,280 px. Automated accessibility checks covered six screens. The self-contained HTML passed eight browser journeys plus five viewport checks across the suite."},{"id":"T3","at":"2026-12-30T16:14:47Z","state":"done","detail":"Test count clarified. Nine offline cases passed, including five viewport and keyboard runs at 320, 390, 768, 820 and 1,280 px. A separate automated accessibility check covered six screens."},{"id":"T1","at":"2026-12-30T16:36:13Z","state":"done","detail":"Two isolated profiles exchanged a verified clip on SQLite and PostgreSQL. At 2.34 seconds the pole obscured the ball in A and it was visible above the rim in B. A single laptop can also rehearse the real exchange in a guest tab."},{"id":"T2","at":"2026-12-30T16:36:13Z","state":"done","detail":"Dropped a response after 131,072 bytes, reloaded and resumed without repeats. Checked stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone. All 89 Python and browser cases passed across both stores."},{"id":"R1","at":"2026-12-30T16:36:13Z","state":"done","detail":"Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The architecture, retention, private setup and test guide are in docs. Compose and Caddy configurations parse. The Docker daemon was inaccessible."},{"id":"R2","at":"2026-12-30T16:36:13Z","state":"working","detail":"Packaging a source snapshot, offline app, Android builds, 32-second walkthrough, test evidence and checksums. Verification includes a clean extraction and fresh start."},{"id":"M2","at":"2026-12-30T16:48:23Z","state":"done","detail":"After the 100-pair study, fixed the thresholds and checked 223 additional locations. All 199 suggested clips were correct and within 50 ms. Withheld 24 and accepted none of 223 missing-target cases. Both audio reports reproduced exactly."},{"id":"T1","at":"2026-12-30T16:48:23Z","state":"done","detail":"Browser peers exchanged clips and verified the ball in frame. A JVM peer running the Android matcher and network code also exchanged clips in both directions with Chromium on SQLite and PostgreSQL. Host decoding leaves phone hardware unverified."},{"id":"T3","at":"2026-12-30T16:48:23Z","state":"done","detail":"Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task."},{"id":"R2","at":"2026-12-30T16:54:12Z","state":"working","detail":"Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass."},{"id":"D1","at":"2026-12-30T16:54:12Z","state":"working","detail":"Final Cut is the selected reference. Review real footage and build the comparison around a visible playhead, familiar transport controls and two cameras."},{"id":"D1","at":"2026-12-30T17:05:07Z","state":"done","detail":"DESIGN.md and docs/footage.md record the reference, camera IDs, source, credit and edit points. The compiled matcher recovered 7.34 s, 7.54 s after shifting A, two repeated peaks and no overlap on the short file."},{"id":"D2","at":"2026-12-30T17:05:07Z","state":"working","detail":"Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language."},{"id":"R3","at":"2026-12-30T17:24:32Z","state":"working","detail":"Review the project history and verify the GitHub destination for public source."},{"id":"R3","at":"2026-12-30T17:33:18Z","state":"done","detail":"A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified."}]};
-const root=document.getElementById('oa-plan'), by=id=>root.querySelector('#'+id);
-const groups=Array.from(new Set(data.tasks.map(t=>t.group)));
-const statuses={done:'Verified',working:'In progress',queued:'Planned',waiting:'Waiting'};
-const delta=t=>(Date.parse(t)-Date.parse(data.baseline))/60000;
-const stamp=t=>new Date(t).toLocaleString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' UTC';
-const el=(tag,cls,label)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(label!==undefined)a.textContent=label;return a};
-const tone=(a,state)=>a.style.setProperty('--tone','var(--'+state+')');
-const count=tasks=>tasks.filter(t=>t.state==='done').length;
-const build=data.tasks.filter(t=>t.group!=='Field checks'),field=data.tasks.filter(t=>t.group==='Field checks');
-by('stamp').textContent=stamp(data.updated);
-by('summary').textContent=count(build)+' / '+build.length+' build tasks verified';
-by('checks').textContent=count(field)+' / '+field.length+' field checks verified';
-const prog=by('progress');prog.style.width=(100*count(build)/build.length)+'%';
-prog.parentElement.setAttribute('aria-valuenow',count(build));prog.parentElement.setAttribute('aria-valuemax',build.length);
-for(const [state,title] of Object.entries(statuses)){
- const key=el('span','key');tone(key,state);key.append(el('span','square'),el('span','',title));by('legend').append(key)
-}
-let actual=false,expanded=false,selected=build.find(t=>t.state==='working')||build.find(t=>t.state!=='done')||build.at(-1);
-function detail(task){
- const holder=by('detail');holder.replaceChildren();const r=el('div','row');
- r.append(el('h2','',task.id+' · '+task.title),el('small','',statuses[task.state]));holder.append(r,el('p','',task.acceptance));
- if(task.detail)holder.append(el('p','',task.detail));
- const notes=[];
- if(task.needs.length)notes.push('Requires '+task.needs.join(', '));
- if(task.start)notes.push('Started '+stamp(task.start));
- if(task.end)notes.push('Verified '+stamp(task.end));
- if(notes.length)holder.append(el('small','',notes.join(' · ')));
- const earlier=data.history.filter(entry=>entry.id===task.id).slice(0,-1).reverse();
- if(earlier.length) {
-  const box=el('details',''), entries=el('ol','');
-  box.append(el('summary','',earlier.length===1?'Earlier update':'Earlier updates ('+earlier.length+')'),entries);
-  for(const entry of earlier){
-   const item=el('li','');
-   item.append(el('small','',stamp(entry.at)+' · '+statuses[entry.state]),document.createTextNode(entry.detail));entries.append(item)
-  }
-  holder.append(box)
- }
-}
-function render(){
- const chart=by('chart');chart.replaceChildren();
- const max=actual?Math.max(5,Math.ceil(delta(data.updated)/5)*5):Math.max(...data.tasks.map(t=>t.to));
- const axis=el('div','timeline axis'),scale=el('div','scale');
- for(const x of [0,.2,.4,.5,.6,.8,1]){
-  const cls=x===.5?'half':x===0||x===1?'':'mid';
-  const label=max>180?(+(x*max/60).toFixed(1))+'h':(+(x*max).toFixed(1))+'m';
-  scale.append(el('span',cls,label));scale.lastElementChild.style.left=(x*100)+'%'
- }
- axis.append(el('span','',actual?'Elapsed time':'Planned hours'),scale);chart.append(axis);
- function bar(list,summary){
-  const rep=list.find(t=>t.state==='working')||list.find(t=>t.state==='waiting')||list.find(t=>t.state!=='done')||list.at(-1);
-  const title=summary?rep.group:rep.title,state=rep.state, btn=el('button','timeline task'),name=el('span','name'),track=el('span','track');
-  tone(btn,state);btn.type='button';
-  btn.setAttribute('aria-label',title+', '+statuses[state]+', '+count(list)+' of '+list.length+' verified');
-  name.append(el('span','square'),el('span','caption',title),el('small','',summary?count(list)+'/'+list.length:rep.id));
-  const items=actual?list.filter(t=>t.start):list;
-  if(items.length){
-   const start=Math.min(...items.map(t=>actual?delta(t.start):t.from)),end=Math.max(...items.map(t=>actual?delta(t.end||data.updated):t.to));
-   const b=el('span','bar '+state);b.style.left=(100*start/max)+'%';b.style.width=(100*(end-start)/max)+'%';track.append(b);
-  }else track.append(el('small','',state==='waiting'?'Waiting':'Pending'));
-  if(list.includes(selected)){btn.classList.add('selected');btn.setAttribute('aria-pressed','true')}else btn.setAttribute('aria-pressed','false');
-  btn.append(name,track);
-  btn.onclick=()=>{
-   selected=rep;
-   for(const x of chart.querySelectorAll('button')){x.classList.toggle('selected',x===btn);x.setAttribute('aria-pressed',String(x===btn))}
-   detail(selected)
-  };
-  chart.append(btn)
- }
- for(const group of groups){
-  const tasks=data.tasks.filter(t=>t.group===group);
-  if(expanded){chart.append(el('div','group',group));tasks.forEach(t=>bar([t],false))}
-  else bar(tasks,true)
- }
- detail(selected);by('level').textContent=expanded?'Show phases':'Show tasks';by('level').setAttribute('aria-pressed',String(expanded));
- by('mode').textContent=actual?'Show plan':'Actual times';by('mode').setAttribute('aria-pressed',String(actual));
- by('foot').textContent=(actual?'Start to verification or latest checkpoint. ':'Estimates from kickoff. ')+'Kickoff '+stamp(data.baseline)+'. Select a row for evidence.'
-}
-by('mode').onclick=()=>{actual=!actual;render()};by('level').onclick=()=>{expanded=!expanded;render()};render()
-})();
-</script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Other Angle · Delivery roadmap</title>
+    <style>
+      /* Standalone theme */
+      html,
+      body {
+        margin: 0;
+        color-scheme: dark;
+        background: #151516;
+        color: #f5f5f6;
+      }
+      #oa-plan {
+        --paper: #151516;
+        --ink: #f5f5f6;
+        --soft: #bebec4;
+        --line: #39393d;
+        --rule: #303034;
+        --panel: #222224;
+        --selected: #302f2b;
+        --done: #92bee9;
+        --working: #ffcc32;
+        --waiting: #cacad1;
+        --queued: #909097;
+        --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        max-width: 1120px;
+        margin: auto;
+        padding: clamp(12px, 3vw, 32px);
+        container-type: inline-size;
+      }
+      @media (prefers-color-scheme: light), print {
+        html,
+        body {
+          color-scheme: light;
+          background: #f7f7f8;
+          color: #1a1b1e;
+        }
+        #oa-plan {
+          --paper: #f7f7f8;
+          --ink: #1a1b1e;
+          --soft: #4d5057;
+          --line: #c9cacf;
+          --rule: #dddee2;
+          --panel: #ebebed;
+          --selected: #f3ecd4;
+          --done: #286395;
+          --working: #815700;
+          --waiting: #4d5059;
+          --queued: #656970;
+        }
+      }
+      /* Shared layout */
+      #oa-plan * {
+        box-sizing: border-box;
+      }
+      #oa-plan :is(h1, h2, p, button, .name, .caption, strong, summary, li) {
+        color: var(--ink);
+        -webkit-text-fill-color: currentColor;
+      }
+      #oa-plan :is(.legend, .axis, .group, .foot, small) {
+        color: var(--soft);
+        -webkit-text-fill-color: currentColor;
+      }
+      #oa-plan h1,
+      #oa-plan h2,
+      #oa-plan p {
+        margin: 0;
+      }
+      #oa-plan h1 {
+        font-size: 18px;
+        font-weight: 620;
+        letter-spacing: -0.04em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #oa-plan h1 span {
+        font-size: 15px;
+        font-weight: 460;
+        letter-spacing: -0.02em;
+        color: var(--soft);
+        border-left: 1px solid var(--line);
+        padding-left: 12px;
+      }
+      #oa-plan h2 {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.012em;
+      }
+      #oa-plan .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #oa-plan small {
+        font-size: 12px;
+      }
+      #oa-plan .logo {
+        color: var(--ink);
+      }
+      #oa-plan .header {
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+      #oa-plan .numbers {
+        font-size: 13px;
+        margin: 14px 0;
+      }
+      #oa-plan .numbers strong {
+        font-weight: 550;
+      }
+      #oa-plan .toolbar {
+        margin: 16px 0 11px;
+      }
+      #oa-plan button {
+        font: inherit;
+        cursor: pointer;
+        background: var(--paper);
+        color: var(--ink);
+        border: 0;
+        text-align: left;
+        padding: 0;
+      }
+      #oa-plan button:focus-visible {
+        outline: 2px solid var(--working);
+        outline-offset: -2px;
+      }
+      #oa-plan .tools {
+        gap: 6px;
+      }
+      #oa-plan .tool {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        background: var(--panel);
+        border-radius: 4px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 520;
+        min-height: 32px;
+      }
+      #oa-plan .tool svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #oa-plan .tool:hover,
+      #oa-plan .task:hover {
+        background: var(--panel);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      #oa-plan .tool[aria-pressed='true'] {
+        color: var(--working);
+        background: var(--selected);
+      }
+      #oa-plan .legend {
+        display: flex;
+        gap: 8px 18px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 12px;
+      }
+      #oa-plan .key {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+      }
+      #oa-plan .glyph {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 15px;
+        color: var(--tone);
+      }
+      #oa-plan .glyph svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #oa-plan .timeline {
+        --lhs: clamp(182px, 32cqw, 304px);
+        display: grid;
+        grid-template-columns: var(--lhs) minmax(0, 1fr);
+        align-items: center;
+        width: 100%;
+      }
+      #oa-plan .axis {
+        font-size: 12px;
+        line-height: 20px;
+        padding: 8px 0 5px;
+        border-block: 1px solid var(--line);
+      }
+      #oa-plan .scale {
+        position: relative;
+        height: 20px;
+        font: 12px/20px var(--mono);
+      }
+      #oa-plan .scale span {
+        position: absolute;
+        top: 0;
+        transform: translateX(-50%);
+      }
+      #oa-plan .scale span:first-child {
+        transform: none;
+      }
+      #oa-plan .scale span:last-child {
+        transform: translateX(-100%);
+      }
+      #oa-plan .axis .half {
+        display: none;
+      }
+      #oa-plan .task {
+        width: 100%;
+        border-bottom: 1px solid var(--rule);
+      }
+      #oa-plan .task.selected .caption {
+        font-weight: 660;
+      }
+      #oa-plan .task.selected {
+        background: var(--selected);
+      }
+      #oa-plan .task.selected .name {
+        border-left-color: var(--working);
+      }
+      #oa-plan .name {
+        padding: 9px 16px 9px 8px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        line-height: 1.38;
+        font-size: 13px;
+        font-weight: 500;
+        min-height: 46px;
+        border-left: 3px solid transparent;
+      }
+      #oa-plan .caption {
+        flex: 1;
+      }
+      #oa-plan .name small {
+        font: 12px var(--mono);
+        white-space: nowrap;
+      }
+      #oa-plan .track {
+        position: relative;
+        align-self: stretch;
+        display: grid;
+        align-content: center;
+        gap: 3px;
+        background: linear-gradient(to right, var(--rule) 1px, transparent 1px) left center/20% 100%;
+      }
+      #oa-plan .slot {
+        display: block;
+        position: relative;
+        height: 6px;
+      }
+      #oa-plan .bar {
+        position: absolute;
+        height: 100%;
+        background: var(--tone);
+        border-radius: 1px;
+      }
+      #oa-plan .bar.waiting {
+        background: repeating-linear-gradient(
+          -50deg,
+          var(--tone),
+          var(--tone) 3px,
+          transparent 3px,
+          transparent 6px
+        );
+      }
+      #oa-plan .track.individual .slot {
+        height: 13px;
+      }
+      #oa-plan .track small {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      #oa-plan .detail {
+        padding: 16px;
+        margin-top: 8px;
+        background: var(--panel);
+      }
+      #oa-plan .detail p {
+        font-size: 13px;
+        line-height: 1.55;
+        margin: 5px 0;
+        overflow-wrap: anywhere;
+        max-width: 95ch;
+      }
+      #oa-plan .detail p.scope {
+        color: var(--soft);
+      }
+      #oa-plan .detail small {
+        display: block;
+      }
+      #oa-plan .detail > small {
+        margin-top: 9px;
+      }
+      #oa-plan .group {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        padding: 12px 0 5px;
+      }
+      #oa-plan .detail summary {
+        cursor: pointer;
+        min-height: 34px;
+        padding: 10px 0 2px;
+        font-size: 12px;
+        font-weight: 530;
+      }
+      #oa-plan .detail ol {
+        padding-left: 20px;
+        margin: 6px 0 0;
+      }
+      #oa-plan .detail li {
+        font-size: 12.5px;
+        line-height: 1.55;
+        padding: 2px 0;
+        overflow-wrap: anywhere;
+      }
+      #oa-plan .detail li small {
+        margin: 0 0 4px;
+      }
+      #oa-plan .foot {
+        font-size: 12px;
+        padding: 10px 0;
+      }
+      @media (pointer: coarse) {
+        #oa-plan .tool,
+        #oa-plan .detail summary {
+          min-height: 44px;
+        }
+      }
+      @container (max-width:600px) {
+        #oa-plan .timeline {
+          --lhs: 45%;
+        }
+        #oa-plan .name {
+          font-size: 12px;
+          gap: 5px;
+          padding: 8px 9px 8px 4px;
+          min-height: 48px;
+        }
+        #oa-plan .name small,
+        #oa-plan .scale {
+          font-size: 11px;
+        }
+        #oa-plan .caption {
+          overflow-wrap: anywhere;
+        }
+        #oa-plan .legend {
+          font-size: 11.5px;
+          gap: 6px 12px;
+        }
+        #oa-plan .axis {
+          font-size: 11px;
+        }
+        #oa-plan .row {
+          gap: 6px;
+        }
+        #oa-plan .tool {
+          padding: 8px 10px;
+        }
+        #oa-plan .axis .mid {
+          display: none;
+        }
+        #oa-plan .axis .half {
+          display: inline;
+        }
+        #oa-plan .track {
+          background-size: 50% 100%;
+        }
+        #oa-plan .glyph {
+          width: 13px;
+        }
+        #oa-plan .toolbar {
+          gap: 12px;
+        }
+      }
+      @container (max-width:390px) {
+        #oa-plan .name {
+          display: grid;
+          grid-template-columns: 14px minmax(0, 1fr);
+          row-gap: 1px;
+        }
+        #oa-plan .name small {
+          grid-column: 2;
+        }
+        #oa-plan .legend {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+        }
+        #oa-plan .tools {
+          width: 100%;
+        }
+        #oa-plan .tool {
+          flex: 1;
+          justify-content: center;
+        }
+        #oa-plan .numbers {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="oa-plan">
+      <div class="hdr">
+        <div class="row header">
+          <h1>
+            <svg class="logo" width="25" height="22" viewBox="0 0 46 39" fill="none" aria-hidden="true">
+              <path d="M3 4H35V10M3 4V28H11" stroke="currentColor" stroke-width="3" />
+              <path d="M12 12H43V36H12Z" stroke="var(--working)" stroke-width="3" />
+            </svg>
+            Other Angle <span>Roadmap</span>
+          </h1>
+          <small id="stamp"></small>
+        </div>
+        <div class="row numbers"><strong id="summary"></strong><small id="checks"></small></div>
+      </div>
+      <div class="row toolbar">
+        <div class="legend" id="legend"></div>
+        <div class="row tools">
+          <button id="mode" class="tool" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.4" />
+              <path d="M8 4v4l3 2" /></svg
+            ><span>Actual times</span>
+          </button>
+          <button id="level" class="tool" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1 3h2m3 0h9M1 8h2m3 0h9M1 13h2m3 0h9" /></svg
+            ><span>Show tasks</span>
+          </button>
+        </div>
+      </div>
+      <div id="chart" aria-label="Gantt timeline"></div>
+      <div class="foot" id="foot"></div>
+      <section class="detail" aria-live="polite" id="detail"></section>
+    </main>
+    <script>
+      ;(() => {
+        const data = {"project":"Other Angle","baseline":"2026-12-30T15:25:49Z","description":"A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.","tasks":[{"id":"P1","group":"Foundation","title":"Roadmap and recovery","from":0,"to":15,"needs":[],"acceptance":"Persist a Gantt baseline, dependencies, status history and restart instructions. Regenerate the same views from saved records.","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections.","start":"2026-12-30T15:25:49Z","end":"2026-12-30T15:39:32Z"},{"id":"P2","group":"Foundation","title":"Exchange contract","from":0,"to":15,"needs":[],"acceptance":"Document the two roles, packet, expiry, versioning, approval and retry protocol. Supply identical audio fixtures for each client.","state":"done","detail":"docs/protocol.md and engine/vectors. Reference identifies the 2.40 s fixture at a score of 0.783.","start":"2026-12-30T15:27:04Z","end":"2026-12-30T15:29:11Z"},{"id":"M1","group":"Search","title":"Rust audio engine","from":15,"to":55,"needs":["P2"],"acceptance":"Native and WebAssembly builds emit 7,144 bytes, recover a known offset, reject silence and identify competing peaks.","state":"done","detail":"Four Rust tests and a WebAssembly check passed. Both builds match the 7,144-byte reference exactly and locate 2.40 s. They handle quiet audio and repeated peaks.","start":"2026-12-30T15:31:53Z","end":"2026-12-30T15:37:00Z"},{"id":"M2","group":"Search","title":"Real recording benchmark","from":55,"to":85,"needs":["M1"],"acceptance":"Re-evaluate the 100 selected cross-device pairs and withheld-match cases. Publish reproducible aggregate results and limitations.","state":"done","detail":"After the 100-pair study, fixed the thresholds and checked 223 additional locations. All 199 suggested clips were correct and within 50 ms. Withheld 24 and accepted none of 223 missing-target cases. Both audio reports reproduced exactly.","start":"2026-12-30T15:37:00Z","end":"2026-12-30T16:48:23Z"},{"id":"B1","group":"Backend","title":"Rooms and permissions","from":25,"to":80,"needs":["P2"],"acceptance":"Scope access by role. Rotate request revisions. Expire rooms. Retain no original media, filenames or plaintext capability tokens.","state":"done","detail":"30 room checks across SQLite and PostgreSQL 17 passed. Tests cover token scope, private responses, revision conflicts, expiry, creation quotas, restart and five simultaneous create retries.","start":"2026-12-30T15:31:53Z","end":"2026-12-30T15:46:02Z"},{"id":"B2","group":"Backend","title":"Resumable clip delivery","from":80,"to":120,"needs":["B1"],"acceptance":"Bind approval to the excerpt and revision. Accept offset-checked chunks and finalize once, even after a retry.","state":"done","detail":"20 transfer checks passed across both databases, including wrong hashes, silent MP4 and WebM, crossing a 1 MiB block, competing writes, replayed completion and withdrawal during inspection.","start":"2026-12-30T15:46:02Z","end":"2026-12-30T15:49:23Z"},{"id":"B3","group":"Backend","title":"Database and failure tests","from":120,"to":165,"needs":["B2"],"acceptance":"Exercise PostgreSQL and SQLite, competing writes, invalid inputs, authorization, restarts, expiry and cancellation.","state":"done","detail":"62 API cases passed under SQLite and PostgreSQL 17 combined. Concurrency checks cover simultaneous edits and approvals, five finalizers, rollback after an injected database error, reservations and timed deletion.","start":"2026-12-30T15:49:23Z","end":"2026-12-30T15:50:24Z"},{"id":"A1","group":"Android","title":"Native match and picker","from":10,"to":95,"needs":["P2"],"acceptance":"Select local media, compute and import portable requests, synchronize a preview and test reference offsets on the JVM.","state":"done","detail":"The Kotlin JVM tests reproduce the reference packet and 2,400 ms offset. They also cover repeated peaks, cross-file ties, silence and malformed requests. On-device preview remains a field check.","start":"2026-12-30T15:27:21Z","end":"2026-12-30T15:42:09Z"},{"id":"A2","group":"Android","title":"Approval and transfer","from":95,"to":210,"needs":["A1"],"acceptance":"Create or join a room, preview a real export before consent, resume interrupted delivery and play the returned excerpt.","state":"done","detail":"The native app can create or join rooms, search the packaged recordings, preview an encoded silent clip and handle offset recovery. JVM and activity tests passed. Hardware playback remains open.","start":"2026-12-30T15:42:09Z","end":"2026-12-30T15:49:23Z"},{"id":"A3","group":"Android","title":"Build and verify APK","from":210,"to":260,"needs":["A2"],"acceptance":"Produce an installable signed development APK, verify its manifest and signature, and record JVM checks. Track device testing separately.","state":"done","detail":"Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware.","start":"2026-12-30T15:49:23Z","end":"2026-12-30T15:59:07Z"},{"id":"W1","group":"Web","title":"Local search and replay","from":90,"to":170,"needs":["M1"],"acceptance":"Choose recordings, find a match across multiple candidates, handle ties and no result, compare angles and exchange request files locally.","state":"done","detail":"Opened the compiled app offline. Saved and reimported a .angle request across tabs. Two candidates returned the right 7.54 s offset for a 0.20 s crop. Repeated, absent and invalid cases passed.","start":"2026-12-30T15:42:09Z","end":"2026-12-30T16:10:26Z"},{"id":"W2","group":"Web","title":"Invite and approval","from":170,"to":210,"needs":["W1","B1"],"acceptance":"Share a guest link or QR. A second client reads only the sound request. No source footage is uploaded before approval.","state":"done","detail":"A guest opened the private link and reviewed the export. An independent server-side capture received no media before explicit approval. The requester could share by link or QR and withdraw.","start":"2026-12-30T15:56:48Z","end":"2026-12-30T16:10:26Z"},{"id":"W3","group":"Web","title":"Export and recovery","from":210,"to":270,"needs":["W2","B2"],"acceptance":"Re-encode the requested window on the responder device. Preview, approve, resume from the confirmed byte and sync the delivered angle.","state":"done","detail":"Five browser recovery checks passed, including a lost response after 131,072 bytes. Reload reused the approval key, resumed at the next byte and cleared the cached export after verification.","start":"2026-12-30T15:56:48Z","end":"2026-12-30T16:12:34Z"},{"id":"T1","group":"Integration","title":"Two-client walkthrough","from":270,"to":305,"needs":["W3","B3"],"acceptance":"Run independent client contexts against the real service. Validate the selected range, media preview, private uploads and playback.","state":"done","detail":"Browser peers exchanged clips and verified the ball in frame. A JVM peer running the Android matcher and network code also exchanged clips in both directions with Chromium on SQLite and PostgreSQL. Host decoding leaves phone hardware unverified.","start":"2026-12-30T16:07:42Z","end":"2026-12-30T16:48:23Z"},{"id":"T2","group":"Integration","title":"Reliability and privacy","from":305,"to":345,"needs":["T1"],"acceptance":"Exercise a lost response, repeat completion, revocation, stale invites, ambiguous sound and a clean restart. Check clip boundaries.","state":"done","detail":"Dropped a response after 131,072 bytes, reloaded and resumed without repeats. Checked stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone. All 89 Python and browser cases passed across both stores.","start":"2026-12-30T16:07:42Z","end":"2026-12-30T16:36:13Z"},{"id":"T3","group":"Integration","title":"Layout and usability","from":290,"to":340,"needs":["W3"],"acceptance":"Verify narrow and desktop screens, keyboard navigation, loading and error states. Supply a self-contained practice case.","state":"done","detail":"Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task.","start":"2026-12-30T16:07:42Z","end":"2026-12-30T16:48:23Z"},{"id":"D1","group":"Design","title":"Footage and direction","from":85,"to":145,"needs":["P1"],"acceptance":"Review professional multicam editors, document the chosen visual direction and verify the source, rights and timing of two real camera views.","state":"done","detail":"DESIGN.md and docs/footage.md record the reference, camera IDs, source, credit and edit points. The compiled matcher recovered 7.34 s, 7.54 s after shifting A, two repeated peaks and no overlap on the short file.","start":"2026-12-30T16:54:12Z","end":"2026-12-30T17:05:07Z"},{"id":"D2","group":"Design","title":"Edit and compare","from":145,"to":305,"needs":["D1","W3","A3"],"acceptance":"Open on real footage. Provide direct, precise controls, accessible focus and quiet dark surfaces across the web app, Android and roadmap.","state":"working","detail":"Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language.","start":"2026-12-30T17:05:07Z","end":null},{"id":"D3","group":"Design","title":"Picture review","from":305,"to":380,"needs":["D2"],"acceptance":"Review the rendered app and timeline on phone and desktop, compare with earlier captures and rebuild the film from the tested flow.","state":"queued","detail":"","start":null,"end":null},{"id":"R1","group":"Release","title":"Reproducible launch","from":335,"to":380,"needs":["M2","B3","W3"],"acceptance":"Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention.","state":"done","detail":"Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The architecture, retention, private setup and test guide are in docs. Compose and Caddy configurations parse. The Docker daemon was inaccessible.","start":"2026-12-30T16:12:35Z","end":"2026-12-30T16:36:13Z"},{"id":"R2","group":"Release","title":"Private release bundle","from":380,"to":420,"needs":["P1","A3","T1","T2","T3","D3","R1"],"acceptance":"Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private.","state":"working","detail":"Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass.","start":"2026-12-30T16:36:13Z","end":null},{"id":"R3","group":"Release","title":"Public source","from":118,"to":140,"needs":["P1","D1"],"acceptance":"Check the complete Git history for private material. Publish the standalone source and verify the commits and files through an anonymous clone.","state":"done","detail":"A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified.","start":"2026-12-30T17:24:32Z","end":"2026-12-30T17:33:18Z"},{"id":"F1","group":"Field checks","title":"Two physical phones","from":420,"to":480,"needs":["R2"],"acceptance":"Observe real Android playback, consent and interrupted transfer with independent recordings, without using a browser test as a substitute.","state":"waiting","detail":"Device panel has no Android device. Native behavior remains unverified until hardware is available.","start":null,"end":null},{"id":"F2","group":"Field checks","title":"Creator field study","from":480,"to":600,"needs":["F1"],"acceptance":"Compare manual discovery with app-assisted recovery in five consenting pairs. Requires participants and separate outreach approval.","state":"waiting","detail":"Requires volunteer recordings and permission for outreach. No one has been contacted.","start":null,"end":null}],"updated":"2026-12-30T17:33:18Z","history":[{"id":"P1","at":"2026-12-30T15:25:49Z","state":"working","detail":"Set up persistent tracking in the private project repository."},{"id":"P2","at":"2026-12-30T15:27:04Z","state":"working","detail":"Wire protocol and common fixture design."},{"id":"A1","at":"2026-12-30T15:27:21Z","state":"working","detail":"Local Android toolchain preparation and Kotlin source."},{"id":"P2","at":"2026-12-30T15:29:11Z","state":"done","detail":"docs/protocol.md and engine/vectors. Reference identifies the 2.40 s fixture at a score of 0.783."},{"id":"F1","at":"2026-12-30T15:29:12Z","state":"waiting","detail":"Device panel has no Android device. Native behavior remains unverified until hardware is available."},{"id":"F2","at":"2026-12-30T15:29:13Z","state":"waiting","detail":"Requires volunteer recordings and permission for outreach. No one has been contacted."},{"id":"M1","at":"2026-12-30T15:31:53Z","state":"working","detail":"Building the local signal processor and independent check of the OAF1 vectors."},{"id":"B1","at":"2026-12-30T15:31:53Z","state":"working","detail":"Setting up isolated database and API dependencies."},{"id":"P1","at":"2026-12-30T15:32:08Z","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Desktop and mobile checks covered 56 selections each."},{"id":"M1","at":"2026-12-30T15:37:00Z","state":"done","detail":"Four Rust tests and a WebAssembly check passed. Both builds match the 7,144-byte reference exactly and locate 2.40 s. They handle quiet audio and repeated peaks."},{"id":"M2","at":"2026-12-30T15:37:00Z","state":"working","detail":"Repeat the fixed TAU Mobile cross-device study using the production Rust scorer and same-clip alternatives."},{"id":"M2","at":"2026-12-30T15:39:32Z","state":"done","detail":"Rust benchmark on 100 TAU Mobile pairs. 87 correct suggestions, 13 withheld, zero incorrect suggestions, zero accepted when the true recording was removed. Median accepted error 11.293 ms. See docs/benchmark.md."},{"id":"P1","at":"2026-12-30T15:39:32Z","state":"done","detail":"The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections."},{"id":"A1","at":"2026-12-30T15:42:09Z","state":"done","detail":"The Kotlin JVM tests reproduce the reference packet and 2,400 ms offset. They also cover repeated peaks, cross-file ties, silence and malformed requests. On-device preview remains a field check."},{"id":"A2","at":"2026-12-30T15:42:09Z","state":"working","detail":"The native client now exchanges expiring requests, previews the silent export before approval, and can recover a transfer. Verifying the UI and built-in court demo."},{"id":"W1","at":"2026-12-30T15:42:09Z","state":"working","detail":"Preparing two original MP4 recordings with independent camera geometry, synthetic audio and a known 7.34 s offset."},{"id":"B1","at":"2026-12-30T15:46:02Z","state":"done","detail":"30 room checks across SQLite and PostgreSQL 17 passed. Tests cover token scope, private responses, revision conflicts, expiry, creation quotas, restart and five simultaneous create retries."},{"id":"B2","at":"2026-12-30T15:46:02Z","state":"working","detail":"Implementing atomic offset checks, issued approval keys, silent media validation and authenticated byte ranges."},{"id":"B2","at":"2026-12-30T15:49:23Z","state":"done","detail":"20 transfer checks passed across both databases, including wrong hashes, silent MP4 and WebM, crossing a 1 MiB block, competing writes, replayed completion and withdrawal during inspection."},{"id":"B3","at":"2026-12-30T15:49:23Z","state":"working","detail":"Verifying additional restart, capacity, contention and cleanup behavior together on both stores."},{"id":"A2","at":"2026-12-30T15:49:23Z","state":"done","detail":"The native app can create or join rooms, search the packaged recordings, preview an encoded silent clip and handle offset recovery. JVM and activity tests passed. Hardware playback remains open."},{"id":"A3","at":"2026-12-30T15:49:23Z","state":"working","detail":"Signed development and instrumentation APKs built. Checking the Kotlin HTTP client against the live FastAPI process before sealing the package."},{"id":"B3","at":"2026-12-30T15:50:24Z","state":"done","detail":"62 API cases passed under SQLite and PostgreSQL 17 combined. Concurrency checks cover simultaneous edits and approvals, five finalizers, rollback after an injected database error, reservations and timed deletion."},{"id":"W2","at":"2026-12-30T15:56:48Z","state":"working","detail":"The browser client validates invitation fragments, handles room revisions and contacts only its own server. Building the join, consent and withdrawal screens."},{"id":"W3","at":"2026-12-30T15:56:48Z","state":"working","detail":"A real browser export encoded 150 frames in 5.000 seconds. All selected frames passed the color-boundary check with no source audio or location metadata. Connecting verified downloads and resume."},{"id":"A3","at":"2026-12-30T15:59:07Z","state":"done","detail":"Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware."},{"id":"T1","at":"2026-12-30T16:07:42Z","state":"working","detail":"Driving two independent Chromium profiles through a real service and comparing network bytes with the approved preview."},{"id":"T2","at":"2026-12-30T16:07:42Z","state":"working","detail":"Simulating lost responses, interrupted uploads, reloads, changed requests and withdrawal at the browser boundary."},{"id":"T3","at":"2026-12-30T16:07:42Z","state":"working","detail":"Checked the practice recordings at desktop, tablet and phone sizes. Verifying keyboard use, error states and offline behavior."},{"id":"W1","at":"2026-12-30T16:10:26Z","state":"done","detail":"Opened the compiled app offline. Saved and reimported a .angle request across tabs. Two candidates returned the right 7.54 s offset for a 0.20 s crop. Repeated, absent and invalid cases passed."},{"id":"W2","at":"2026-12-30T16:10:26Z","state":"done","detail":"A guest opened the private link and reviewed the export. An independent server-side capture received no media before explicit approval. The requester could share by link or QR and withdraw."},{"id":"W3","at":"2026-12-30T16:12:34Z","state":"done","detail":"Five browser recovery checks passed, including a lost response after 131,072 bytes. Reload reused the approval key, resumed at the next byte and cleared the cached export after verification."},{"id":"T1","at":"2026-12-30T16:12:34Z","state":"done","detail":"Two independent browser profiles exchanged the demo on SQLite. The approved preview, received blocks and reopened file matched byte for byte. Closing the room removed access from both tabs."},{"id":"T2","at":"2026-12-30T16:12:35Z","state":"done","detail":"Passed interrupted-retry and discard paths, revised an open review, rejected the wrong original after reload, and confirmed the offline cache holds no private routes. The color-boundary test verified all 150 frames."},{"id":"R1","at":"2026-12-30T16:12:35Z","state":"working","detail":"Preparing local launch, configuration, deployment examples and an interview guide with reproducible tests."},{"id":"T3","at":"2026-12-30T16:14:40Z","state":"done","detail":"Keyboard and narrow-layout checks passed at 320, 390, 768, 820 and 1,280 px. Automated accessibility checks covered six screens. The self-contained HTML passed eight browser journeys plus five viewport checks across the suite."},{"id":"T3","at":"2026-12-30T16:14:47Z","state":"done","detail":"Test count clarified. Nine offline cases passed, including five viewport and keyboard runs at 320, 390, 768, 820 and 1,280 px. A separate automated accessibility check covered six screens."},{"id":"T1","at":"2026-12-30T16:36:13Z","state":"done","detail":"Two isolated profiles exchanged a verified clip on SQLite and PostgreSQL. At 2.34 seconds the pole obscured the ball in A and it was visible above the rim in B. A single laptop can also rehearse the real exchange in a guest tab."},{"id":"T2","at":"2026-12-30T16:36:13Z","state":"done","detail":"Dropped a response after 131,072 bytes, reloaded and resumed without repeats. Checked stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone. All 89 Python and browser cases passed across both stores."},{"id":"R1","at":"2026-12-30T16:36:13Z","state":"done","detail":"Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The architecture, retention, private setup and test guide are in docs. Compose and Caddy configurations parse. The Docker daemon was inaccessible."},{"id":"R2","at":"2026-12-30T16:36:13Z","state":"working","detail":"Packaging a source snapshot, offline app, Android builds, 32-second walkthrough, test evidence and checksums. Verification includes a clean extraction and fresh start."},{"id":"M2","at":"2026-12-30T16:48:23Z","state":"done","detail":"After the 100-pair study, fixed the thresholds and checked 223 additional locations. All 199 suggested clips were correct and within 50 ms. Withheld 24 and accepted none of 223 missing-target cases. Both audio reports reproduced exactly."},{"id":"T1","at":"2026-12-30T16:48:23Z","state":"done","detail":"Browser peers exchanged clips and verified the ball in frame. A JVM peer running the Android matcher and network code also exchanged clips in both directions with Chromium on SQLite and PostgreSQL. Host decoding leaves phone hardware unverified."},{"id":"T3","at":"2026-12-30T16:48:23Z","state":"done","detail":"Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task."},{"id":"R2","at":"2026-12-30T16:54:12Z","state":"working","detail":"Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass."},{"id":"D1","at":"2026-12-30T16:54:12Z","state":"working","detail":"Final Cut is the selected reference. Review real footage and build the comparison around a visible playhead, familiar transport controls and two cameras."},{"id":"D1","at":"2026-12-30T17:05:07Z","state":"done","detail":"DESIGN.md and docs/footage.md record the reference, camera IDs, source, credit and edit points. The compiled matcher recovered 7.34 s, 7.54 s after shifting A, two repeated peaks and no overlap on the short file."},{"id":"D2","at":"2026-12-30T17:05:07Z","state":"working","detail":"Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language."},{"id":"R3","at":"2026-12-30T17:24:32Z","state":"working","detail":"Review the project history and verify the GitHub destination for public source."},{"id":"R3","at":"2026-12-30T17:33:18Z","state":"done","detail":"A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified."}]}
+        const root = document.getElementById('oa-plan'),
+          by = (id) => root.querySelector('#' + id)
+        const groups = Array.from(new Set(data.tasks.map((t) => t.group)))
+        const statuses = {
+          done: 'Verified',
+          working: 'In progress',
+          queued: 'Planned',
+          waiting: 'Waiting',
+        }
+        const delta = (t) => (Date.parse(t) - Date.parse(data.baseline)) / 60000
+        const stamp = (t) =>
+          new Date(t).toLocaleString('en-GB', {
+            timeZone: 'UTC',
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }) + ' UTC'
+        const el = (tag, cls, label) => {
+          const a = document.createElement(tag)
+          if (cls) a.className = cls
+          if (label !== undefined) a.textContent = label
+          return a
+        }
+        const tone = (a, state) => a.style.setProperty('--tone', 'var(--' + state + ')')
+        const count = (tasks) => tasks.filter((t) => t.state === 'done').length
+        const build = data.tasks.filter((t) => t.group !== 'Field checks'),
+          field = data.tasks.filter((t) => t.group === 'Field checks')
+        by('stamp').textContent = stamp(data.updated)
+        by('summary').textContent = count(build) + ' / ' + build.length + ' build tasks verified'
+        by('checks').textContent = count(field) + ' / ' + field.length + ' field checks verified'
+        const drawSymbol = (state) => {
+          const mark = el('span', 'glyph'),
+            ns = 'http://www.w3.org/2000/svg'
+          const path = {
+            done: 'M2.5 8.5 6 12 13.5 4',
+            waiting: 'M5 4v8M11 4v8',
+            queued: 'M2.5 8h11',
+            working: 'M3 13V3l10 5Z',
+          }
+          const icon = document.createElementNS(ns, 'svg'),
+            shape = document.createElementNS(ns, 'path')
+          icon.setAttribute('viewBox', '0 0 16 16')
+          mark.setAttribute('aria-hidden', 'true')
+          shape.setAttribute('d', path[state])
+          icon.append(shape)
+          mark.append(icon)
+          return mark
+        }
+        for (const [state, title] of Object.entries(statuses)) {
+          const key = el('span', 'key')
+          tone(key, state)
+          key.append(drawSymbol(state), el('span', '', title))
+          by('legend').append(key)
+        }
+        const initial = new URLSearchParams(location.hash.slice(1))
+        let actual = initial.get('time') === 'actual',
+          expanded = initial.get('rows') === 'tasks'
+        let selected =
+          build.find((t) => t.state === 'working') ||
+          build.find((t) => t.state !== 'done') ||
+          build.find((t) => t.id === 'R2') ||
+          build.at(-1)
+        const inspect = by('detail')
+        function restore(state) {
+          if (!state) return
+          if (typeof state.actual === 'boolean') actual = state.actual
+          if (typeof state.expanded === 'boolean') expanded = state.expanded
+          selected = data.tasks.find((t) => t.id === state.id) || selected
+        }
+        restore({ id: initial.get('task') })
+        restore(window.openai?.widgetState?.privateContent)
+        function remember() {
+          const choice = { actual, expanded, id: selected.id }
+          if (window.openai?.setWidgetState) {
+            window.openai
+              .setWidgetState({ modelContent: { task: selected.id }, privateContent: choice })
+              .catch(() => {})
+          } else if (
+            location.protocol === 'file:' ||
+            location.protocol === 'http:' ||
+            location.protocol === 'https:'
+          ) {
+            const qs = new URLSearchParams({ task: selected.id })
+            if (actual) qs.set('time', 'actual')
+            if (expanded) qs.set('rows', 'tasks')
+            try {
+              history.replaceState(null, '', '#' + qs)
+            } catch {}
+          }
+        }
+        const minute = (m) => Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'
+        function detail(task) {
+          const holder = inspect
+          holder.replaceChildren()
+          const r = el('div', 'row')
+          r.append(el('h2', '', task.id + ' · ' + task.title), el('small', '', statuses[task.state]))
+          holder.append(r, el('p', 'scope', task.acceptance))
+          if (task.detail) holder.append(el('p', '', task.detail))
+          const notes = ['Plan ' + minute(task.from) + ' – ' + minute(task.to)]
+          if (task.needs.length) notes.push('Requires ' + task.needs.join(', '))
+          if (task.start) notes.push('Started ' + stamp(task.start))
+          if (task.end) notes.push('Verified ' + stamp(task.end))
+          if (notes.length) holder.append(el('small', '', notes.join(' · ')))
+          const earlier = data.history
+            .filter((entry) => entry.id === task.id)
+            .slice(0, -1)
+            .reverse()
+          if (earlier.length) {
+            const box = el('details', ''),
+              entries = el('ol', '')
+            box.append(
+              el(
+                'summary',
+                '',
+                earlier.length === 1 ? 'Earlier update' : 'Earlier updates (' + earlier.length + ')',
+              ),
+              entries,
+            )
+            for (const entry of earlier) {
+              const item = el('li', '')
+              item.append(
+                el('small', '', stamp(entry.at) + ' · ' + statuses[entry.state]),
+                document.createTextNode(entry.detail),
+              )
+              entries.append(item)
+            }
+            holder.append(box)
+          }
+        }
+        function render() {
+          by('foot').after(inspect)
+          const chart = by('chart')
+          chart.replaceChildren()
+          const max = actual
+            ? Math.max(25, Math.ceil(delta(data.updated) / 25) * 25)
+            : Math.max(...data.tasks.map((t) => t.to))
+          const axis = el('div', 'timeline axis'),
+            scale = el('div', 'scale')
+          for (const x of [0, 0.2, 0.4, 0.5, 0.6, 0.8, 1]) {
+            const cls = x === 0.5 ? 'half' : x === 0 || x === 1 ? '' : 'mid'
+            const label = actual ? Math.round(x * max) + 'm' : +((x * max) / 60).toFixed(1) + 'h'
+            scale.append(el('span', cls, label))
+            scale.lastElementChild.style.left = x * 100 + '%'
+          }
+          axis.append(el('span', '', actual ? 'Elapsed minutes' : 'Planned hours'), scale)
+          chart.append(axis)
+          function bar(list, summary) {
+            const rep =
+              list.find((t) => t.state === 'working') ||
+              list.find((t) => t.state === 'waiting') ||
+              list.find((t) => t.state !== 'done') ||
+              list.at(-1)
+            const title = summary ? rep.group : rep.title,
+              state = rep.state,
+              btn = el('button', 'timeline task'),
+              name = el('span', 'name'),
+              track = el('span', 'track')
+            tone(btn, state)
+            btn.type = 'button'
+            btn.setAttribute(
+              'aria-label',
+              title + ', ' + statuses[state] + ', ' + count(list) + ' of ' + list.length + ' verified',
+            )
+            name.append(
+              drawSymbol(state),
+              el('span', 'caption', title),
+              el('small', '', summary ? count(list) + '/' + list.length : rep.id),
+            )
+            // A separate strip per task preserves gaps and parallel work in each phase.
+            const items = actual ? list.filter((t) => t.start) : list
+            if (!summary) track.classList.add('individual')
+            if (items.length) {
+              for (const item of items) {
+                const start = actual ? delta(item.start) : item.from,
+                  end = actual ? delta(item.end || data.updated) : item.to
+                const slot = el('span', 'slot'),
+                  segment = el('span', 'bar ' + item.state)
+                tone(segment, item.state)
+                segment.style.left = 'min(calc(100% - 2px),' + (100 * start) / max + '%)'
+                segment.style.width = 'max(2px,' + (100 * (end - start)) / max + '%)'
+                slot.append(segment)
+                track.append(slot)
+              }
+            } else track.append(el('small', '', state === 'waiting' ? 'Waiting' : 'Pending'))
+            if (list.includes(selected)) {
+              btn.classList.add('selected')
+              btn.setAttribute('aria-pressed', 'true')
+            } else btn.setAttribute('aria-pressed', 'false')
+            btn.append(name, track)
+            btn.onclick = () => {
+              selected = rep
+              for (const x of chart.querySelectorAll('button')) {
+                x.classList.toggle('selected', x === btn)
+                x.setAttribute('aria-pressed', String(x === btn))
+              }
+              if (expanded) btn.after(inspect)
+              detail(selected)
+              remember()
+            }
+            chart.append(btn)
+            if (expanded && list.includes(selected)) btn.after(inspect)
+          }
+          for (const group of groups) {
+            const tasks = data.tasks.filter((t) => t.group === group)
+            if (expanded) {
+              chart.append(el('div', 'group', group))
+              tasks.forEach((t) => bar([t], false))
+            } else bar(tasks, true)
+          }
+          detail(selected)
+          by('level').querySelector('span').textContent = expanded ? 'Show phases' : 'Show tasks'
+          by('level').setAttribute('aria-pressed', String(expanded))
+          by('mode').querySelector('span').textContent = actual ? 'Show plan' : 'Actual times'
+          by('mode').setAttribute('aria-pressed', String(actual))
+          by('foot').textContent =
+            'Start ' +
+            stamp(data.baseline) +
+            ' · ' +
+            (actual ? 'Elapsed time through the latest update.' : 'One bar per planned task.') +
+            ' Select a row for evidence.'
+        }
+        by('mode').onclick = () => {
+          actual = !actual
+          render()
+          remember()
+        }
+        by('level').onclick = () => {
+          expanded = !expanded
+          render()
+          remember()
+        }
+        window.addEventListener('openai:set_globals', (e) => {
+          restore(e.detail?.globals?.widgetState?.privateContent)
+          render()
+        })
+        render()
+      })()
+    </script>
+  </body>
+</html>

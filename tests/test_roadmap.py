@@ -54,3 +54,22 @@ def test_readable_roadmap(chromium):
             """() => [...document.querySelectorAll('text')].every(e=>e.getBBox().x+e.getBBox().width<=950 && getComputedStyle(e).fill==='rgb(23, 33, 53)')"""
         )
         page.close()
+
+
+def test_task_selection_survives_reload(chromium):
+    plan = Path(__file__).resolve().parents[1] / "planning"
+    tasks = json.loads((plan / "plan.json").read_text())["tasks"]
+    page = chromium.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+    page.goto((plan / "roadmap.html").as_uri())
+    assert page.locator(".bar").count() == len(tasks)
+    page.locator("#mode").click()
+    page.locator("#level").click()
+    chosen = page.locator(".task").filter(has_text="R3")
+    chosen.click()
+    assert "task=R3" in page.url
+    page.reload()
+    assert chosen.get_attribute("aria-pressed") == "true"
+    assert page.locator("#mode").get_attribute("aria-pressed") == "true"
+    assert "3f61e8b" in page.locator("#detail").inner_text()
+    assert chosen.evaluate("e => e.nextElementSibling.id==='detail'")
+    page.close()
