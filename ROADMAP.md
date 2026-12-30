@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**21 of 22 build tasks verified** · 2026-12-30T18:30:47Z · [Interactive Gantt](planning/roadmap.html)
+**21 of 22 build tasks verified** · 2026-12-30T18:43:38Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -38,7 +38,7 @@ Re-evaluate the 100 selected cross-device pairs and withheld-match cases. Publis
 
 Depends on M1.
 
-After the 100-pair study, fixed the thresholds and checked 223 additional locations. All 199 suggested clips were correct and within 50 ms. Withheld 24 and accepted none of 223 missing-target cases. Both audio reports reproduced exactly.
+Thresholds frozen, the Rust engine suggested 199 of 223 extra locations correctly within 50 ms, withheld 24 and accepted no absent targets. The offline editor reran the same 223 microphone pairs as AAC video. Its 446 eight-file searches also gave 199 correct and zero false suggestions.
 
 ### B1 · Rooms and permissions · done
 
@@ -110,7 +110,7 @@ Re-encode the requested window on the responder device. Preview, approve, resume
 
 Depends on W2, B2.
 
-Five browser recovery checks passed, including a lost response after 131,072 bytes. Reload reused the approval key, resumed at the next byte and cleared the cached export after verification.
+Six recovery scenarios passed on both databases. A reload restored the approval key and the 131,072-byte offset. The recovered export matched the preview. Withdrawal closed access, and successful completion cleared the pending export.
 
 ### T1 · Two-client walkthrough · done
 
@@ -126,7 +126,7 @@ Exercise a lost response, repeat completion, revocation, stale invites, ambiguou
 
 Depends on T1.
 
-All 100 Python, Chromium and roadmap cases passed. Tests include retry after a lost reply at byte 131,072, stale approvals, revocation, discard, cache isolation, private filenames, 150 output frames and an 800 ms late microphone.
+All 101 Python, Chromium, build and roadmap cases passed. Tests include retry after a lost reply at byte 131,072, stale approvals, revocation, discarded uploads, cache isolation, private filenames, 150 output frames, a delayed microphone and stale builds.
 
 ### T3 · Layout and usability · done
 
@@ -182,7 +182,7 @@ Check the complete Git history for private material. Publish the standalone sour
 
 Depends on P1, D1.
 
-A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified.
+The signed-out GitHub checkout at 18f61d9 matched 78 commits and 177 files. A clean ./start reproduced both editors and completed the two-tab exchange. Later commits include a five-second camera replay. Each commit was pushed and checked separately.
 
 ### F1 · Two physical phones · waiting
 

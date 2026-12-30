@@ -370,5 +370,29 @@
     "at": "2026-12-30T18:30:47Z",
     "state": "done",
     "detail": "Eleven offline cases and nine editor cases passed, including frame stepping, direct time entry, portrait QuickTime rotation, removal of location metadata and keyboard use. Checked seven screens with axe on each store and widths from 320 to 1,440 px."
+  },
+  {
+    "id": "T2",
+    "at": "2026-12-30T18:43:38Z",
+    "state": "done",
+    "detail": "All 101 Python, Chromium, build and roadmap cases passed. Tests include retry after a lost reply at byte 131,072, stale approvals, revocation, discarded uploads, cache isolation, private filenames, 150 output frames, a delayed microphone and stale builds."
+  },
+  {
+    "id": "W3",
+    "at": "2026-12-30T18:43:38Z",
+    "state": "done",
+    "detail": "Six recovery scenarios passed on both databases. A reload restored the approval key and the 131,072-byte offset. The recovered export matched the preview. Withdrawal closed access, and successful completion cleared the pending export."
+  },
+  {
+    "id": "M2",
+    "at": "2026-12-30T18:43:38Z",
+    "state": "done",
+    "detail": "Thresholds frozen, the Rust engine suggested 199 of 223 extra locations correctly within 50 ms, withheld 24 and accepted no absent targets. The offline editor reran the same 223 microphone pairs as AAC video. Its 446 eight-file searches also gave 199 correct and zero false suggestions."
+  },
+  {
+    "id": "R3",
+    "at": "2026-12-30T18:43:38Z",
+    "state": "done",
+    "detail": "The signed-out GitHub checkout at 18f61d9 matched 78 commits and 177 files. A clean ./start reproduced both editors and completed the two-tab exchange. Later commits include a five-second camera replay. Each commit was pushed and checked separately."
   }
 ]
