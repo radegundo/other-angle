@@ -120,8 +120,28 @@ def decode(data, green=False):
 
 
 def scrub(page, t=2.34):
+    expect(page.get_by_label("Replay position")).to_be_enabled()
     page.get_by_label("Replay position").fill(str(t))
     page.evaluate(
         """() => Promise.all([...document.querySelectorAll('video')].map(v=>!v.seeking?true:new Promise(r=>v.addEventListener('seeked',r,{once:true}))))"""
     )
+    page.evaluate("() => new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok())))")
     return page.locator("video").evaluate_all("vs=>vs.map(v=>v.currentTime)")
+
+
+def check_practice_view(page):
+    # At t=2.34 the pole obscures the ball from A. The ball is visible above the rim from B.
+    positions = scrub(page)
+    assert len(positions) == 2 and all(abs(n - 2.34) < 0.005 for n in positions), positions
+    counts = page.locator("video").evaluate_all("""vs=>vs.map(v=>{
+        const c = document.createElement('canvas')
+        c.width=720;c.height=526
+        const ctx=c.getContext('2d')
+        ctx.drawImage(v,0,0,c.width,c.height)
+        const pixels=ctx.getImageData(0,0,720,229).data
+        let n=0
+        for(let i=0;i<pixels.length;i+=4)
+          if(pixels[i]>150 && pixels[i]-pixels[i+1]>90 && pixels[i+2]<80) n++
+        return n
+    })""")
+    assert counts[0] < 15 and counts[1] > 420, counts

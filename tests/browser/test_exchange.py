@@ -6,13 +6,13 @@ from urllib.parse import urlparse
 from playwright.sync_api import expect
 
 from tests.browser.ui import (
+    check_practice_view,
     click,
     create_demo,
     decode,
     join,
     review,
     save,
-    scrub,
     see,
     snap,
     video_hash,
@@ -66,8 +66,7 @@ def test_exchange_and_withdrawal(pages, site):
     click(owner, "Verify and open clip")
     see(owner, ".verified")
     expect(owner.locator("video")).to_have_count(2)
-    positions = scrub(owner)
-    assert all(abs(n - 2.34) < 0.005 for n in positions), positions
+    check_practice_view(owner)
     snap(owner, "owner-replay")
     assert video_hash(owner) == before
     received = save(owner)

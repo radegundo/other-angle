@@ -1,4 +1,7 @@
+import json
+import os
 from hashlib import sha256
+from pathlib import Path
 from urllib.parse import urlparse
 
 from playwright.sync_api import expect
@@ -6,6 +9,7 @@ from playwright.sync_api import expect
 from tests.browser.ui import (
     DEMO,
     button,
+    check_practice_view,
     click,
     create_demo,
     decode,
@@ -14,6 +18,7 @@ from tests.browser.ui import (
     read_link,
     review,
     save,
+    scrub,
     see,
     snap,
     video_hash,
@@ -54,7 +59,15 @@ def test_lost_patch_ack_across_reload(pages, site):
 
     guest.on("request", record)
     join(guest, create_demo(owner, site))
-    review(guest)
+    snap(guest, "walk-inbox")
+    click(guest, "Check demo video")
+    expect(guest.locator(".found")).to_contain_text("00:07.34")
+    scrub(guest)
+    snap(guest, "walk-found")
+    click(guest, "Prepare clip for review")
+    expect(button(guest, "Approve and send")).to_be_enabled(timeout=25000)
+    scrub(guest)
+    snap(guest, "walk-review")
     preview = video_hash(guest)
     drop_once(guest, "PATCH")
     click(guest, "Approve and send")
@@ -65,6 +78,7 @@ def test_lost_patch_ack_across_reload(pages, site):
     guest.reload()
     expect(button(guest, "Resume transfer")).to_be_visible(timeout=12000)
     assert video_hash(guest) == preview
+    snap(guest, "walk-resume")
     click(guest, "Resume transfer")
     expect(guest.get_by_text("Clip delivered", exact=True)).to_be_visible(timeout=16000)
     assert len(headers) == 2 and len(set(headers)) == 1
@@ -74,6 +88,16 @@ def test_lost_patch_ack_across_reload(pages, site):
     click(owner, "Verify and open clip")
     see(owner, ".verified")
     assert video_hash(owner) == preview
+    check_practice_view(owner)
+    snap(owner, "walk-replay")
+    snap(guest, "walk-delivered")
+    if folder := os.getenv("OA_SCREENSHOTS"):
+        # Save only the verified synthetic court fixture, sizes and offsets for the local film.
+        media = save(owner)
+        assert decode(media) == preview
+        data = {"size": len(media), "offsets": offsets, "sha256": preview}
+        (Path(folder) / "court-approved.bin").write_bytes(media)
+        (Path(folder) / "transfer.json").write_text(json.dumps(data))
     # Recovery file no longer exists after completion, including after reload.
     guest.reload()
     expect(guest.get_by_text("Clip delivered", exact=True)).to_be_visible(timeout=12000)
