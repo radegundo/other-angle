@@ -71,6 +71,8 @@ export function Player({
   const [playing, setPlaying] = useState(false),
     [audible, sound] = useState(false)
   const [available, setAvailable] = useState(false)
+  const [vertical, setVertical] = useState({ A: false, B: false })
+  const portrait = mode === 'both' ? vertical.A && vertical.B : vertical[mode]
   const [position, setPosition] = useState(startAt),
     [error, setError] = useState('')
   const [rate, speed] = useState(1),
@@ -123,6 +125,8 @@ export function Player({
     setAvailable(true)
     if (!started.current) {
       started.current = true
+      const tall = (v: HTMLVideoElement | null) => !!v && v.videoHeight > v.videoWidth
+      setVertical({ A: tall(a.current), B: tall(b.current) })
       seek(startAt)
       if (auto && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) play()
     }
@@ -277,7 +281,9 @@ export function Player({
           {width > 0 ? width + ' × ' + height + (fps > 0 ? '  ·  ' + fps + ' fps' : '') : ''}
         </span>
       </div>
-      <div className={'screens ' + (second ? 'dual ' + mode : 'single')}>
+      <div
+        className={'screens ' + (second ? 'dual ' + mode : 'single') + (portrait ? ' portrait' : '')}
+      >
         <div className="camera view-a">
           <video
             aria-label={first.name}

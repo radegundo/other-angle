@@ -60,9 +60,7 @@ export function usePictureIndex(clip: Clip, duration: number) {
   return { ...index, stops }
 }
 
-const tiles = 24
-const tw = 144,
-  th = 81
+type FrameSheet = { canvas: HTMLCanvasElement; tiles: number; tw: number; th: number }
 /** Decode a bounded set of frames at their presentation times. Only visible source files are read. */
 async function drawFrames(file: Blob, start: number, duration: number, signal: AbortSignal) {
   const input = open(file)
@@ -70,6 +68,10 @@ async function drawFrames(file: Blob, start: number, duration: number, signal: A
     const track = await input.getPrimaryVideoTrack()
     if (!track || !(await track.canDecode())) return
     signal.throwIfAborted()
+    const ratio = (await track.getDisplayWidth()) / (await track.getDisplayHeight())
+    const tiles = ratio < 1 ? 48 : 24
+    const th = ratio < 1 ? 96 : 81
+    const tw = Math.min(196, Math.max(32, Math.round(th * ratio)))
     const sheet = document.createElement('canvas')
     sheet.width = tiles * tw
     sheet.height = th
@@ -83,14 +85,14 @@ async function drawFrames(file: Blob, start: number, duration: number, signal: A
       if (frame) context.drawImage(frame.canvas, i * tw, 0, tw, th)
       i++
     }
-    return sheet
+    return { canvas: sheet, tiles, tw, th }
   } finally {
     input.dispose()
   }
 }
 
 // Keep the last strip only while its Blob has an owner. Changing the trim replaces it.
-const strips = new WeakMap<Blob, { start: number; duration: number; canvas: HTMLCanvasElement }>()
+const strips = new WeakMap<Blob, { start: number; duration: number; sheet: FrameSheet }>()
 
 export function Filmstrip({ clip, duration = LENGTH }: { clip: Clip; duration?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -101,20 +103,20 @@ export function Filmstrip({ clip, duration = LENGTH }: { clip: Clip; duration?: 
     const signal = new AbortController()
     const ctx = canvas.getContext('2d')
     const cache = strips.get(file)
-    let source =
-      cache && cache.start === start && cache.duration === duration ? cache.canvas : undefined
+    let source = cache && cache.start === start && cache.duration === duration ? cache.sheet : undefined
     const render = () => {
       if (!ctx || !source || signal.signal.aborted || canvas.clientWidth < 1 || canvas.clientHeight < 1)
         return
       const ratio = Math.min(2, window.devicePixelRatio || 1)
       const width = (canvas.width = Math.ceil(canvas.clientWidth * ratio))
       const height = (canvas.height = Math.ceil(canvas.clientHeight * ratio))
-      const n = Math.max(2, Math.min(tiles, Math.round(((width / height) * 9) / 16)))
+      const { tw, th, tiles } = source
+      const n = Math.max(2, Math.min(96, Math.round(((width / height) * th) / tw)))
       const w = width / n
       for (let j = 0; j < n; j++) {
         const i = Math.round((j * (tiles - 1)) / (n - 1))
         ctx.drawImage(
-          source,
+          source.canvas,
           i * tw,
           0,
           tw,
@@ -139,7 +141,7 @@ export function Filmstrip({ clip, duration = LENGTH }: { clip: Clip; duration?: 
           .then((result) => {
             if (result && !signal.signal.aborted) {
               source = result
-              strips.set(file, { start, duration, canvas: result })
+              strips.set(file, { start, duration, sheet: result })
               render()
             } else if (!signal.signal.aborted) canvas.dataset.ready = 'unavailable'
           })

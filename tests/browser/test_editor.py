@@ -1,9 +1,14 @@
 """Test the portable editor against presentation timestamps and rendered video."""
 
+import subprocess
+from itertools import pairwise
+
+import av
+import imageio_ffmpeg
 import pytest
 from playwright.sync_api import expect
 
-from tests.browser.ui import PORTABLE, button, click, play_demo
+from tests.browser.ui import DEMO, PORTABLE, button, click, play_demo, snap
 
 
 def open_editor(page):
@@ -152,3 +157,61 @@ def test_preserve_separate_source_positions_before_sync(pages):
     play_demo(p)
     expect(button(p, "Next frame")).to_be_enabled()
     assert times(p) == pytest.approx([3.4, 10.74], abs=0.001)
+
+
+def test_vertical_variable_rate_footage(pages, tmp_path):
+    """Retain the camera audio but give each track irregular frame intervals."""
+    sources = []
+    for name in ("launch_a", "launch_b"):
+        target = tmp_path / (name + ".mp4")
+        subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(),
+                "-loglevel",
+                "error",
+                "-i",
+                DEMO / (name + ".mp4"),
+                "-vf",
+                "crop=396:704,scale=180:320,setsar=1,select='not(mod(n,2))+not(mod(n,5))'",
+                "-fps_mode",
+                "vfr",
+                "-c:v",
+                "libx264",
+                "-threads",
+                "2",
+                "-preset",
+                "veryfast",
+                "-c:a",
+                "copy",
+                target,
+            ],
+            check=True,
+        )
+        sources.append(target)
+
+    with av.open(sources[0]) as media:
+        timestamps = [float(f.pts * f.time_base) for f in media.decode(video=0)]
+    assert len({round(b - a, 3) for a, b in pairwise(timestamps)}) >= 2
+    p = pages(390, 844)
+    open_editor(p)
+    p.locator("#source-picker").set_input_files(sources[0])
+    expect(p.locator(".trimmer")).to_be_visible()
+    expect(button(p, "Next frame")).to_be_enabled()
+    snap(p, "portrait-vfr")
+    screen = p.locator(".screens")
+    assert screen.bounding_box()["height"] > 390
+    for target in timestamps[1:8]:
+        click(p, "Next frame")
+        assert times(p) == pytest.approx([target], abs=0.001)
+    p.locator("#local-picker").set_input_files(sources[1])
+    expect(p.locator(".found")).to_contain_text("00:07.34")
+    expect(button(p, "Next frame")).to_be_enabled()
+    snap(p, "portrait-compare")
+    assert screen.evaluate("e=>getComputedStyle(e).flexDirection") == "row"
+    assert screen.bounding_box()["height"] > 330
+    click(p, "Camera B")
+    assert screen.bounding_box()["height"] > 390
+    click(p, "Export five seconds")
+    expect(p.get_by_role("heading", level=1)).to_have_text("Review the exact clip", timeout=25000)
+    expect(button(p, "Next frame")).to_be_enabled()
+    assert p.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.muted]") == [180, 320, True]

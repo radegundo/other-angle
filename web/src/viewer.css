@@ -714,3 +714,17 @@
     --track-height: 51px;
   }
 }
+
+@media (max-width: 760px) {
+  /* Keep a tall take readable without pushing the transport below the fold. */
+  .viewer:not(.expanded) .screens.portrait {
+    aspect-ratio: auto;
+    height: min(132vw, 54svh);
+  }
+  .screens.dual.both.portrait {
+    flex-direction: row;
+  }
+  .viewer:not(.expanded) .screens.dual.both.portrait {
+    height: min(89vw, 54svh);
+  }
+}
