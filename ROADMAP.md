@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**19 of 22 build tasks verified** · 2026-12-30T17:33:18Z · [Interactive Gantt](planning/roadmap.html)
+**20 of 22 build tasks verified** · 2026-12-30T17:59:12Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -16,7 +16,7 @@ The baseline estimates elapsed time from kickoff in UTC. The history records act
 
 Persist a Gantt baseline, dependencies, status history and restart instructions. Regenerate the same views from saved records.
 
-The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections.
+The JSON event history regenerates the interactive Gantt, static timeline and roadmap. Tested all 66 selections in each theme. The standalone views carry their own background and foreground.
 
 ### P2 · Exchange contract · done
 
@@ -86,7 +86,7 @@ Produce an installable signed development APK, verify its manifest and signature
 
 Depends on A2.
 
-Android 8+ debug and device-test APKs pass v2 signature and alignment checks. Verified both bundled MP4s, 14 JVM tests and one live Kotlin-to-FastAPI exchange. Device checks still require hardware.
+Both Android debug APKs passed signature and alignment checks. All 26 JVM tests and the live Kotlin exchange passed. The packaged Pad 933 and VAB roof audio matched at 7.340 s and 7.540 s after a 200 ms edit. Device checks still need hardware.
 
 ### W1 · Local search and replay · done
 
@@ -144,19 +144,21 @@ Depends on P1.
 
 DESIGN.md and docs/footage.md record the reference, camera IDs, source, credit and edit points. The compiled matcher recovered 7.34 s, 7.54 s after shifting A, two repeated peaks and no overlap on the short file.
 
-### D2 · Edit and compare · working
+### D2 · Edit and compare · done
 
 Open on real footage. Provide direct, precise controls, accessible focus and quiet dark surfaces across the web app, Android and roadmap.
 
 Depends on D1, W3, A3.
 
-Replace the illustrated start screen with the footage, shared filmstrip timeline and camera controls. Rework the native layout and Gantt in the same visual language.
+Real Artemis I camera views, keyboard and touch transport, a shared playhead, exact time entry and responsive filmstrips are in the web editor. Native, web and roadmap views use the same dark surround and yellow selection. Checked both camera names and the guest label.
 
-### D3 · Picture review · queued
+### D3 · Picture review · working
 
 Review the rendered app and timeline on phone and desktop, compare with earlier captures and rebuild the film from the tested flow.
 
 Depends on D2.
+
+Review phone and desktop captures, including the lost acknowledgement and recovered upload. Use the actual verified guest export in the walkthrough.
 
 ### R1 · Reproducible launch · done
 

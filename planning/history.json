@@ -298,5 +298,29 @@
     "at": "2026-12-30T17:33:18Z",
     "state": "done",
     "detail": "A signed-out clone of radegundo/other-angle at 3f61e8b matched all 37 commits and 169 tracked files. Runtime data, study recordings and development packages are excluded. Each new commit is pushed and verified."
+  },
+  {
+    "id": "P1",
+    "at": "2026-12-30T17:59:12Z",
+    "state": "done",
+    "detail": "The JSON event history regenerates the interactive Gantt, static timeline and roadmap. Tested all 66 selections in each theme. The standalone views carry their own background and foreground."
+  },
+  {
+    "id": "A3",
+    "at": "2026-12-30T17:59:12Z",
+    "state": "done",
+    "detail": "Both Android debug APKs passed signature and alignment checks. All 26 JVM tests and the live Kotlin exchange passed. The packaged Pad 933 and VAB roof audio matched at 7.340 s and 7.540 s after a 200 ms edit. Device checks still need hardware."
+  },
+  {
+    "id": "D2",
+    "at": "2026-12-30T17:59:12Z",
+    "state": "done",
+    "detail": "Real Artemis I camera views, keyboard and touch transport, a shared playhead, exact time entry and responsive filmstrips are in the web editor. Native, web and roadmap views use the same dark surround and yellow selection. Checked both camera names and the guest label."
+  },
+  {
+    "id": "D3",
+    "at": "2026-12-30T17:59:12Z",
+    "state": "working",
+    "detail": "Review phone and desktop captures, including the lost acknowledgement and recovered upload. Use the actual verified guest export in the walkthrough."
   }
 ]
