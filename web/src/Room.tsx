@@ -225,9 +225,9 @@ function RoomContent({ studio: c }: { studio: Studio }) {
             key={'owner-' + (room.delivery_id ?? 'wait') + '-' + !!other}
           />
         ) : owner && other ? (
-          <Player first={other} auto />
+          <Player first={other} camera="B" auto />
         ) : s.pending ? (
-          <Player first={{ file: s.pending.blob, start: 0, name: 'Approved excerpt' }} />
+          <Player camera="B" first={{ file: s.pending.blob, start: 0, name: 'Approved excerpt' }} />
         ) : (
           <div className="notice-art">
             <div className="stamp-icon">
@@ -429,6 +429,7 @@ export function Preview({ studio: c }: { studio: Studio }) {
   return (
     <Workspace title="Review the exact clip" back={() => c.navigate('result')}>
       <Player
+        camera="B"
         first={{ file: blob, start: 0, name: 'Silent export' }}
         startAt={c.s.practiceVideo || c.s.demo ? 70 / 30 : 0}
         onReady={() => setReady(true)}

@@ -96,6 +96,8 @@ def test_cross_language_packet_and_export_boundaries(pages):
     expect(p.locator(".found")).to_contain_text("00:02.40")
     click(p, "Export five seconds")
     expect(p.locator("h1")).to_have_text("Review the exact clip", timeout=20000)
+    expect(p.locator(".camera-id b")).to_have_text("B")
+    expect(button(p, "Hear original")).to_have_count(0)
     decode(save(p), green=True)
     assert not outbound
 

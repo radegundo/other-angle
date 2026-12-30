@@ -201,6 +201,7 @@ function Result({ studio: c }: { studio: Studio }) {
         {hit && other ? (
           <Player
             first={original ?? other}
+            camera={original ? 'A' : 'B'}
             second={original ? other : undefined}
             key={hit.recording.file.name + hit.seconds}
             startAt={s.demo ? (s.replayAt ?? 70 / 30) : s.practiceVideo ? 70 / 30 : 0}

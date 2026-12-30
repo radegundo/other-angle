@@ -121,7 +121,7 @@ export function Home({ studio: c }: { studio: Studio }) {
             }}
             silent={false}
             camera={camera === 'a' ? 'A' : 'B'}
-            startAt={camera === 'a' ? 70 / 30 : 0}
+            startAt={positions.current[camera]}
             duration={camera === 'a' ? 5 : scene.seconds}
             onPosition={(value) => {
               positions.current[camera] = value
