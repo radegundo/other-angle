@@ -4,6 +4,8 @@
 
 Try the last second of the [Artemis I sample](footage.md). The rocket leaves the frame of camera 933. Switch to the roof camera without moving the playhead. The towers and the rocket are still in view.
 
+[Watch the five-second replay](angle-switch.webp) · The playhead advances from the pad view to a split screen, then to the roof camera. The last split shows both cameras at the same instant.
+
 ## Choose a moment
 
 On the web, drop a video on the opening shot or select **Import video**. On Android use **Import my video**. Pick a voice, a beat change or an impact that both cameras heard. If you have the second file, compare locally. Otherwise send a request to its owner.

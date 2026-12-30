@@ -15,6 +15,12 @@ NASA edited several cameras into one reel with a common launch soundtrack. Cross
 
 The camera pictures are genuine. The shared mix makes this an easy synchronization example. Use the [separate evaluation](benchmark.md) for measurements on independent phone microphones. The sample cannot demonstrate field accuracy, clock drift, consent in real groups or time savings.
 
+## Replay on GitHub
+
+The [five-second camera switch](angle-switch.webp) uses the offline editor’s sample project. The [capture script](../tools/camera_preview.py) opens it with networking disabled, runs the sound match and checks the 7.34 s difference at each of 75 playhead positions. Chromium captures the actual controls and video frames. The silent WebP plays those samples at 15 fps. It contains only the two credited NASA views and the editor interface.
+
+After the [development build](runbook.md#manual-launch-and-development), run `uv run --frozen python -m tools.camera_preview` to recreate it. Pass a destination filename to keep the checked copy unchanged.
+
 ## Recut the sample
 
 The web and Android builds share the small H.264 excerpts committed under [web/public/demo](../web/public/demo/). Building either app requires no footage download. The alternative trials re-encode two consecutive copies of B after a five-second trim, or only B’s first six seconds. They test repeated sound and missing overlap.

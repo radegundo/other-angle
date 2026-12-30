@@ -4,7 +4,7 @@ Find the five seconds a second camera caught when your view was blocked. Other A
 
 ![Two camera views of the Artemis I launch above a shared playhead, with the detected offset of 7.34 seconds in the inspector](docs/preview.webp)
 
-[Editor and mobile views](docs/editor.md) · [Architecture](docs/architecture.md) · [Verified results](docs/verification.md)
+[Watch the 5-second camera switch](https://raw.githubusercontent.com/radegundo/other-angle/main/docs/angle-switch.webp) · [Editor and mobile views](docs/editor.md) · [Architecture](docs/architecture.md) · [Verified results](docs/verification.md)
 
 ## See it work
 
