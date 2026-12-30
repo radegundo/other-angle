@@ -464,12 +464,11 @@ export function Trimmer({
           ref={timeControl}
           disabled={!max}
           aria-expanded={draft !== undefined}
-          aria-label="Edit start time"
-          aria-describedby="trim-label"
+          aria-label={'Edit start time, ' + time(start) + ' – ' + time(start + LENGTH)}
           onClick={() => typeCue(draft === undefined ? start.toFixed(2) : undefined)}
         >
           {max > 0 && <Pencil size={12} />}
-          <span id="trim-label">
+          <span>
             {time(start)} – {time(start + LENGTH)}
           </span>
         </button>

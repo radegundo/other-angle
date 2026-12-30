@@ -776,7 +776,7 @@
   font: 500 16px var(--mono);
   color: var(--selection);
 }
-.cue-entry input[aria-invalid='true'] + button + button + small {
+.cue-entry:has(input[aria-invalid='true']) small {
   color: var(--danger);
 }
 @media (pointer: coarse) {
