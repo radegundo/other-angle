@@ -130,6 +130,7 @@ export function Player({
   }
   useEffect(() => {
     setAvailable(false)
+    sound(false)
     started.current = false
     stop()
     setError('')
@@ -141,13 +142,22 @@ export function Player({
     seek(startAt)
   }, [first.file, first.start, second?.file, second?.start, startAt])
   useEffect(() => {
+    const quiet = () => {
+      stop()
+      if (a.current) a.current.muted = true
+      sound(false)
+    }
     const hide = () => {
-      if (document.hidden) stop()
+      if (document.hidden) quiet()
     }
     const fullscreen = () => enlarge(document.fullscreenElement === root.current)
+    window.addEventListener('pagehide', quiet)
+    window.addEventListener('blur', quiet)
     document.addEventListener('visibilitychange', hide)
     document.addEventListener('fullscreenchange', fullscreen)
     return () => {
+      window.removeEventListener('pagehide', quiet)
+      window.removeEventListener('blur', quiet)
       document.removeEventListener('visibilitychange', hide)
       document.removeEventListener('fullscreenchange', fullscreen)
       moving.current = false
