@@ -8,7 +8,7 @@ html,body{margin:0;padding:0;background:#ffffff;color:#172135;color-scheme:light
  html,body{background:#121824;color:#f4f6ff;color-scheme:dark}
  #oa-plan{--paper:#121824;--ink:#f4f6ff;--soft:#c5cee3;--line:#39455c;--panel:#202b40;--done:#5fe0b0;--working:#b7a3ff;--waiting:#ffc07c;--queued:#a6b6d2;--selected:#2e2850;color-scheme:dark}
 }
-#oa-plan :is(h1,h2,p,button,.name,.caption,strong){color:var(--ink);-webkit-text-fill-color:currentColor}
+#oa-plan :is(h1,h2,p,button,.name,.caption,strong,summary,li){color:var(--ink);-webkit-text-fill-color:currentColor}
 #oa-plan :is(.legend,.axis,.group,.foot,small){color:var(--soft);-webkit-text-fill-color:currentColor}
 #oa-plan .tool,#oa-plan .task{background-color:var(--paper)}
 #oa-plan *{box-sizing:border-box}
@@ -49,6 +49,13 @@ html,body{margin:0;padding:0;background:#ffffff;color:#172135;color-scheme:light
 #oa-plan .detail p{font-size:13px;line-height:1.48;margin:5px 0}
 #oa-plan .detail small{display:block;margin-top:6px}
 #oa-plan .group{font-size:12px;color:var(--soft);font-weight:650;padding:11px 0 5px}
+#oa-plan .axis .half{display:none}
+#oa-plan .detail summary{cursor:pointer;min-height:36px;padding:10px 0 4px;font-size:12px;font-weight:650}
+#oa-plan .detail ol{padding-left:20px;margin:6px 0 0}
+#oa-plan .detail li{font-size:12.5px;line-height:1.55;padding:2px 0;overflow-wrap:anywhere}
+#oa-plan .detail li small{margin:0 0 4px}
+#oa-plan .detail p{overflow-wrap:anywhere}
+@media (pointer:coarse){#oa-plan .tool,#oa-plan .detail summary{min-height:44px}}
 #oa-plan .foot{font-size:11.5px;color:var(--soft);padding:9px 0 4px}
 @container(max-width:515px){
  #oa-plan .timeline{--lhs:42%;gap:6px}
@@ -61,6 +68,7 @@ html,body{margin:0;padding:0;background:#ffffff;color:#172135;color-scheme:light
  #oa-plan .detail{padding:11px}
  #oa-plan .tool{padding:10px;font-size:12px}
  #oa-plan .axis .mid{display:none}
+ #oa-plan .axis .half{display:inline}
 }
 </style></head>
 <body><main id="oa-plan">
@@ -104,13 +112,27 @@ function detail(task){
  if(task.needs.length)notes.push('Requires '+task.needs.join(', '));
  if(task.start)notes.push('Started '+stamp(task.start));
  if(task.end)notes.push('Verified '+stamp(task.end));
- if(notes.length)holder.append(el('small','',notes.join(' · ')))
+ if(notes.length)holder.append(el('small','',notes.join(' · ')));
+ const earlier=data.history.filter(entry=>entry.id===task.id).slice(0,-1).reverse();
+ if(earlier.length) {
+  const box=el('details',''), entries=el('ol','');
+  box.append(el('summary','',earlier.length===1?'Earlier update':'Earlier updates ('+earlier.length+')'),entries);
+  for(const entry of earlier){
+   const item=el('li','');
+   item.append(el('small','',stamp(entry.at)+' · '+statuses[entry.state]),document.createTextNode(entry.detail));entries.append(item)
+  }
+  holder.append(box)
+ }
 }
 function render(){
  const chart=by('chart');chart.replaceChildren();
  const max=actual?Math.max(5,Math.ceil(delta(data.updated)/5)*5):Math.max(...data.tasks.map(t=>t.to));
  const axis=el('div','timeline axis'),scale=el('div','scale');
- for(let i=0;i<6;i++){scale.append(el('span',[1,2,4].includes(i)?'mid':'',max>180?(+(i*max/300).toFixed(1))+'h':Math.round(max*i/5)+'m'));scale.lastElementChild.style.left=(i*20)+'%'}
+ for(const x of [0,.2,.4,.5,.6,.8,1]){
+  const cls=x===.5?'half':x===0||x===1?'':'mid';
+  const label=max>180?(+(x*max/60).toFixed(1))+'h':(+(x*max).toFixed(1))+'m';
+  scale.append(el('span',cls,label));scale.lastElementChild.style.left=(x*100)+'%'
+ }
  axis.append(el('span','',actual?'Elapsed time':'Planned hours'),scale);chart.append(axis);
  function bar(list,summary){
   const rep=list.find(t=>t.state==='working')||list.find(t=>t.state==='waiting')||list.find(t=>t.state!=='done')||list.at(-1);

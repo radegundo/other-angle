@@ -244,5 +244,23 @@
     "at": "2026-12-30T16:36:13Z",
     "state": "working",
     "detail": "Packaging a source snapshot, offline app, Android builds, 32-second walkthrough, test evidence and checksums. Verification includes a clean extraction and fresh start."
+  },
+  {
+    "id": "M2",
+    "at": "2026-12-30T16:48:23Z",
+    "state": "done",
+    "detail": "After the 100-pair study, fixed the thresholds and checked 223 additional locations. All 199 suggested clips were correct and within 50 ms. Withheld 24 and accepted none of 223 missing-target cases. Both audio reports reproduced exactly."
+  },
+  {
+    "id": "T1",
+    "at": "2026-12-30T16:48:23Z",
+    "state": "done",
+    "detail": "Browser peers exchanged clips and verified the ball in frame. A JVM peer running the Android matcher and network code also exchanged clips in both directions with Chromium on SQLite and PostgreSQL. Host decoding leaves phone hardware unverified."
+  },
+  {
+    "id": "T3",
+    "at": "2026-12-30T16:48:23Z",
+    "state": "done",
+    "detail": "Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task."
   }
 ]

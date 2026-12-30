@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**17 of 18 build tasks verified** · 2026-12-30T16:36:13Z · [Interactive Gantt](planning/roadmap.html)
+**17 of 18 build tasks verified** · 2026-12-30T16:48:23Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -38,7 +38,7 @@ Re-evaluate the 100 selected cross-device pairs and withheld-match cases. Publis
 
 Depends on M1.
 
-Rust benchmark on 100 TAU Mobile pairs. 87 correct suggestions, 13 withheld, zero incorrect suggestions, zero accepted when the true recording was removed. Median accepted error 11.293 ms. See docs/benchmark.md.
+After the 100-pair study, fixed the thresholds and checked 223 additional locations. All 199 suggested clips were correct and within 50 ms. Withheld 24 and accepted none of 223 missing-target cases. Both audio reports reproduced exactly.
 
 ### B1 · Rooms and permissions · done
 
@@ -118,7 +118,7 @@ Run independent client contexts against the real service. Validate the selected 
 
 Depends on W3, B3.
 
-Two isolated profiles exchanged a verified clip on SQLite and PostgreSQL. At 2.34 seconds the pole obscured the ball in A and it was visible above the rim in B. A single laptop can also rehearse the real exchange in a guest tab.
+Browser peers exchanged clips and verified the ball in frame. A JVM peer running the Android matcher and network code also exchanged clips in both directions with Chromium on SQLite and PostgreSQL. Host decoding leaves phone hardware unverified.
 
 ### T2 · Reliability and privacy · done
 
@@ -134,7 +134,7 @@ Verify narrow and desktop screens, keyboard navigation, loading and error states
 
 Depends on W3.
 
-Test count clarified. Nine offline cases passed, including five viewport and keyboard runs at 320, 390, 768, 820 and 1,280 px. A separate automated accessibility check covered six screens.
+Ten offline cases now pass, including keyboard navigation and 320, 390, 768, 820 and 1,280 px layouts. Automated accessibility checks covered six screens per store. The Gantt includes the prior evidence for each task.
 
 ### R1 · Reproducible launch · done
 

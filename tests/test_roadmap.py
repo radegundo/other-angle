@@ -16,7 +16,7 @@ def test_readable_roadmap(chromium):
             const [r,g,b] = rgb.match(/[0-9.]+/g).map(Number).map(x=>x/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
             return r*.2126+g*.7152+b*.0722+.05;
           };
-          let worst=100,count=0;
+          let worst=100,count=0,history=0;
           for (let i=0;i<2;i++){
             document.querySelector('#mode').click();
             for(let j=0;j<2;j++) {
@@ -24,6 +24,12 @@ def test_readable_roadmap(chromium):
               for (const b of document.querySelectorAll('.task')) {
                 b.click(); count++;
                 if (!document.querySelector('#detail').innerText.trim()) throw Error('Empty detail');
+                const prior=document.querySelector('#detail summary')
+                if(prior) {
+                  prior.click(); history++;
+                  if (!document.querySelector('#detail li')?.innerText.trim()) throw Error('Empty history');
+                  if(document.documentElement.scrollWidth>innerWidth) throw Error('History overflow');
+                }
               }
               if(document.documentElement.scrollWidth>innerWidth) throw Error('Overflow');
               for(const el of document.querySelectorAll('main *')) {
@@ -35,10 +41,11 @@ def test_readable_roadmap(chromium):
               }
             }
           }
-          return {worst,count};
+          return {worst,count,history};
         }""")
         assert result["count"] == 56 and result["worst"] >= 4.5, (width, theme, result)
-        print(width, theme, round(result["worst"], 2))
+        assert result["history"] >= 36, result
+        print(width, theme, round(result["worst"], 2), result["history"])
         page.goto((plan / "schedule.svg").as_uri())
         assert page.evaluate(
             """() => [...document.querySelectorAll('text')].every(e=>e.getBBox().x+e.getBBox().width<=950 && getComputedStyle(e).fill==='rgb(23, 33, 53)')"""
