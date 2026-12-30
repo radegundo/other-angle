@@ -220,5 +220,29 @@
     "at": "2026-12-30T16:14:47Z",
     "state": "done",
     "detail": "Test count clarified. Nine offline cases passed, including five viewport and keyboard runs at 320, 390, 768, 820 and 1,280 px. A separate automated accessibility check covered six screens."
+  },
+  {
+    "id": "T1",
+    "at": "2026-12-30T16:36:13Z",
+    "state": "done",
+    "detail": "Two isolated profiles exchanged a verified clip on SQLite and PostgreSQL. At 2.34 seconds the pole obscured the ball in A and it was visible above the rim in B. A single laptop can also rehearse the real exchange in a guest tab."
+  },
+  {
+    "id": "T2",
+    "at": "2026-12-30T16:36:13Z",
+    "state": "done",
+    "detail": "Dropped a response after 131,072 bytes, reloaded and resumed without repeats. Checked stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone. All 89 Python and browser cases passed across both stores."
+  },
+  {
+    "id": "R1",
+    "at": "2026-12-30T16:36:13Z",
+    "state": "done",
+    "detail": "Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The architecture, retention, private setup and test guide are in docs. Compose and Caddy configurations parse. The Docker daemon was inaccessible."
+  },
+  {
+    "id": "R2",
+    "at": "2026-12-30T16:36:13Z",
+    "state": "working",
+    "detail": "Packaging a source snapshot, offline app, Android builds, 32-second walkthrough, test evidence and checksums. Verification includes a clean extraction and fresh start."
   }
 ]

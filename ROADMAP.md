@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**16 of 18 build tasks verified** · 2026-12-30T16:14:47Z · [Interactive Gantt](planning/roadmap.html)
+**17 of 18 build tasks verified** · 2026-12-30T16:36:13Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -118,7 +118,7 @@ Run independent client contexts against the real service. Validate the selected 
 
 Depends on W3, B3.
 
-Two independent browser profiles exchanged the demo on SQLite. The approved preview, received blocks and reopened file matched byte for byte. Closing the room removed access from both tabs.
+Two isolated profiles exchanged a verified clip on SQLite and PostgreSQL. At 2.34 seconds the pole obscured the ball in A and it was visible above the rim in B. A single laptop can also rehearse the real exchange in a guest tab.
 
 ### T2 · Reliability and privacy · done
 
@@ -126,7 +126,7 @@ Exercise a lost response, repeat completion, revocation, stale invites, ambiguou
 
 Depends on T1.
 
-Passed interrupted-retry and discard paths, revised an open review, rejected the wrong original after reload, and confirmed the offline cache holds no private routes. The color-boundary test verified all 150 frames.
+Dropped a response after 131,072 bytes, reloaded and resumed without repeats. Checked stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone. All 89 Python and browser cases passed across both stores.
 
 ### T3 · Layout and usability · done
 
@@ -136,19 +136,21 @@ Depends on W3.
 
 Test count clarified. Nine offline cases passed, including five viewport and keyboard runs at 320, 390, 768, 820 and 1,280 px. A separate automated accessibility check covered six screens.
 
-### R1 · Reproducible launch · working
+### R1 · Reproducible launch · done
 
 Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands, architecture and data retention.
 
 Depends on M2, B3, W3.
 
-Preparing local launch, configuration, deployment examples and an interview guide with reproducible tests.
+Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The architecture, retention, private setup and test guide are in docs. Compose and Caddy configurations parse. The Docker daemon was inaccessible.
 
-### R2 · Private release bundle · queued
+### R2 · Private release bundle · working
 
 Collect checked artifacts, evidence, an interview walkthrough, checksums and a clean source snapshot. Keep the release private.
 
 Depends on P1, A3, T1, T2, T3, R1.
+
+Packaging a source snapshot, offline app, Android builds, 32-second walkthrough, test evidence and checksums. Verification includes a clean extraction and fresh start.
 
 ### F1 · Two physical phones · waiting
 
