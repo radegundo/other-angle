@@ -164,7 +164,7 @@ def temporary_service(root, base):
     assert "Bearer " not in log.read_text() and "/api/rooms/" not in log.read_text()
 
 
-def round_trip(client, packet, clip, i):
+def round_trip(client, packet, clip, i, *, recreate=None):
     header = key()
     body = {"packet": base64.b64encode(packet).decode(), "ttl_minutes": 5}
     response = client.post("/api/rooms", headers=header, json=body).raise_for_status()
@@ -203,6 +203,15 @@ def round_trip(client, packet, clip, i):
         answer = send(pos, block)
         if pos == stop_at:
             # Treat the PATCH response as lost. Reopen the approval and recover only from HEAD.
+            if recreate:
+                recreate()
+                # Persist the service key too. The same creation must still recover the two roles.
+                latest = client.post("/api/rooms", headers=header, json=body).raise_for_status().json()
+                assert all(
+                    latest[k] == created[k]
+                    for k in ("id", "revision", "expires_at", "owner_token", "guest_token")
+                )
+                assert latest["state"] == "uploading" and latest["offset"] == pos + len(block)
             replay = client.post(path + "/uploads", headers=approval, json=meta).raise_for_status().json()
             assert replay["upload_id"] == item["upload_id"]
             ack = client.head(route, headers=guest).raise_for_status()
@@ -223,6 +232,8 @@ def round_trip(client, packet, clip, i):
         raise RuntimeError("Verifier did not complete")
 
     first = finalize()
+    if recreate:
+        recreate()
     assert first["state"] == "ready" and finalize() == first
     download = client.get(path + "/delivery", headers=owner).raise_for_status()
     assert download.content == clip and download.headers["Content-Type"] == "video/mp4"
