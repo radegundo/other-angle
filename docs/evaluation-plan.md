@@ -13,3 +13,14 @@ Use the same [TAU 2019 Mobile development set](https://doi.org/10.5281/zenodo.25
 - Report raw first-place retrieval, correct and incorrect accepted file identities, withheld and ambiguous results, negative searches with a false acceptance, median, 90th percentile and maximum error, and counts of correct suggestions within 50 ms and 100 ms of the B crop time. Preserve failures and do not retune on this split.
 
 The split is by recorded location identifier. It still shares collection, hardware models and cities with the original experiment. It does not evaluate unseen recording devices, time saved by people or video playback synchronization. Keep licensed inputs and their complete copyright notice separate from the software. Report aggregate measurements only.
+
+## Follow-up · compressed video through the offline editor
+
+This exercise reuses the 223 paired recordings above. Its results are a check of the shipped file and decoder path on known recordings. They cannot count as new locations or new field observations.
+
+1. Use the same selection and B start times rounded to the editor’s 20 ms grid. Wrap the ten-second recordings in otherwise identical black H.264 videos to isolate sound. Use mono AAC at 64 kb/s, 44.1 kHz for B, and 96 kb/s, 48 kHz for C. Keep the corpus notice with the temporary encodes and erase them after use.
+2. Open the built offline file in Chromium with network access disabled. Select B and save the actual request through the editor. Open it separately in a fresh guest context. Use the normal eight-file picker. The matcher and the existing acceptance rule stay fixed.
+3. For each query index `i` starting at zero, seed Python’s `random.Random` with `30122028 + i`. Sample eight distinct C distractors from the ordered indices excluding `i`. For the positive pool, shuffle the first seven distractors with the target. For the negative pool, shuffle all eight distractors with the same generator. Run the two searches independently.
+4. Count accepted identities, incorrect suggestions, ambiguous choices, other withheld results, failures to create a request, and false suggestions on the absent-target pools. For correct suggestions, report absolute start error against the requested time including median, 90th percentile, maximum and counts within 50 and 100 ms. Treat any unexpected browser error or skipped candidate as an incomplete run. Publish aggregate measurements only.
+
+This intentionally changes the candidate pool, resampling, cue rounding and codec together. A difference from the batch benchmark cannot be attributed to compression alone. The black frames exercise media ingestion but say nothing about camera latency or image quality.
