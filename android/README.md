@@ -1,6 +1,6 @@
 # Other Angle for Android
 
-The native Kotlin editor opens on two shots from NASA’s Artemis I launch. Use **Match by sound** to find the first five seconds of Pad 933 inside Wide 907. The app searches their shared countdown audio and finds the second view at 7.34 seconds. Tap either angle in the matched timeline to switch at the same playhead. **Edit selection** lets you change Camera A’s start.
+The native Kotlin editor opens on two shots from NASA’s Artemis I launch. Use **Match by sound** to find the first five seconds of Pad 933 in the VAB roof recording. The app searches their shared countdown audio and finds the second view at 7.34 seconds. Tap either angle in the matched timeline to switch at the same playhead. **Edit selection** lets you change Camera A’s start.
 
 Scrub the filmstrip or use the frame transport to inspect the cut. For imported videos, the app reads frame presentation timestamps and samples thumbnails from that recording. If a container has no readable frame index, the controls change to 100-millisecond steps. The timeline and frame controls also support Android accessibility actions.
 

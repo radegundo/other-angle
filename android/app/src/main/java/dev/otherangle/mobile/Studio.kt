@@ -231,7 +231,7 @@ class Studio(application: Application) : AndroidViewModel(application) {
                 val (recording, matches) = withContext(Dispatchers.Default) {
                     val scope = this
                     val inspected = LocalMedia.inspect(context, uri)
-                    val m = if (uri == demoTarget) inspected.copy(name = CAMERA_B) else inspected
+                    val m = if (isSampleCamera(context,uri,"launch_b")) inspected.copy(name = CAMERA_B) else inspected
                     require(m.durationMs <= LocalMedia.SEARCH_LIMIT_MS) { "Choose recordings of five minutes or less." }
                     val pcm = LocalMedia.decode(context, uri, 0, m.durationMs) { scope.ensureActive() }
                     m to AudioMatch.candidates(bytes, pcm, inputs.size) { scope.ensureActive() }

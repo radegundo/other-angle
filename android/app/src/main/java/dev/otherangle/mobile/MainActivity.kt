@@ -102,7 +102,7 @@ private fun SmallText(text: String) = Text(text,color=Soft,fontSize=13.sp,lineHe
 private fun clock(ms: Int) = timecode(ms)
 
 internal const val CAMERA_A = "Pad 933"
-internal const val CAMERA_B = "Wide 907"
+internal const val CAMERA_B = "VAB roof"
 
 @Composable
 private fun BrandMark() {
@@ -227,7 +227,7 @@ fun StudioApp(s: Studio) {
                             Action("Match by sound",{s.demo(match=true)},true,ok,Icons.Filled.Search,Modifier.weight(1f))
                             Action("Edit selection",{s.demo()},enabled=ok,modifier=Modifier.weight(1f))
                         }
-                        SmallText("Find these five seconds in Wide 907 using the audio from Pad 933.")
+                        SmallText("Find these five seconds from $CAMERA_A in the $CAMERA_B recording by sound.")
                     }
                 }
                 Spacer(Modifier.height(2.dp))
@@ -245,7 +245,7 @@ fun StudioApp(s: Studio) {
             Page.SOURCE -> {
                 val rec=s.source ?: return@Column
                 Headline(rec.name, "Set the start of your five-second selection.")
-                ClipPlayer(listOf(ViewAngle(rec.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source",originalAudio=true)))
+                ClipPlayer(listOf(ViewAngle(rec.uri,s.startMs,if(isSampleCamera(context,rec.uri,"launch_a")) CAMERA_A else "Source",originalAudio=true)))
                 Section {
                     Text("Excerpt start", color=Pale,fontWeight=FontWeight.SemiBold)
                     var slider by remember(s.startMs) { mutableFloatStateOf(s.startMs.toFloat()) }
@@ -294,7 +294,7 @@ fun StudioApp(s: Studio) {
                 }
                 Action(if(outcome==null) "Choose recordings to search" else "Choose other recordings",
                     {targets.launch(arrayOf("video/*"))},true,ok,Icons.Filled.Search)
-                if(s.room?.role=="guest") Action("Search Artemis I Camera B",s::searchDemo,enabled=ok)
+                if(s.room?.role=="guest") Action("Search the $CAMERA_B recording",s::searchDemo,enabled=ok)
                 if(s.room?.role=="guest") Action("Decline request",s::decline,enabled=ok)
             }
             Page.REVIEW -> {
@@ -302,7 +302,8 @@ fun StudioApp(s: Studio) {
                 val rec = s.recordings[h.source]
                 Headline(if(s.export==null)"Review this angle" else "Review the export",rec.name)
                 val ex=s.export
-                val view=if(ex!=null) ViewAngle(Uri.fromFile(ex),0,"Export",'B') else ViewAngle(rec.uri,h.startMs,"Matched angle",'B')
+                val view=if(ex!=null) ViewAngle(Uri.fromFile(ex),0,"Export",'B') else ViewAngle(rec.uri,h.startMs,
+                    if(isSampleCamera(context,rec.uri,"launch_b")) CAMERA_B else "Matched angle",'B')
                 ClipPlayer(listOf(view))
                 Section {
                     Text("${clock(h.startMs)}   –   ${clock(h.startMs+5000)}",color=Yellow,fontWeight=FontWeight.Medium,fontSize=16.sp,fontFamily=FontFamily.Monospace)
@@ -318,23 +319,31 @@ fun StudioApp(s: Studio) {
                 Action("Back to search results",{s.page=Page.SEARCH},enabled=ok)
             }
             Page.REPLAY -> {
+                val source=s.source
+                val received=s.delivered
+                val hit=s.hit?.takeIf { received==null }
+                val matched=hit?.let { s.recordings.getOrNull(it.source) }
+                val sampleA=source?.let { isSampleCamera(context,it.uri,"launch_a") } == true
+                val sampleB=matched?.let { isSampleCamera(context,it.uri,"launch_b") } == true
                 val views=buildList {
-                    s.source?.let { add(ViewAngle(it.uri,s.startMs,if(s.demoTarget!=null) CAMERA_A else "Source",originalAudio=true)) }
-                    s.delivered?.let { add(ViewAngle(Uri.fromFile(it),0,"Other angle",'B')) } ?: s.hit?.let {
-                        add(ViewAngle(s.recordings[it.source].uri,it.startMs,if(s.demoTarget!=null) CAMERA_B else "Matched angle",'B',originalAudio=true))
-                    }
+                    source?.let { add(ViewAngle(it.uri,s.startMs,if(sampleA) CAMERA_A else "Source",originalAudio=true)) }
+                    if(received!=null) add(ViewAngle(Uri.fromFile(received),0,"Other angle",'B'))
+                    else if(matched!=null) add(ViewAngle(matched.uri,hit.startMs,if(sampleB) CAMERA_B else "Matched angle",'B',originalAudio=true))
                 }
-                Headline(if(s.demoTarget!=null) "Artemis I" else "Matched angles",
-                    if(s.demoTarget!=null) "Matched angles  ·  Footage · NASA" else "Switch angles at the current playhead.")
+                when {
+                    sampleA && sampleB -> Headline("Artemis I","Matched angles  ·  Footage · NASA")
+                    source==null && received!=null -> Headline("Received angle","The five seconds approved for this room.")
+                    else -> Headline("Matched angles","Switch angles at the current playhead.")
+                }
                 ClipPlayer(views)
-                val found=s.hit
-                if(found!=null){
+                val matchStart=if(received!=null) s.status?.start?.toInt() else hit?.startMs
+                if(matchStart!=null){
                     Row(Modifier.fillMaxWidth().background(Panel).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
                         Text("Matched start",color=Soft,fontSize=13.sp,modifier=Modifier.weight(1f))
-                        Text(timecode(found.startMs),fontFamily=FontFamily.Monospace,color=Pale,fontSize=15.sp)
+                        Text(timecode(matchStart),fontFamily=FontFamily.Monospace,color=Pale,fontSize=15.sp)
                     }
-                    Action("Review matched excerpt",{s.review(found)},true,ok)
                 }
+                if(matched!=null) Action("Review matched excerpt",{s.review(hit)},true,ok)
             }
             Page.ROOM -> {
                 val owner=s.room?.role=="owner"
@@ -375,7 +384,7 @@ fun StudioApp(s: Studio) {
         }
     }
     if(creditOpen) AlertDialog(onDismissRequest={creditOpen=false},title={Text("Artemis I footage")},
-        text={Text("NASA’s Artemis I Isolated Launch Views includes Pad 933 and Wide 907. Both cameras share the launch countdown audio used in this sample match.")},
+        text={Text("NASA’s Artemis I Isolated Launch Views includes footage from $CAMERA_A and the $CAMERA_B. Both cameras share the launch countdown audio used in this sample match.")},
         confirmButton={TextButton({creditOpen=false}){Text("Done")}})
     if(joinOpen || serverOpen) {
         val joining=joinOpen

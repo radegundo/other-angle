@@ -48,14 +48,19 @@ data class ViewAngle(val uri: Uri, val startMs: Int, val label: String, val trac
 
 internal fun assetAngle(context: Context, key: String) = Uri.parse("android.resource://${context.packageName}/raw/$key")
 
-/** Fast startup for the bundled project. Other sources always use their own frames. */
+/** Match only app-owned copies and packaged resources. A user file can have
+ * the same name as a sample without having been recorded by that camera. */
+internal fun isSampleCamera(context: Context, uri: Uri, name: String): Boolean {
+    val privateCopy=Uri.fromFile(File(context.noBackupFilesDir, "other-angle/$name.mp4"))
+    return uri==assetAngle(context,name) || uri==privateCopy
+}
+
 private fun bakedPrefix(context: Context, a: ViewAngle): String? {
-    for ((name, start) in listOf("launch_a" to 0, "launch_b" to 7340)) {
-        val privateCopy = Uri.fromFile(File(context.noBackupFilesDir, "other-angle/$name.mp4"))
-        if (a.uri == assetAngle(context, name) || a.uri == privateCopy) {
-            if (a.startMs == start) return name
-            if (name == "launch_b" && a.startMs == 0) return "launch_b_head"
-        }
+    if(isSampleCamera(context,a.uri,"launch_a") && a.startMs==0) return "launch_a"
+    if(isSampleCamera(context,a.uri,"launch_b")) return when(a.startMs) {
+        7340 -> "launch_b"
+        0 -> "launch_b_head"
+        else -> null
     }
     return null
 }
@@ -354,7 +359,7 @@ private fun EditorViewer(angles: List<ViewAngle>, modifier: Modifier, initialMs:
                         Modifier.align(Alignment.Center),color=Soft,fontSize=13.sp)
                 }
             }
-            Text(angle.label,Modifier.align(Alignment.BottomStart).padding(8.dp).background(Color(0xDB131314),
+            Text("${angle.track} · ${angle.label}",Modifier.align(Alignment.BottomStart).padding(8.dp).background(Color(0xDB131314),
                 RoundedCornerShape(3.dp)).padding(horizontal=6.dp,vertical=3.dp),color=Pale,fontSize=11.sp,fontWeight=FontWeight.Medium)
         }
     }

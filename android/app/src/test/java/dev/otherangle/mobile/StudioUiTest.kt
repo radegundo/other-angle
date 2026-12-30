@@ -86,7 +86,7 @@ class StudioUiTest {
         ui.onNodeWithContentDescription("Timeline playhead").performSemanticsAction(SemanticsActions.SetProgress) { it(1300f) }
         ui.onNodeWithText("00:01.300").assertIsDisplayed()
         ui.onNodeWithText(CAMERA_B).performClick()
-        ui.onAllNodesWithText(CAMERA_B).assertCountEquals(2)
+        ui.onNodeWithText("B · $CAMERA_B").assertIsDisplayed()
         ui.onNodeWithText("Join room").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Open .angle").assertExists()
     }
@@ -112,14 +112,18 @@ class StudioUiTest {
             studio.source=Recording(a,CAMERA_A,6000)
             studio.demoTarget=b
             studio.delivered=copy
+            studio.status=Status("ready",1,null,null,copy.length(),"video/mp4",null,8240)
             studio.recordings=listOf(Recording(b,CAMERA_B,14000))
-            studio.hit=AudioMatch.Hit(0,7340,.95000980)
+            studio.hit=AudioMatch.Hit(0,7340,.98746071)
             studio.page=Page.REPLAY
         }
         try {
             ui.onNodeWithContentDescription("Unmute original audio").performClick()
             ui.onNodeWithContentDescription("Timeline playhead").performSemanticsAction(SemanticsActions.SetProgress){it(1200f)}
             ui.onNodeWithText("B  Other angle").performClick()
+            ui.onNodeWithText("B · Other angle").assertIsDisplayed()
+            ui.onNodeWithText("00:08.240").assertIsDisplayed()
+            ui.onNodeWithText("Review matched excerpt").assertDoesNotExist()
             ui.onNodeWithText("00:01.200").assertIsDisplayed()
             ui.onNodeWithContentDescription("Unmute original audio").assertDoesNotExist()
             ui.onNodeWithContentDescription("Mute original audio").assertDoesNotExist()
@@ -132,7 +136,32 @@ class StudioUiTest {
             ui.runOnIdle { studio.export=copy }
             ui.onNodeWithText("Review the export").assertIsDisplayed()
             ui.onNodeWithContentDescription("Unmute original audio").assertDoesNotExist()
+            ui.runOnIdle { studio.source=null; studio.page=Page.REPLAY }
+            ui.onNodeWithText("Received angle").assertIsDisplayed()
+            ui.onNodeWithText("B · Other angle").assertIsDisplayed()
+            ui.onNodeWithText("B · $CAMERA_B").assertDoesNotExist()
+            ui.onNodeWithContentDescription("Unmute original audio").assertDoesNotExist()
         } finally { copy.delete() }
+    }
+
+    @Test fun importedMatchWithSampleFilenameKeepsItsOwnTrackIdentity() {
+        val studio=ViewModelProvider(ui.activity)[Studio::class.java]
+        val file=File(ui.activity.cacheDir,"launch_b.mp4")
+        ui.activity.resources.openRawResource(R.raw.launch_b).use { input -> file.outputStream().use { input.copyTo(it) } }
+        try {
+            ui.runOnIdle {
+                val a=assetAngle(ui.activity,"launch_a")
+                studio.source=Recording(a,CAMERA_A,6000)
+                studio.demoTarget=assetAngle(ui.activity,"launch_b")
+                studio.recordings=listOf(Recording(android.net.Uri.fromFile(file),"launch_b.mp4",14000))
+                studio.hit=AudioMatch.Hit(0,7340,.5)
+                studio.page=Page.REPLAY
+            }
+            ui.onNodeWithText("B  Matched angle").performClick()
+            ui.onNodeWithText("B · Matched angle").assertIsDisplayed()
+            ui.onNodeWithText("B  $CAMERA_B").assertDoesNotExist()
+            ui.onNodeWithText("Matched angles").assertIsDisplayed()
+        } finally { file.delete() }
     }
 
     @Test fun media3SilencesBothTheTrackAndOutputWhenSoundIsDisabled() {
@@ -166,7 +195,7 @@ class StudioUiTest {
             studio.source=Recording(a,CAMERA_A,6000)
             studio.demoTarget=b
             studio.recordings=listOf(Recording(b,CAMERA_B,14000))
-            studio.hit=AudioMatch.Hit(0,7340,.95000980)
+            studio.hit=AudioMatch.Hit(0,7340,.98746071)
             studio.page=Page.REPLAY
         }
         val timeline=ui.onNodeWithContentDescription("Timeline playhead")
@@ -174,6 +203,7 @@ class StudioUiTest {
         ui.onNodeWithText("B  $CAMERA_B").performClick()
         ui.onNodeWithText("00:02.334").assertIsDisplayed()
         ui.onNodeWithText("00:07.340").assertIsDisplayed()
+        ui.onNodeWithText("B · $CAMERA_B").assertIsDisplayed()
         capture("other-angle-synced")
         ui.onNodeWithText("A  $CAMERA_A").performClick()
         ui.onNodeWithText("00:02.334").assertIsDisplayed()
