@@ -16,6 +16,8 @@ cd other-angle
 ./start
 ```
 
+After a pull, restart with `./start`. The launcher rebuilds both editors when the web inputs change.
+
 Open [the local editor](http://127.0.0.1:8765/) in a recent Chromium browser. For other platforms, see the [manual setup](docs/runbook.md#manual-launch-and-development).
 
 1. Choose **Match by sound**. The first five seconds of Pad 933 begin **7.34 seconds** into VAB roof. Scrub toward the end to see the exhaust fill one camera while the other still sees the rocket.
@@ -41,6 +43,8 @@ Treat links and sound descriptions as sensitive. The server can read the descrip
 ## Evidence
 
 After the initial 100 queries, the Rust matcher was tested on **223 additional locations** with the acceptance thresholds fixed in advance. It ranked the correct recording first 220 times, suggested 199 correct matches and withheld 24. All 199 suggestions were within 50 ms of the known start, with **10.8 ms median absolute error**. When the paired recording was removed, no search produced a false suggestion. These are batch tests of paired microphones from one research collection. Camera latency, real event conditions and the time people save require separate measurements.
+
+The [offline editor check](docs/benchmark.md#compressed-audio-in-the-offline-editor) reused the same 223 pairs as AAC video files. Chromium ran 446 eight-file searches through the normal controls with networking disabled. It suggested 199 correct files, withheld 24 and made no false suggestions in the 223 searches with the target missing.
 
 [Problem and prior work](docs/problem.md) · [Experiment and limits](docs/benchmark.md) · [Kotlin and browser exchange](docs/verification.md#browser-and-kotlin-interoperability) · [Device and creator test plan](docs/field-checks.md)
 

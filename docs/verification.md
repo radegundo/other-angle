@@ -57,6 +57,10 @@ Before starting an extracted distribution, enter its `OtherAngle/` directory and
 
 ## Archive checks
 
+A signed-out GitHub clone passed the [README walkthrough](../README.md#see-it-work) in two tabs using the default launcher on loopback. The guest paused at 131,072 bytes, reloaded and resumed. The silent 150-frame download matched the preview. Withdrawal closed both tabs’ access. The fresh build matched the original served and portable files byte for byte and left the checkout clean.
+
+To test a source update, we changed the title in a disposable copy while preserving its timestamp. The launcher rebuilt both editors. A second launch with unchanged content needed no npm. Restoring the previous title reproduced the original builds exactly.
+
 A clean extraction of each distribution, in a path containing spaces, passed all internal checksums and retained executable permissions. The private bundle launched with SQLite. The source archive rebuilt the hosted web directory and portable HTML byte for byte and launched with a disposable PostgreSQL cluster. Each launcher passed the 24-room HTTPS exercise. The packaged clients also passed the offline demo, input validation, green-frame boundary, delayed microphone and Gantt checks after extraction. These repeat runs validate packaging and are excluded from the original 48-room count.
 
 ## Limits
