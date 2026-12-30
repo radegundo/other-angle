@@ -1,14 +1,16 @@
 """Test the portable editor against presentation timestamps and rendered video."""
 
+import io
 import subprocess
 from itertools import pairwise
 
 import av
 import imageio_ffmpeg
+import numpy as np
 import pytest
 from playwright.sync_api import expect
 
-from tests.browser.ui import DEMO, PORTABLE, button, click, play_demo, snap
+from tests.browser.ui import DEMO, PORTABLE, button, click, decode, play_demo, save, snap
 
 
 def open_editor(page):
@@ -251,3 +253,75 @@ def test_direct_time_entry_clamps_to_full_clip_and_can_cancel(pages):
     cue.press("Escape")
     expect(p.locator(".timecode")).to_contain_text("00:07.34")
     assert p.get_by_label("Start of five-second moment").input_value() == "7.34"
+
+
+def test_rotated_quicktime_export_uses_display_orientation_and_strips_tags(pages, tmp_path):
+    """Phone footage can store sideways pixels with a display matrix and a location."""
+    encoder = imageio_ffmpeg.get_ffmpeg_exe()
+    coded = tmp_path / "sideways.mp4"
+    source = tmp_path / "portrait.mov"
+    subprocess.run(
+        [
+            encoder,
+            "-loglevel",
+            "error",
+            "-i",
+            DEMO / "launch_b.mp4",
+            "-vf",
+            "crop=404:720,scale=360:640,setsar=1,transpose=clock",
+            "-c:v",
+            "libx264",
+            "-threads",
+            "2",
+            "-preset",
+            "veryfast",
+            "-c:a",
+            "copy",
+            coded,
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            encoder,
+            "-loglevel",
+            "error",
+            "-display_rotation",
+            "90",
+            "-i",
+            coded,
+            "-c",
+            "copy",
+            "-movflags",
+            "use_metadata_tags",
+            "-metadata",
+            "com.apple.quicktime.location.ISO6709=+00.0000+000.0000/",
+            "-metadata",
+            "title=test-camera-private-tag",
+            source,
+        ],
+        check=True,
+    )
+    with av.open(source) as original:
+        assert original.metadata["title"] == "test-camera-private-tag"
+        assert "com.apple.quicktime.location.ISO6709" in original.metadata
+        shot = next(f for f in original.decode(video=0) if f.time >= 10)
+        assert (shot.width, shot.height, shot.rotation) == (640, 360, 90)
+        target = np.rot90(shot.reformat(width=64, height=36, format="rgb24").to_ndarray()).astype(float)
+    p = pages(390, 844)
+    open_editor(p)
+    p.locator("#source-picker").set_input_files(DEMO / "launch_a.mp4")
+    p.locator("#local-picker").set_input_files(source)
+    expect(p.locator(".found")).to_contain_text("00:07.34")
+    click(p, "Export five seconds")
+    expect(p.get_by_role("heading", level=1)).to_have_text("Review the exact clip", timeout=25000)
+    data = save(p)
+    decode(data)
+    for private in (b"com.apple.quicktime.location", b"+00.0000+000.0000/", b"test-camera-private-tag"):
+        assert private not in data
+    with av.open(io.BytesIO(data)) as result:
+        picture = next(f for f in result.decode(video=0) if f.time >= 80 / 30)
+        assert (picture.width, picture.height, picture.rotation) == (360, 640, 0)
+        pixels = picture.reformat(width=36, height=64, format="rgb24").to_ndarray()
+        error = np.mean(np.abs(target - pixels))
+        assert error < 10 and error < np.mean(np.abs(target[::-1, ::-1] - pixels)) / 3, error
