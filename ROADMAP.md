@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**21 of 22 build tasks verified** · 2026-12-30T18:20:21Z · [Interactive Gantt](planning/roadmap.html)
+**21 of 22 build tasks verified** · 2026-12-30T18:30:47Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -126,7 +126,7 @@ Exercise a lost response, repeat completion, revocation, stale invites, ambiguou
 
 Depends on T1.
 
-All 99 Python, Chromium and roadmap cases passed. Tests include a lost reply after 131,072 bytes, reload, stale approvals, revocation, discard, cache isolation, 150 output frames and an 800 ms late microphone.
+All 100 Python, Chromium and roadmap cases passed. Tests include retry after a lost reply at byte 131,072, stale approvals, revocation, discard, cache isolation, private filenames, 150 output frames and an 800 ms late microphone.
 
 ### T3 · Layout and usability · done
 
@@ -134,7 +134,7 @@ Verify narrow and desktop screens, keyboard navigation, loading and error states
 
 Depends on W3.
 
-Eleven offline cases and eight editor cases passed, including frame stepping, direct time entry, portrait video and keyboard use. Checked seven screens with axe on each store and layout widths from 320 to 1,440 px.
+Eleven offline cases and nine editor cases passed, including frame stepping, direct time entry, portrait QuickTime rotation, removal of location metadata and keyboard use. Checked seven screens with axe on each store and widths from 320 to 1,440 px.
 
 ### D1 · Footage and direction · done
 

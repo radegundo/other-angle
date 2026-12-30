@@ -358,5 +358,17 @@
     "at": "2026-12-30T18:20:21Z",
     "state": "working",
     "detail": "The revised editor, APKs and walkthrough have recorded checksums. Rebuild the archives, repeat fresh installations and check compressed recordings through the offline editor."
+  },
+  {
+    "id": "T2",
+    "at": "2026-12-30T18:30:47Z",
+    "state": "done",
+    "detail": "All 100 Python, Chromium and roadmap cases passed. Tests include retry after a lost reply at byte 131,072, stale approvals, revocation, discard, cache isolation, private filenames, 150 output frames and an 800 ms late microphone."
+  },
+  {
+    "id": "T3",
+    "at": "2026-12-30T18:30:47Z",
+    "state": "done",
+    "detail": "Eleven offline cases and nine editor cases passed, including frame stepping, direct time entry, portrait QuickTime rotation, removal of location metadata and keyboard use. Checked seven screens with axe on each store and widths from 320 to 1,440 px."
   }
 ]
