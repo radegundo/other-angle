@@ -1,22 +1,31 @@
 # Other Angle
 
-Find five seconds from someone else’s recording when your view was blocked. Pick a moment with a distinctive sound. The other person searches the videos they choose, watches a newly rendered clip, and decides whether to share it.
+Find the five seconds a second camera caught when your view was blocked. Other Angle searches by sound on the other person’s device. They pick the recordings, watch the cut and decide whether to share a silent excerpt. Both originals stay local.
 
-![A blocked basketball shot in the requester’s recording next to the returned view from the far sideline](docs/preview.webp)
+![Two camera views of the Artemis I launch above a shared playhead, with the detected offset of 7.34 seconds in the inspector](docs/preview.webp)
 
-## Try it in one minute
+## See it work
 
-**Private bundle** · Open `artifacts/OtherAngle-offline.html` in a recent Chromium browser. Select **Try the demo**. Switch from **Camera A** to **Camera B** near 2.34 seconds. The match at **00:07.34** comes from the two soundtracks. Try **Repeated sound** to choose between two plausible moments, then **No overlap** to see a refused match. The file works offline. It supports your own clips and portable `.angle` request files.
-
-**Two people on one laptop** · Run the following in the project directory with [uv](https://docs.astral.sh/uv/) installed. The source checkout also needs Node and npm. The first launch installs locked dependencies.
+From a checkout, run the launcher with Bash, [uv](https://docs.astral.sh/uv/), Node 24 and npm. The first run installs locked dependencies, builds the browser app and starts a local SQLite relay. The repository includes both sample videos and the compiled WebAssembly matcher.
 
 ```sh
+git clone https://github.com/radegundo/other-angle.git
+cd other-angle
 ./start
 ```
 
-Open [the private app on this computer](http://127.0.0.1:8765/). Choose **Try the demo** → **Try with a friend** → **Open demo in guest tab**. In the new tab, select **Open request** → **Check demo video** → **Prepare clip for review**. Check **Pause after 128 KiB**, then **Approve and send**. Refresh the guest tab, resume, and open the verified clip in the original tab. Try **Withdraw clip** in the guest tab. The room closes for both people.
+Open [the local editor](http://127.0.0.1:8765/) in a recent Chromium browser. For other platforms, see the [manual setup](docs/runbook.md#manual-launch-and-development).
 
-**Android** · The bundle includes `artifacts/android/OtherAngle-debug.apk`. The native app has a built-in demo and a document picker. To exchange clips across devices use a trusted HTTPS server reachable from both. The APK is a signed development build. Physical-device checks remain open. See [Android setup and testing](android/README.md).
+1. Choose **Match by sound**. The first five seconds of Pad 933 begin **7.34 seconds** into Wide 907. Scrub toward the end to see the exhaust fill one camera while the other still sees the rocket.
+2. Use **1** or **2** to switch cameras, **3** to compare them and the **arrow keys** to move one frame at a time. Try **Repeated sound** and **No overlap** to see how the app handles uncertainty.
+3. Choose **Try with a friend**, then **Open demo in guest tab**. In the new tab choose **Open request**, **Check demo video** and **Prepare clip for review**. Watch the silent cut before approving.
+4. Select **Pause after 128 KiB**, then **Approve and send**. Refresh the guest tab, resume the upload and choose **Verify and open clip** in the first tab. **Withdraw clip** in the guest tab closes access for both.
+
+The [Artemis I footage](docs/footage.md) comes from NASA’s Kennedy Space Center. These two camera shots share an edited soundtrack. The [phone microphone tests](docs/benchmark.md) measure the harder case with independent recordings.
+
+**Offline** · The build also writes `artifacts/OtherAngle-offline.html`. Open it directly to compare local recordings or exchange `.angle` request files. Invitations require the running relay.
+
+**Android** · [Build the native app](android/README.md) to use the system picker, match locally and review clips. Use a trusted HTTPS server to connect separate devices. Hardware testing is still open.
 
 ## What the backend protects
 
@@ -48,4 +57,4 @@ After the initial 100 queries, the Rust matcher was tested on **223 additional l
 
 Open the [interactive Gantt](planning/roadmap.html) or the [task list with evidence](ROADMAP.md). `planning/plan.json` stores the baseline. `planning/history.json` records dated progress, blockers and verification. Use `python3 tools/plan.py status` after reopening the project. Preserve field observations separately from automated test results.
 
-The court animation, soundtracks and boundary fixtures are generated for this project. The non-commercial research recordings are excluded from the repo and release archives.
+The codebase includes [third-party notices](docs/third-party.md) and generated boundary fixtures. The non-commercial research recordings and any personal media stay outside the repository and release archives.
