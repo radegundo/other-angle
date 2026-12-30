@@ -35,3 +35,4 @@ artifacts/*.tar.gz
 artifacts/*.mp4
 artifacts/verification/
 artifacts/*.sha256
+artifacts/OtherAngle-roadmap.png

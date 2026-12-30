@@ -3,7 +3,9 @@
 import hashlib
 import io
 import json
+import os
 import re
+import shutil
 import stat
 import subprocess as sp
 import sys
@@ -23,6 +25,7 @@ RELEASE_FILES = (
 )
 SOURCE = "OtherAngle-source.zip"
 BUNDLE = "OtherAngle-private.zip"
+ROADMAP = "OtherAngle-roadmap.png"
 EXCLUDE = {
     "var",
     ".env",
@@ -174,6 +177,21 @@ def verify(path):
                 raise ValueError(f"Missing execute permission on {exe}")
 
 
+def static_copy():
+    # Keep a version for viewers that recolor SVG text or block scripts.
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
+        try:
+            page = browser.new_page(viewport={"width": 1024, "height": 750}, device_scale_factor=2)
+            page.goto((ROOT / "planning/schedule.svg").as_uri())
+            page.evaluate("document.fonts.ready")
+            return page.locator("svg").screenshot()
+        finally:
+            browser.close()
+
+
 def main():
     if len(sys.argv) > 1:
         for path in sys.argv[1:]:
@@ -189,6 +207,9 @@ def main():
     extras = products(source)
     with TemporaryDirectory(dir=OUT) as tmp:
         stage = Path(tmp)
+        png = static_copy()
+        (stage / ROADMAP).write_bytes(png)
+        extras["artifacts/" + ROADMAP] = (png, False)
         write(stage / SOURCE, source, commit, stamp)
         write(stage / BUNDLE, {**source, **extras}, commit, stamp)
         external = {
@@ -201,7 +222,7 @@ def main():
             external[name] = ((stage / name).read_bytes(), False)
         checks = "SHA256SUMS.sha256"
         (stage / checks).write_bytes(manifest(external))
-        for name in [SOURCE, BUNDLE, checks]:
+        for name in [SOURCE, BUNDLE, ROADMAP, checks]:
             (stage / name).replace(OUT / name)
 
 

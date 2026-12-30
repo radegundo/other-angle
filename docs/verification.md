@@ -45,7 +45,7 @@ The browser also matched a non-keyframe boundary fixture at 2.40 seconds. Every 
 
 ## Check the downloaded files
 
-Before starting an extracted distribution, enter its `OtherAngle/` directory and run `sha256sum -c SHA256SUMS`. On macOS use `shasum -a 256 -c SHA256SUMS`. The private bundle contains the offline HTML, film and signed development APKs. The source archive omits those build products and supports rebuilding them. Keep the external download hashes separately when moving the files. A checksum records byte identity. It does not authenticate a distributor.
+Before starting an extracted distribution, enter its `OtherAngle/` directory and run `sha256sum -c SHA256SUMS`. On macOS use `shasum -a 256 -c SHA256SUMS`. The private bundle contains the offline HTML, film, high-contrast roadmap PNG and signed development APKs. The source archive omits those build products and supports rebuilding them. Keep the external download hashes separately when moving the files. A checksum records byte identity. It does not authenticate a distributor.
 
 ## Archive checks
 
