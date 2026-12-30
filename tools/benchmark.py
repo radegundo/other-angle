@@ -21,6 +21,7 @@ from scipy.io import wavfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 122030
+LOCATION_SEED = 30122027
 
 
 def select(root):
@@ -35,6 +36,24 @@ def select(root):
     rng = random.Random(30122026)
     pairs = [item for _, items in sorted(labels.items()) for item in rng.sample(sorted(items), 10)]
     rng.shuffle(pairs)
+    return pairs
+
+
+def new_locations(root):
+    """Use one random pair at each location absent from the feasibility experiment."""
+    excluded = {location for _, location in select(root)}
+    choices = collections.defaultdict(list)
+    with (root / "meta.csv").open() as meta:
+        for record in csv.DictReader(meta, delimiter="\t"):
+            loc = record["identifier"]
+            if record["source_label"] == "b" and loc not in excluded:
+                choices[loc].append(Path(record["filename"]).name[:-6])
+    rng = random.Random(LOCATION_SEED)
+    pairs = [(rng.choice(sorted(stems)), loc) for loc, stems in sorted(choices.items())]
+    rng.shuffle(pairs)
+    assert len(excluded) == 82 and len(pairs) == 223
+    assert len({loc for _, loc in pairs}) == len(pairs)
+    assert not excluded.intersection(loc for _, loc in pairs)
     return pairs
 
 
@@ -58,8 +77,8 @@ def read(root, i, stem, device):
     return start / rate, y.tobytes()
 
 
-def run(root):
-    pairs = select(root)
+def run(root, holdout=False):
+    pairs = new_locations(root) if holdout else select(root)
     order = list(range(len(pairs)))
     np.random.default_rng(SEED).shuffle(order)
     start_times = []
@@ -99,7 +118,16 @@ def run(root):
         "corpus": "TAU Urban Acoustic Scenes 2019 Mobile, Development",
         "source": "https://doi.org/10.5281/zenodo.2589332",
         "credit": "Audio Research Group at Tampere University of Technology",
-        "subset_seed": 30122026,
+        "subset_seed": LOCATION_SEED if holdout else 30122026,
+        **(
+            {
+                "split": "One B/C pair per unused location identifier, excluding the 82 development locations",
+                "accepted_correct_within_50_ms": sum(error <= 50 for error in errors),
+                "accepted_correct_within_100_ms": sum(error <= 100 for error in errors),
+            }
+            if holdout
+            else {}
+        ),
         "query_seed": SEED,
         "pairs": len(pairs),
         "locations": len({loc for _, loc in pairs}),
@@ -128,8 +156,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("corpus", type=Path)
     parser.add_argument("--check", type=Path)
+    parser.add_argument(
+        "--new-locations",
+        action="store_true",
+        help="Exclude all 82 feasibility locations, then select one pair per remaining location.",
+    )
     args = parser.parse_args()
-    result = run(args.corpus)
+    result = run(args.corpus, args.new_locations)
     if args.check and json.loads(args.check.read_text()) != result:
         raise SystemExit("Results differ from the saved evidence")
     print(json.dumps(result, indent=2))
