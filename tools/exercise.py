@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import secrets
+import shutil
 import signal
 import socket
 import ssl
@@ -17,7 +18,7 @@ import subprocess as sp
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import av
@@ -78,7 +79,39 @@ def silent(root, out):
 
 
 @contextmanager
-def temporary_service(root, base):
+def child(command, cwd, env, log):
+    process = sp.Popen(command, cwd=cwd, env=env, stdout=log, stderr=log, start_new_session=True)
+    try:
+        yield process
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(15)
+            except sp.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+
+
+def local_proxy(root, base, url, upstream, log):
+    # Exercise the example's actual request limit and forwarding rules. Keep
+    # listeners, certificates, logs and Caddy's state local to this test.
+    binary = shutil.which("caddy")
+    if not binary:
+        raise SystemExit("--caddy needs a local caddy executable on PATH")
+    example = (root / "docs/Caddyfile.example").read_text()
+    assert example.count("{$OA_DOMAIN} {") == example.count("127.0.0.1:8765") == 1
+    site = example.replace("127.0.0.1:8765", f"127.0.0.1:{upstream}").replace(
+        "{$OA_DOMAIN} {", "{$OA_DOMAIN} {\n\tbind 127.0.0.1\n\ttls local-cert.pem local-key.pem"
+    )
+    config = base / "Caddyfile"
+    config.write_text("{\n\tadmin off\n\tauto_https off\n}\n" + site)
+    env = {"HOME": str(base), "XDG_CONFIG_HOME": str(base), "XDG_DATA_HOME": str(base), "OA_DOMAIN": url}
+    return child([binary, "run", "--config", config], base, env, log)
+
+
+@contextmanager
+def temporary_service(root, base, *, caddy=False):
     cert = base / "local-cert.pem"
     key_file = base / "local-key.pem"
     sp.run(
@@ -103,9 +136,11 @@ def temporary_service(root, base):
         check=True,
         stderr=sp.DEVNULL,
     )
-    with socket.socket() as sock:
+    with socket.socket() as sock, socket.socket() as backend:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
+        backend.bind(("127.0.0.1", 0))
+        upstream = backend.getsockname()[1] if caddy else port
     ctx = ssl.create_default_context(cafile=str(cert))
     env = {
         k: v
@@ -126,41 +161,33 @@ def temporary_service(root, base):
     with (
         log.open("wb") as stream,
         httpx.Client(base_url=url, verify=ctx, timeout=30, trust_env=False) as client,
+        ExitStack() as processes,
     ):
-        server = sp.Popen(
-            [root / "start", "--port", str(port), "--key", key_file, "--cert", cert],
-            cwd=root,
-            env=env,
-            stdout=stream,
-            stderr=stream,
-            start_new_session=True,
+        command = [root / "start", "--port", str(upstream)]
+        if not caddy:
+            command.extend(["--key", key_file, "--cert", cert])
+        running = [processes.enter_context(child(command, root, env, stream))]
+        if caddy:
+            running.append(processes.enter_context(local_proxy(root, base, url, upstream, stream)))
+        until = time.monotonic() + 120
+        while time.monotonic() < until:
+            if any(process.poll() is not None for process in running):
+                raise RuntimeError("The launch failed. " + log.read_text()[-650:])
+            try:
+                health = client.get("/api/health")
+                if health.status_code == 200 and health.json() == {"status": "ok", "protocol": 1}:
+                    break
+            except httpx.ConnectError:
+                pass
+            time.sleep(0.15)
+        else:
+            raise RuntimeError("Local HTTPS service did not start.")
+        assert "Other Angle" in client.get("/").raise_for_status().text
+        assert (
+            client.get("/angle.wasm").raise_for_status().content
+            == (root / "web/public/angle.wasm").read_bytes()
         )
-        try:
-            until = time.monotonic() + 120
-            while time.monotonic() < until:
-                if server.poll() is not None:
-                    raise RuntimeError("The launch failed. " + log.read_text()[-650:])
-                try:
-                    if client.get("/api/health").json() == {"status": "ok", "protocol": 1}:
-                        break
-                except httpx.ConnectError:
-                    time.sleep(0.15)
-            else:
-                raise RuntimeError("Local HTTPS service did not start.")
-            assert "Other Angle" in client.get("/").raise_for_status().text
-            assert (
-                client.get("/angle.wasm").raise_for_status().content
-                == (root / "web/public/angle.wasm").read_bytes()
-            )
-            yield client
-        finally:
-            if server.poll() is None:
-                os.killpg(server.pid, signal.SIGTERM)
-                try:
-                    server.wait(15)
-                except sp.TimeoutExpired:
-                    os.killpg(server.pid, signal.SIGKILL)
-                    server.wait()
+        yield client
     assert "Bearer " not in log.read_text() and "/api/rooms/" not in log.read_text()
 
 
@@ -237,22 +264,30 @@ def round_trip(client, packet, clip, i, *, recreate=None):
     assert first["state"] == "ready" and finalize() == first
     download = client.get(path + "/delivery", headers=owner).raise_for_status()
     assert download.content == clip and download.headers["Content-Type"] == "video/mp4"
+    partial = client.get(path + "/delivery", headers={**owner, "Range": "bytes=65534-65538"})
+    assert partial.status_code == 206 and partial.content == clip[65534:65539]
+    assert partial.headers["content-range"] == f"bytes 65534-65538/{len(clip)}"
+    assert "no-store" in partial.headers["cache-control"]
     assert client.get(path + "/delivery", headers=guest).status_code == 403
     assert client.delete(path, headers=guest).status_code == 204
     assert client.get(path, headers=owner).status_code == 404
     return first["delivery_id"]
 
 
-def run(root):
+def run(root, *, caddy=False):
     with tempfile.TemporaryDirectory(prefix="oa-exchange-") as tmp:
         base = Path(tmp)
         clip = silent(root, base / "silent.mp4")
         packet = (root / "engine/vectors/seed.angle").read_bytes()
-        with temporary_service(root, base) as client, ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+        with (
+            temporary_service(root, base, caddy=caddy) as client,
+            ThreadPoolExecutor(max_workers=PARALLEL) as pool,
+        ):
             ids = list(pool.map(lambda i: round_trip(client, packet, clip, i), range(COUNT)))
             assert len(ids) == len(set(ids)) == COUNT
     return {
         "transport": "HTTPS with an ephemeral loopback certificate verified by the client",
+        "tls_termination": "Caddy" if caddy else "Uvicorn",
         "store": "PostgreSQL" if os.getenv("OA_TEST_PG") else "SQLite",
         "concurrent_clients": PARALLEL,
         "rooms": COUNT,
@@ -263,6 +298,7 @@ def run(root):
         "finalization_attempts_minimum": COUNT * 2,
         "distinct_delivery_ids": len(set(ids)),
         "byte_identical_downloads": COUNT,
+        "verified_byte_ranges": COUNT,
         "denied_guest_downloads": COUNT,
         "withdrawals": COUNT,
         "media": "One silent Artemis I H.264 export reused for transport testing. The sound packet is a separate protocol fixture.",
@@ -271,10 +307,11 @@ def run(root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--caddy", action="store_true", help="Terminate TLS at a disposable loopback Caddy")
     parser.add_argument("--application", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    report = json.dumps(run(args.application.resolve()), indent=2) + "\n"
+    report = json.dumps(run(args.application.resolve(), caddy=args.caddy), indent=2) + "\n"
     if args.output:
         args.output.write_text(report)
     print(report)
