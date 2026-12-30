@@ -47,7 +47,7 @@ def drop_once(page, method):
 
 
 def test_lost_patch_ack_across_reload(pages, site):
-    owner, guest = pages(), pages(390, 844)
+    owner, guest = pages(1440, 810), pages(390, 844)
     offsets = []
     headers = []
 
@@ -58,7 +58,13 @@ def test_lost_patch_ack_across_reload(pages, site):
             headers.append(sha256(req.headers["idempotency-key"].encode()).hexdigest())
 
     guest.on("request", record)
-    join(guest, create_demo(owner, site))
+    owner.goto(site)
+    click(owner, "Edit selection")
+    expect(button(owner, "Create invite")).to_be_enabled()
+    scrub(owner, 4.967)
+    snap(owner, "walk-source")
+    click(owner, "Create invite")
+    join(guest, read_link(owner))
     snap(guest, "walk-inbox")
     click(guest, "Check demo video")
     expect(guest.locator(".found")).to_contain_text("00:07.34")
@@ -78,6 +84,7 @@ def test_lost_patch_ack_across_reload(pages, site):
     guest.reload()
     expect(button(guest, "Resume transfer")).to_be_visible(timeout=12000)
     assert video_hash(guest) == preview
+    expect(guest.get_by_role("progressbar")).to_have_attribute("value", "131072")
     snap(guest, "walk-resume")
     click(guest, "Resume transfer")
     expect(guest.get_by_text("Clip delivered", exact=True)).to_be_visible(timeout=16000)
@@ -91,6 +98,9 @@ def test_lost_patch_ack_across_reload(pages, site):
     check_practice_view(owner)
     expect(owner.locator(".view-b .cam-label")).to_contain_text("Shared clip")
     snap(owner, "walk-replay")
+    click(owner, "Camera B")
+    assert abs(owner.locator("video").last.evaluate("v=>v.currentTime") - 2.34) < 0.005
+    snap(owner, "walk-wide")
     snap(guest, "walk-delivered")
     if folder := os.getenv("OA_SCREENSHOTS"):
         # Save only the verified NASA sample export, sizes and offsets for the local film.
