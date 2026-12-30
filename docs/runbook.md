@@ -96,6 +96,12 @@ uv run --frozen python tools/with_pg.py python -m pytest -q
 uv run --frozen python tools/with_pg.py python tools/exercise.py
 ```
 
+To run the two optional interoperability cases, first build and test Android as described in [Android setup](../android/README.md). Use JDK 17 with `java` and `javac` on PATH and the same `GRADLE_USER_HOME` that built the debug classes. On Linux the following command launches a local JVM peer and a browser. The test verifies both transfer directions on each store. It needs no device.
+
+```sh
+uv run --frozen python tools/with_pg.py python -m pytest -q tests/browser/interop.py
+```
+
 For the engine, use Rust with the `wasm32-unknown-unknown` target. The following rebuild also checks the portable packet and the known offset in Node. Repack the web client after modifying WebAssembly.
 
 ```sh

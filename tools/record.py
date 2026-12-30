@@ -81,6 +81,8 @@ def evidence(folder, android):
         "test_durability",
     } <= tests.keys()
     assert tests["test_exchange"] >= 2
+    interop = passed([folder / "interop.xml"])
+    assert interop["interop"] == 2
     web = json.loads((folder / "web-tests.json").read_text())
     assert web["numPassedTests"] == web["numTotalTests"] > 0 and web["success"]
     java = passed(sorted((android / "ordinary-jvm").glob("TEST-*.xml")))
@@ -89,6 +91,9 @@ def evidence(folder, android):
     assert demo["offset_ms"] == 7340 and demo["packet_bytes"] == 7144 and demo["state"] == "FOUND"
     assert json.loads((folder / "benchmark-confirmed.json").read_text()) == json.loads(
         (DOCS / "benchmark.json").read_text()
+    )
+    assert json.loads((folder / "independent-repeat.json").read_text()) == json.loads(
+        (DOCS / "holdout.json").read_text()
     )
     result = sp.check_output(
         ["cargo", "test", "--locked", "--manifest-path", ROOT / "engine/Cargo.toml"], text=True
@@ -105,6 +110,7 @@ def evidence(folder, android):
     )
     return {
         "pytest_passed": tests,
+        "browser_kotlin_interop_passed": interop["interop"],
         "vitest_passed": web["numPassedTests"],
         "rust_passed": total,
         "wasm_vector_check": "passed",
@@ -118,6 +124,7 @@ def evidence(folder, android):
         "walkthrough": film(artifacts / files[0]),
         "artifact_sha256": {f: digest(artifacts / f) for f in files},
         "benchmark_file_sha256": digest(DOCS / "benchmark.json"),
+        "holdout_file_sha256": digest(DOCS / "holdout.json"),
         "unverified": [
             "physical Android media and lifecycle",
             "creator comparisons",

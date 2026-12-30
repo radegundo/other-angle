@@ -9,6 +9,7 @@
     "test_rooms": 30,
     "test_uploads": 20
   },
+  "browser_kotlin_interop_passed": 2,
   "vitest_passed": 9,
   "rust_passed": 4,
   "wasm_vector_check": "passed",
@@ -68,6 +69,7 @@
     "android/OtherAngle-device-checks.apk": "1039839d65b3c9ef63b4de37231d13c9ae365142ed67e8bfc656d58eacf63586"
   },
   "benchmark_file_sha256": "355483dc21b37642940374c446b19eac0fec67dad6b7fcf55eae203f267c058b",
+  "holdout_file_sha256": "f634a20dfe85bb45f7a414b352179ffe7f7b667ccb8e643e79db31a6e0ace55b",
   "unverified": [
     "physical Android media and lifecycle",
     "creator comparisons",

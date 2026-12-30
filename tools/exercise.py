@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
+import av
 import httpx
 import imageio_ffmpeg
 
@@ -50,12 +51,10 @@ def silent(root, out):
             "error",
             "-nostdin",
             "-y",
-            "-ss",
-            "7.34",
             "-i",
             root / "web/public/demo/court_b.mp4",
-            "-t",
-            "5",
+            "-vf",
+            "trim=start=7.34:end=12.34,setpts=PTS-STARTPTS",
             "-an",
             "-map_metadata",
             "-1",
@@ -69,6 +68,10 @@ def silent(root, out):
         ],
         check=True,
     )
+    with av.open(str(out)) as clip:
+        timestamps = [frame.time for frame in clip.decode(video=0)]
+        assert len(timestamps) == 150 and timestamps[0] == 0 and timestamps[-1] < 5
+        assert clip.duration == 5_000_000 and len(clip.streams) == 1
     data = out.read_bytes()
     assert len(data) > STEP * 3
     return data

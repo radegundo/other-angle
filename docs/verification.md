@@ -14,10 +14,17 @@
 | WebAssembly | Passed | Rebuilt module matched the packaged binary. Node checked exact packet bytes, the 2.40 s fixture, repetition, silence and invalid bounds. |
 | Kotlin/JVM | 14 passed | Shared sound vectors, invitation parsing, API, lifecycle and the native home screen via Robolectric. |
 | Kotlin and live server | 1 passed | A JVM client created and revised a room, checked stale approval, sent the synthetic clip, verified the download and withdrew access from a real local relay. |
+| Browser and Kotlin | 2 passed | Both roles exchanged files on each store. Kotlin searched a web request, then the browser matched a Kotlin request, lost a reply and resumed. |
 | Development APKs | 2 verified | APK Signature Scheme v2, matching signer and ZIP alignment. Main activity `dev.otherangle.mobile.MainActivity`, min SDK 26, target 35. |
 | Walkthrough | 960 frames decoded | 32 seconds at 1,920 × 1,080, H.264 and an original AAC instrumental. The transferred excerpt remains silent. |
 
 The combined Python, Chromium and roadmap suite passed all 89 cases with no skips. [The aggregate file](verification.json) groups them by module. The browser test used Chromium 156 on Linux. The build used Python 3.13, PostgreSQL 17, Node 24, Rust 1.90, JDK 17 and Android SDK 35. The environment also passed TypeScript, Prettier, Ruff, Rust formatting and Clippy checks. Automated axe-core checks on six web screens per store complement keyboard and layout tests at 320, 390, 768, 820 and 1,280 pixels. They are not an accessibility certification.
+
+## Browser and Kotlin interoperability
+
+The [opt-in exercise](../tests/browser/interop.py) connects a real browser to the compiled debug app’s Kotlin matcher and network client running on the JVM through the live relay. In both directions each receiver sees the same five-second file that the sender approved. Both clients locate the moment at 7.34 seconds. Android’s production Kotlin code parses the invitation, computes a match, transfers the file, checks the digest and closes the room. One direction uses an intentionally interrupted browser upload. These two tests run separately from the 89 cases because they need compiled Android classes and a JDK.
+
+The test checks the APK media against the browser assets and uses host FFmpeg for the Kotlin inputs and synthetic native-side export. The browser decodes and re-encodes normally. This setup cannot confirm the Android hardware decoder, Media3 encoder, picker or OS lifecycle. The synthetic H.264 transport fixture is checked for 150 frames starting at time zero with a duration of exactly five seconds. The client roles communicate only through the temporary relay and a local test pipe.
 
 ## Delivery experiment
 
@@ -39,6 +46,10 @@ The browser also matched a non-keyframe boundary fixture at 2.40 seconds. Every 
 ## Check the downloaded files
 
 Before starting an extracted distribution, enter its `OtherAngle/` directory and run `sha256sum -c SHA256SUMS`. On macOS use `shasum -a 256 -c SHA256SUMS`. The private bundle contains the offline HTML, film and signed development APKs. The source archive omits those build products and supports rebuilding them. Keep the external download hashes separately when moving the files. A checksum records byte identity. It does not authenticate a distributor.
+
+## Archive checks
+
+A clean extraction of each distribution, in a path containing spaces, passed all internal checksums and retained executable permissions. The private bundle launched with SQLite. The source archive rebuilt the hosted web directory and portable HTML byte for byte and launched with a disposable PostgreSQL cluster. Each launcher passed the 24-room HTTPS exercise. The packaged clients also passed the offline demo, input validation, green-frame boundary, delayed microphone and Gantt checks after extraction. These repeat runs validate packaging and are excluded from the original 48-room count.
 
 ## Limits
 
