@@ -39,8 +39,9 @@ def passed(files):
     return dict(sorted(counts.items()))
 
 
-def transport(file, store):
+def transport(file, store, termination="Uvicorn"):
     raw = json.loads(file.read_text())
+    assert raw["tls_termination"] == termination
     assert raw["store"] == store and raw["rooms"] == 24 and raw["concurrent_clients"] == 6
     fields = (
         "rooms",
@@ -50,12 +51,16 @@ def transport(file, store):
         "stale_patch_conflicts",
         "distinct_delivery_ids",
         "byte_identical_downloads",
+        "verified_byte_ranges",
         "denied_guest_downloads",
         "withdrawals",
     )
     assert all(raw[k] == raw["rooms"] for k in fields)
     assert raw["finalization_attempts_minimum"] >= 2 * raw["rooms"]
-    return {k: raw[k] for k in ("concurrent_clients", *fields, "finalization_attempts_minimum")}
+    return {
+        k: raw[k]
+        for k in ("tls_termination", "concurrent_clients", *fields, "finalization_attempts_minimum")
+    }
 
 
 def compose(path):
@@ -182,7 +187,11 @@ def evidence(folder, android):
             for k in ("offset_ms", "adjusted_query_ms", "adjusted_offset_ms", "packet_bytes", "score")
         },
         "https_loopback": {
-            store: transport(folder / (file + "-results.json"), store)
+            store: transport(folder / "transport" / f"direct-{file}.json", store)
+            for store, file in [("SQLite", "sqlite"), ("PostgreSQL", "pg")]
+        },
+        "caddy_loopback": {
+            store: transport(folder / "transport" / f"caddy-{file}.json", store, "Caddy")
             for store, file in [("SQLite", "sqlite"), ("PostgreSQL", "pg")]
         },
         "compose_recovery": compose(folder / "compose-results.json"),

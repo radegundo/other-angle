@@ -38,6 +38,7 @@
   },
   "https_loopback": {
     "SQLite": {
+      "tls_termination": "Uvicorn",
       "concurrent_clients": 6,
       "rooms": 24,
       "reissued_creations": 24,
@@ -46,11 +47,13 @@
       "stale_patch_conflicts": 24,
       "distinct_delivery_ids": 24,
       "byte_identical_downloads": 24,
+      "verified_byte_ranges": 24,
       "denied_guest_downloads": 24,
       "withdrawals": 24,
       "finalization_attempts_minimum": 48
     },
     "PostgreSQL": {
+      "tls_termination": "Uvicorn",
       "concurrent_clients": 6,
       "rooms": 24,
       "reissued_creations": 24,
@@ -59,6 +62,39 @@
       "stale_patch_conflicts": 24,
       "distinct_delivery_ids": 24,
       "byte_identical_downloads": 24,
+      "verified_byte_ranges": 24,
+      "denied_guest_downloads": 24,
+      "withdrawals": 24,
+      "finalization_attempts_minimum": 48
+    }
+  },
+  "caddy_loopback": {
+    "SQLite": {
+      "tls_termination": "Caddy",
+      "concurrent_clients": 6,
+      "rooms": 24,
+      "reissued_creations": 24,
+      "ignored_patch_responses": 24,
+      "resumes_via_head": 24,
+      "stale_patch_conflicts": 24,
+      "distinct_delivery_ids": 24,
+      "byte_identical_downloads": 24,
+      "verified_byte_ranges": 24,
+      "denied_guest_downloads": 24,
+      "withdrawals": 24,
+      "finalization_attempts_minimum": 48
+    },
+    "PostgreSQL": {
+      "tls_termination": "Caddy",
+      "concurrent_clients": 6,
+      "rooms": 24,
+      "reissued_creations": 24,
+      "ignored_patch_responses": 24,
+      "resumes_via_head": 24,
+      "stale_patch_conflicts": 24,
+      "distinct_delivery_ids": 24,
+      "byte_identical_downloads": 24,
+      "verified_byte_ranges": 24,
       "denied_guest_downloads": 24,
       "withdrawals": 24,
       "finalization_attempts_minimum": 48
