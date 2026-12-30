@@ -52,7 +52,7 @@ def silent(root, out):
             "-nostdin",
             "-y",
             "-i",
-            root / "web/public/demo/court_b.mp4",
+            root / "web/public/demo/launch_b.mp4",
             "-vf",
             "trim=start=7.34:end=12.34,setpts=PTS-STARTPTS",
             "-an",
@@ -254,7 +254,7 @@ def run(root):
         "byte_identical_downloads": COUNT,
         "denied_guest_downloads": COUNT,
         "withdrawals": COUNT,
-        "media": "One synthetic silent H.264 file reused for transport testing. The sound packet is a separate protocol fixture.",
+        "media": "One silent Artemis I H.264 export reused for transport testing. The sound packet is a separate protocol fixture.",
     }
 
 

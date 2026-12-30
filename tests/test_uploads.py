@@ -2,7 +2,6 @@ import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
-from pathlib import Path
 
 import imageio_ffmpeg
 import pytest
@@ -34,6 +33,7 @@ def clips(tmp_path_factory):
                 "lavfi",
                 "-i",
                 "testsrc2=size=128x80:rate=25",
+                *(["-f", "lavfi", "-i", "sine=f=512", "-c:a", "aac"] if name == "audio.mp4" else []),
                 "-t",
                 str(duration),
                 "-c:v",
@@ -55,7 +55,7 @@ def clips(tmp_path_factory):
         "tagged": encode("tagged.mp4", ["-metadata", "title=source private name"]),
         "long": encode("long.mp4", duration=8),
         "short": encode("short.mp4", duration=2),
-        "audio": (Path(__file__).resolve().parents[1] / "web/public/demo/court_a.mp4").read_bytes(),
+        "audio": encode("audio.mp4"),
     }
 
 

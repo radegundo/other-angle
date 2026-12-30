@@ -2,11 +2,11 @@
 
 [Home](../README.md) · [Verification](verification.md)
 
-The court, camera views, shot sequence, test tones and walkthrough music are generated locally from [the demo code](../web/demo/) and [the sound reference](../engine/reference.cjs). The exported clip has no audio. The private film adds a separate original score. The screenshot in the README is from a test of the actual app using these fixtures.
+Footage, launch audio and sample stills are from NASA’s Artemis I launch at Kennedy Space Center. See the [camera log, source and use terms](footage.md). NASA has no involvement in this project. The [sound reference](../engine/reference.cjs) and boundary test use separate generated data. The screen captures are from the actual app. The approved video has no audio.
 
 ## Browser
 
-The [production npm notices](notices/browser.txt) include React, React DOM, Scheduler, Lucide, QRCode, Mediabunny and the Space Grotesk and Manrope font files, plus direct and transitive runtime packages present in the lock. Some listed type and command-line packages do not ship in the JavaScript bundle. [The lockfile](../web/package-lock.json) lists exact versions, integrity data and package sources.
+The [production npm notices](notices/browser.txt) include React, React DOM, Scheduler, Lucide, QRCode, Mediabunny and the Inter and IBM Plex Mono font files, plus direct and transitive runtime packages present in the lock. Some listed type and command-line packages do not ship in the JavaScript bundle. [The lockfile](../web/package-lock.json) lists exact versions, integrity data and package sources.
 
 The browser and portable HTML include Mediabunny 1.66.8 under the Mozilla Public License 2.0. Its source is unmodified. Download the [matching source archive](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz) or inspect the installed `mediabunny/src` directory after `npm ci`. See the [license text](notices/browser.txt). The embedded fonts retain their SIL Open Font License notices.
 
