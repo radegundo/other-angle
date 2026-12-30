@@ -1,0 +1,137 @@
+"""Write checked, non-identifying release facts. Keep raw test output outside the checkout."""
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess as sp
+from collections import Counter
+from pathlib import Path
+from xml.etree import ElementTree
+
+import av
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def passed(files):
+    counts = Counter()
+    for source in files:
+        result = ElementTree.parse(source)
+        suites = list(result.iter("testsuite"))
+        assert suites
+        for suite in suites:
+            assert all(int(suite.get(key)) == 0 for key in ["failures", "errors", "skipped"])
+            cases = list(suite.iter("testcase"))
+            assert len(cases) == int(suite.get("tests")) > 0
+            for case in cases:
+                name = case.get("classname")
+                assert re.fullmatch(r"(?:tests\.|dev\.otherangle\.mobile\.)[A-Za-z._]+", name)
+                counts[name.rsplit(".", 1)[1]] += 1
+    assert counts
+    return dict(sorted(counts.items()))
+
+
+def transport(file, store):
+    raw = json.loads(file.read_text())
+    assert raw["store"] == store and raw["rooms"] == 24 and raw["concurrent_clients"] == 6
+    fields = (
+        "rooms",
+        "reissued_creations",
+        "ignored_patch_responses",
+        "resumes_via_head",
+        "stale_patch_conflicts",
+        "distinct_delivery_ids",
+        "byte_identical_downloads",
+        "denied_guest_downloads",
+        "withdrawals",
+    )
+    assert all(raw[k] == raw["rooms"] for k in fields)
+    assert raw["finalization_attempts_minimum"] >= 2 * raw["rooms"]
+    return {k: raw[k] for k in ("concurrent_clients", *fields, "finalization_attempts_minimum")}
+
+
+def film(path):
+    with av.open(str(path)) as media:
+        video = media.streams.video[0]
+        audio = media.streams.audio[0]
+        assert video.codec_context.name == "h264" and audio.codec_context.name == "aac"
+        assert (video.width, video.height) == (1920, 1080)
+        assert video.duration * video.time_base == audio.duration * audio.time_base == 32
+        assert sum(1 for _ in media.decode(video=0)) == 960
+        return {"seconds": 32, "frames": 960, "video": "1920x1080 H.264", "audio": "original AAC score"}
+
+
+def evidence(folder, android):
+    tests = passed([folder / "all-private.xml"])
+    assert {
+        "test_local",
+        "test_exchange",
+        "test_recovery",
+        "test_roadmap",
+        "test_accessibility",
+        "test_rooms",
+        "test_uploads",
+        "test_durability",
+    } <= tests.keys()
+    assert tests["test_exchange"] >= 2
+    web = json.loads((folder / "web-tests.json").read_text())
+    assert web["numPassedTests"] == web["numTotalTests"] > 0 and web["success"]
+    java = passed(sorted((android / "ordinary-jvm").glob("TEST-*.xml")))
+    native = passed([android / "live-room-result.xml"])
+    demo = json.loads((android / "demo-audio.json").read_text())
+    assert demo["offset_ms"] == 7340 and demo["packet_bytes"] == 7144 and demo["state"] == "FOUND"
+    assert json.loads((folder / "benchmark-confirmed.json").read_text()) == json.loads(
+        (DOCS / "benchmark.json").read_text()
+    )
+    result = sp.check_output(
+        ["cargo", "test", "--locked", "--manifest-path", ROOT / "engine/Cargo.toml"], text=True
+    )
+    total = sum(map(int, re.findall(r"test result: ok\. (\d+) passed", result)))
+    assert total > 0
+    sp.run(["node", "engine/tests/wasm.mjs"], cwd=ROOT, check=True)
+    artifacts = ROOT / "artifacts"
+    files = (
+        "OtherAngle-demo.mp4",
+        "OtherAngle-offline.html",
+        "android/OtherAngle-debug.apk",
+        "android/OtherAngle-device-checks.apk",
+    )
+    return {
+        "pytest_passed": tests,
+        "vitest_passed": web["numPassedTests"],
+        "rust_passed": total,
+        "wasm_vector_check": "passed",
+        "kotlin_jvm_passed": java,
+        "kotlin_live_loopback_passed": native,
+        "android_host_decoded_demo": {k: demo[k] for k in ("offset_ms", "packet_bytes", "score")},
+        "https_loopback": {
+            store: transport(folder / (file + "-results.json"), store)
+            for store, file in [("SQLite", "sqlite"), ("PostgreSQL", "pg")]
+        },
+        "walkthrough": film(artifacts / files[0]),
+        "artifact_sha256": {f: digest(artifacts / f) for f in files},
+        "benchmark_file_sha256": digest(DOCS / "benchmark.json"),
+        "unverified": [
+            "physical Android media and lifecycle",
+            "creator comparisons",
+            "Docker runtime",
+            "public deployment",
+        ],
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reports", type=Path, help="Local folder with sanitized XML and aggregate results")
+    parser.add_argument("--android", type=Path, default=ROOT / "android/app/build/reports")
+    args = parser.parse_args()
+    output = evidence(args.reports, args.android)
+    (DOCS / "verification.json").write_text(json.dumps(output, indent=2) + "\n")
+    print("Saved aggregate evidence.", sum(output["pytest_passed"].values()), "Python and browser tests.")

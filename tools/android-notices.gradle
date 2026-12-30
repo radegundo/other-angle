@@ -1,0 +1,26 @@
+// Optional release audit. Read only resolved runtime coordinates, never local paths.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.tasks.register('otherAngleInventory') {
+            doLast {
+                def lines = new TreeMap<String, Set<String>>()
+                ['debugRuntimeClasspath', 'debugAndroidTestRuntimeClasspath'].each { name ->
+                    def cp = project.configurations.getByName(name)
+                    cp.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+                        def module = artifact.moduleVersion.id
+                        if (module.group && module.version != 'unspecified') {
+                            def label = module.toString()
+                            if (!lines.containsKey(label)) lines[label] = new TreeSet<String>()
+                            lines[label].add(name == 'debugRuntimeClasspath' ? 'app' : 'checks')
+                        }
+                    }
+                }
+                def folder = project.layout.buildDirectory.dir('reports').get().asFile
+                folder.mkdirs()
+                new File(folder, 'runtime-inventory.txt').text = lines.collect { name, groups ->
+                    name + '  ' + groups.join(', ')
+                }.join('\n') + '\n'
+            }
+        }
+    }
+}

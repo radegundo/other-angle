@@ -1,0 +1,77 @@
+{
+  "pytest_passed": {
+    "test_accessibility": 2,
+    "test_durability": 12,
+    "test_exchange": 2,
+    "test_local": 10,
+    "test_recovery": 12,
+    "test_roadmap": 1,
+    "test_rooms": 30,
+    "test_uploads": 20
+  },
+  "vitest_passed": 9,
+  "rust_passed": 4,
+  "wasm_vector_check": "passed",
+  "kotlin_jvm_passed": {
+    "AudioMatchTest": 4,
+    "InviteLaunchTest": 1,
+    "RoomApiTest": 5,
+    "RoomLifecycleTest": 2,
+    "StudioUiTest": 2
+  },
+  "kotlin_live_loopback_passed": {
+    "LiveRoomTest": 1
+  },
+  "android_host_decoded_demo": {
+    "offset_ms": 7340,
+    "packet_bytes": 7144,
+    "score": 0.92803028
+  },
+  "https_loopback": {
+    "SQLite": {
+      "concurrent_clients": 6,
+      "rooms": 24,
+      "reissued_creations": 24,
+      "ignored_patch_responses": 24,
+      "resumes_via_head": 24,
+      "stale_patch_conflicts": 24,
+      "distinct_delivery_ids": 24,
+      "byte_identical_downloads": 24,
+      "denied_guest_downloads": 24,
+      "withdrawals": 24,
+      "finalization_attempts_minimum": 48
+    },
+    "PostgreSQL": {
+      "concurrent_clients": 6,
+      "rooms": 24,
+      "reissued_creations": 24,
+      "ignored_patch_responses": 24,
+      "resumes_via_head": 24,
+      "stale_patch_conflicts": 24,
+      "distinct_delivery_ids": 24,
+      "byte_identical_downloads": 24,
+      "denied_guest_downloads": 24,
+      "withdrawals": 24,
+      "finalization_attempts_minimum": 48
+    }
+  },
+  "walkthrough": {
+    "seconds": 32,
+    "frames": 960,
+    "video": "1920x1080 H.264",
+    "audio": "original AAC score"
+  },
+  "artifact_sha256": {
+    "OtherAngle-demo.mp4": "8270a3b22c0739ee69d06809e64313f24d068634f270412e1506df67c0cf3f15",
+    "OtherAngle-offline.html": "af2e0c2312b7feebcc93ff35c74be4b7a3edca162127faee33567c578b0322fb",
+    "android/OtherAngle-debug.apk": "c606faaae91d40be4960de5d598bc44c5d0887e4e3e14937bb497b6b11106874",
+    "android/OtherAngle-device-checks.apk": "1039839d65b3c9ef63b4de37231d13c9ae365142ed67e8bfc656d58eacf63586"
+  },
+  "benchmark_file_sha256": "355483dc21b37642940374c446b19eac0fec67dad6b7fcf55eae203f267c058b",
+  "unverified": [
+    "physical Android media and lifecycle",
+    "creator comparisons",
+    "Docker runtime",
+    "public deployment"
+  ]
+}
