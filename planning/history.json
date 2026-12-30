@@ -76,5 +76,23 @@
     "at": "2026-12-30T15:39:32Z",
     "state": "done",
     "detail": "The JSON event history regenerates the interactive Gantt and Markdown roadmap. Fixed background and label contrast. Verified light and dark views, including all 56 phase and task selections."
+  },
+  {
+    "id": "A1",
+    "at": "2026-12-30T15:42:09Z",
+    "state": "done",
+    "detail": "The Kotlin JVM tests reproduce the reference packet and 2,400 ms offset. They also cover repeated peaks, cross-file ties, silence and malformed requests. On-device preview remains a field check."
+  },
+  {
+    "id": "A2",
+    "at": "2026-12-30T15:42:09Z",
+    "state": "working",
+    "detail": "The native client now exchanges expiring requests, previews the silent export before approval, and can recover a transfer. Verifying the UI and built-in court demo."
+  },
+  {
+    "id": "W1",
+    "at": "2026-12-30T15:42:09Z",
+    "state": "working",
+    "detail": "Preparing two original MP4 recordings with independent camera geometry, synthetic audio and a known 7.34 s offset."
   }
 ]

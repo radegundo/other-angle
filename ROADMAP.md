@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**4 of 18 build tasks verified** · 2026-12-30T15:39:32Z · [Interactive Gantt](planning/roadmap.html)
+**5 of 18 build tasks verified** · 2026-12-30T15:42:09Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -60,19 +60,21 @@ Exercise PostgreSQL and SQLite, competing writes, invalid inputs, authorization,
 
 Depends on B2.
 
-### A1 · Native match and picker · working
+### A1 · Native match and picker · done
 
 Select local media, compute and import portable requests, synchronize a preview and test reference offsets on the JVM.
 
 Depends on P2.
 
-Local Android toolchain preparation and Kotlin source.
+The Kotlin JVM tests reproduce the reference packet and 2,400 ms offset. They also cover repeated peaks, cross-file ties, silence and malformed requests. On-device preview remains a field check.
 
-### A2 · Approval and transfer · queued
+### A2 · Approval and transfer · working
 
 Create or join a room, preview a real export before consent, resume interrupted delivery and play the returned excerpt.
 
 Depends on A1.
+
+The native client now exchanges expiring requests, previews the silent export before approval, and can recover a transfer. Verifying the UI and built-in court demo.
 
 ### A3 · Build and verify APK · queued
 
@@ -80,11 +82,13 @@ Produce an installable signed development APK, verify its manifest and signature
 
 Depends on A2.
 
-### W1 · Local search and replay · queued
+### W1 · Local search and replay · working
 
 Choose recordings, find a match across multiple candidates, handle ties and no result, compare angles and exchange request files locally.
 
 Depends on M1.
+
+Preparing two original MP4 recordings with independent camera geometry, synthetic audio and a known 7.34 s offset.
 
 ### W2 · Invite and approval · queued
 
