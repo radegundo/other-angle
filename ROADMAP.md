@@ -2,7 +2,7 @@
 
 A creator can request a five-second moment, the other camera owner chooses what to share and both can replay the result.
 
-**20 of 22 build tasks verified** · 2026-12-30T18:04:31Z · [Interactive Gantt](planning/roadmap.html)
+**21 of 22 build tasks verified** · 2026-12-30T18:20:21Z · [Interactive Gantt](planning/roadmap.html)
 
 The baseline estimates elapsed time from kickoff in UTC. The history records actual milestones. Field checks require people or devices and are tracked separately.
 
@@ -152,13 +152,13 @@ Depends on D1, W3, A3.
 
 Real Artemis I camera views, keyboard and touch transport, a shared playhead, exact time entry and responsive filmstrips are in the web editor. Native, web and roadmap views use the same dark surround and yellow selection. Checked both camera names and the guest label.
 
-### D3 · Picture review · working
+### D3 · Picture review · done
 
 Review the rendered app and timeline on phone and desktop, compare with earlier captures and rebuild the film from the tested flow.
 
 Depends on D2.
 
-Review phone and desktop captures, including the lost acknowledgement and recovered upload. Use the actual verified guest export in the walkthrough.
+Compared the earlier and current desktop and phone layouts, inspected the Kotlin screens and reviewed the delivered frames. The 32-second film uses 190 sampled browser frames and the verified guest download. Decoded all 960 frames and checked both sound passages.
 
 ### R1 · Reproducible launch · done
 
@@ -166,7 +166,7 @@ Document an offline demo, local setup, PostgreSQL deployment, TLS, test commands
 
 Depends on M2, B3, W3.
 
-Verified the foreground launcher on loopback HTTPS with 24 rooms per store. The architecture, retention, private setup and test guide are in docs. Compose and Caddy configurations parse. The Docker daemon was inaccessible.
+Both stores passed 24 HTTPS room trials. Rootless Docker replaced the app and PostgreSQL twice, resumed at byte 131,072, delivered 1,968,207 identical bytes and preserved one delivery ID. Caddy configuration parsed. See docs/runbook.md.
 
 ### R2 · Private release bundle · working
 
@@ -174,7 +174,7 @@ Collect checked artifacts, evidence, an interview walkthrough, checksums and a c
 
 Depends on P1, A3, T1, T2, T3, D3, R1.
 
-Both earlier archives passed clean installs. Hold the release until the revised design, film and independent regression checks pass.
+The revised editor, APKs and walkthrough have recorded checksums. Rebuild the archives, repeat fresh installations and check compressed recordings through the offline editor.
 
 ### R3 · Public source · done
 

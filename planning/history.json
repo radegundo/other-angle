@@ -340,5 +340,23 @@
     "at": "2026-12-30T18:04:31Z",
     "state": "done",
     "detail": "Eleven offline cases and eight editor cases passed, including frame stepping, direct time entry, portrait video and keyboard use. Checked seven screens with axe on each store and layout widths from 320 to 1,440 px."
+  },
+  {
+    "id": "D3",
+    "at": "2026-12-30T18:20:21Z",
+    "state": "done",
+    "detail": "Compared the earlier and current desktop and phone layouts, inspected the Kotlin screens and reviewed the delivered frames. The 32-second film uses 190 sampled browser frames and the verified guest download. Decoded all 960 frames and checked both sound passages."
+  },
+  {
+    "id": "R1",
+    "at": "2026-12-30T18:20:21Z",
+    "state": "done",
+    "detail": "Both stores passed 24 HTTPS room trials. Rootless Docker replaced the app and PostgreSQL twice, resumed at byte 131,072, delivered 1,968,207 identical bytes and preserved one delivery ID. Caddy configuration parsed. See docs/runbook.md."
+  },
+  {
+    "id": "R2",
+    "at": "2026-12-30T18:20:21Z",
+    "state": "working",
+    "detail": "The revised editor, APKs and walkthrough have recorded checksums. Rebuild the archives, repeat fresh installations and check compressed recordings through the offline editor."
   }
 ]
