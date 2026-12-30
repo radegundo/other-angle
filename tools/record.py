@@ -58,6 +58,25 @@ def transport(file, store):
     return {k: raw[k] for k in ("concurrent_clients", *fields, "finalization_attempts_minimum")}
 
 
+def compose(path):
+    report = json.loads(path.read_text())
+    assert report["store"] == "PostgreSQL" and report["container_pairs_started"] == 3
+    assert report["recovered_offset_bytes"] == 131072 < report["verified_bytes"]
+    assert report["delivery_id_stable_after_recreation"] is True
+    assert report["withdrawal_confirmed"] is True
+    return {
+        k: report[k]
+        for k in (
+            "store",
+            "container_pairs_started",
+            "recovered_offset_bytes",
+            "verified_bytes",
+            "delivery_id_stable_after_recreation",
+            "withdrawal_confirmed",
+        )
+    }
+
+
 def soundtrack(path):
     with av.open(str(path)) as media:
         assert len(media.streams.audio) == 1
@@ -113,6 +132,7 @@ def evidence(folder, android):
     java = passed(sorted((android / "ordinary-jvm").glob("TEST-*.xml")))
     native = passed([android / "live-room-result.xml"])
     demo = json.loads((android / "demo-audio.json").read_text())
+    assert demo["adjusted_query_ms"] == 200 and demo["adjusted_offset_ms"] == 7540
     assert demo["offset_ms"] == 7340 and demo["packet_bytes"] == 7144 and demo["state"] == "FOUND"
     assert json.loads((folder / "benchmark-confirmed.json").read_text()) == json.loads(
         (DOCS / "benchmark.json").read_text()
@@ -141,11 +161,15 @@ def evidence(folder, android):
         "wasm_vector_check": "passed",
         "kotlin_jvm_passed": java,
         "kotlin_live_loopback_passed": native,
-        "android_host_decoded_demo": {k: demo[k] for k in ("offset_ms", "packet_bytes", "score")},
+        "android_host_decoded_demo": {
+            k: demo[k]
+            for k in ("offset_ms", "adjusted_query_ms", "adjusted_offset_ms", "packet_bytes", "score")
+        },
         "https_loopback": {
             store: transport(folder / (file + "-results.json"), store)
             for store, file in [("SQLite", "sqlite"), ("PostgreSQL", "pg")]
         },
+        "compose_recovery": compose(folder / "compose-results.json"),
         "walkthrough": film(artifacts / files[0]),
         "artifact_sha256": {f: digest(artifacts / f) for f in files},
         "benchmark_file_sha256": digest(DOCS / "benchmark.json"),
@@ -153,7 +177,6 @@ def evidence(folder, android):
         "unverified": [
             "physical Android media and lifecycle",
             "creator comparisons",
-            "Docker runtime",
             "public deployment",
         ],
     }

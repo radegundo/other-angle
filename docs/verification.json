@@ -2,31 +2,38 @@
   "pytest_passed": {
     "test_accessibility": 2,
     "test_durability": 12,
+    "test_editor": 8,
     "test_exchange": 2,
-    "test_local": 10,
+    "test_local": 11,
     "test_recovery": 12,
-    "test_roadmap": 1,
+    "test_roadmap": 2,
     "test_rooms": 30,
     "test_uploads": 20
   },
   "browser_kotlin_interop_passed": 2,
-  "vitest_passed": 9,
+  "vitest_passed": 13,
   "rust_passed": 4,
   "wasm_vector_check": "passed",
   "kotlin_jvm_passed": {
+    "AudibleWindowTest": 2,
     "AudioMatchTest": 4,
     "InviteLaunchTest": 1,
+    "LandscapeEditorTest": 1,
+    "LocalSoundTest": 1,
     "RoomApiTest": 5,
     "RoomLifecycleTest": 2,
-    "StudioUiTest": 2
+    "StudioUiTest": 8,
+    "TimelineTest": 2
   },
   "kotlin_live_loopback_passed": {
     "LiveRoomTest": 1
   },
   "android_host_decoded_demo": {
     "offset_ms": 7340,
+    "adjusted_query_ms": 200,
+    "adjusted_offset_ms": 7540,
     "packet_bytes": 7144,
-    "score": 0.92803028
+    "score": 0.98746071
   },
   "https_loopback": {
     "SQLite": {
@@ -56,24 +63,31 @@
       "finalization_attempts_minimum": 48
     }
   },
+  "compose_recovery": {
+    "store": "PostgreSQL",
+    "container_pairs_started": 3,
+    "recovered_offset_bytes": 131072,
+    "verified_bytes": 1968207,
+    "delivery_id_stable_after_recreation": true,
+    "withdrawal_confirmed": true
+  },
   "walkthrough": {
     "seconds": 32,
     "frames": 960,
     "video": "1920x1080 H.264",
-    "audio": "original AAC score"
+    "audio": "Pad 933 launch audio at opening and replay, AAC"
   },
   "artifact_sha256": {
-    "OtherAngle-demo.mp4": "8270a3b22c0739ee69d06809e64313f24d068634f270412e1506df67c0cf3f15",
-    "OtherAngle-offline.html": "af2e0c2312b7feebcc93ff35c74be4b7a3edca162127faee33567c578b0322fb",
-    "android/OtherAngle-debug.apk": "c606faaae91d40be4960de5d598bc44c5d0887e4e3e14937bb497b6b11106874",
-    "android/OtherAngle-device-checks.apk": "1039839d65b3c9ef63b4de37231d13c9ae365142ed67e8bfc656d58eacf63586"
+    "OtherAngle-demo.mp4": "901890eaf806270fbc226897c2ea3948906d6befa537503f982226f4d370c935",
+    "OtherAngle-offline.html": "c36c4f65c72d2e85507f2ef51d56d266b2eb6af869846762c289216831fcd1af",
+    "android/OtherAngle-debug.apk": "9569292a9edb4762a11a7b8fcf4280b74cbb5952cefbe4f291e0b870e715b16b",
+    "android/OtherAngle-device-checks.apk": "4ae424bf0e37b059287bf93d3c46582fe02e3728fdc4797d070490075165f963"
   },
   "benchmark_file_sha256": "355483dc21b37642940374c446b19eac0fec67dad6b7fcf55eae203f267c058b",
   "holdout_file_sha256": "f634a20dfe85bb45f7a414b352179ffe7f7b667ccb8e643e79db31a6e0ace55b",
   "unverified": [
     "physical Android media and lifecycle",
     "creator comparisons",
-    "Docker runtime",
     "public deployment"
   ]
 }
